@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_save_select
 #include "menus/challenge/challenge_save_select.h"
 #include "header_rep_data.h"

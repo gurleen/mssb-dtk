@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "main/team_management/team_management_screens.h"
 #include "main/team_management/team_management_load.h"
 #include "main/challenge/unlocks.h"
@@ -255,8 +254,8 @@ void starMissionMenu_open(MenuScene* scene) {
             g_d_GameSettings.activeRel == ACTIVE_REL_GAME ? TEAM_INGAME_RECORD(0x19B) : TEAM_RECORD(0x205), 0, TEXT_BANK_MENUS, g_TeamManagement.playerIndexNoVariants + TEXT_MENUS_CHARACTER_NAME_BASE, 0);
         g_TeamManagement.textBlocks[1] = text_initializeNewChannel((UnkText988Arg*)scene,
             g_d_GameSettings.activeRel == ACTIVE_REL_GAME ? TEAM_INGAME_RECORD(0x19C) : TEAM_RECORD(0x206), 1, TEXT_BANK_MENUS,
-            starRankTextIDs[requirementRow] + determineIfMissionDescriptionIsShown(g_TeamManagement.playerIndexNoVariants), 0);
-        rank = determineIfMissionDescriptionIsShown(g_TeamManagement.playerIndexNoVariants);
+            starRankTextIDs[requirementRow] + getStarRank(g_TeamManagement.playerIndexNoVariants), 0);
+        rank = getStarRank(g_TeamManagement.playerIndexNoVariants);
         TEAM_MANAGEMENT_RECORD(scene, TEAM_RECORD(0x1DC))->frame = UI_FRAME(4 - rank);
         if ((s8)g_Challenge.characters[g_TeamManagement.playerIndexNoVariants]
                 .inGameMissionTracker[g_TeamManagement.starMenuCursorPos].shownOnPauseMenu != 0) {

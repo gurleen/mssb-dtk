@@ -1,11 +1,11 @@
-#ifndef __GAME_DATA_ONLY_GAMEPLAY_TABLES_H_
-#define __GAME_DATA_ONLY_GAMEPLAY_TABLES_H_
+#ifndef __GAME_MATCH_SETUP_GAMEPLAY_TABLES_H_
+#define __GAME_MATCH_SETUP_GAMEPLAY_TABLES_H_
 
 #include "mssbTypes.h"
 #include "game/batting/batter_types.h"
 #include "game/fielding/fielder_types.h"
 #include "game/math/vectors.h"
-#include "game/data_only/table_shapes.h"
+#include "game/match_setup/table_shapes.h"
 #include "main/system/video_rate.h"
 #include "game/match_setup/match_end.h"
 
@@ -187,4 +187,4 @@ extern u8 starChanceProb[1];
 extern u8 challengeTransitionPortraitIDs[8];
 extern MatchEndFile CommonUIFiles_matchEnd[];
 
-#endif // !__GAME_DATA_ONLY_GAMEPLAY_TABLES_H_
+#endif // !__GAME_MATCH_SETUP_GAMEPLAY_TABLES_H_

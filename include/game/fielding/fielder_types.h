@@ -824,7 +824,7 @@ typedef enum _RUNNING_VS_LOOKING_ANGLE {
     /* 5 */ RUNNING_VS_LOOKING_NOT_FROM_STILL_BACKWARD = 5,       // first frame of movement when the fielder wasn't standing still, backward (half acceleration)
 } RUNNING_VS_LOOKING_ANGLE;
 
-/* Defined as s16[44] in data_only/gameplay_tables.c; the trailing comments give those values.
+/* Defined as s16[44] in gameplay_tables.c; the trailing comments give those values.
  * _0A and _38 are never read. */
 typedef struct _SpecialFieldingActionConstants {
     /*0x00*/ s16 ballHolderMoveDelayFrames; // 6

@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/match_setup/match_loading.h"
 #include "game/hud/match_hud_state.h"
 #include "main/file/dvd_cancel.h"
@@ -228,18 +227,18 @@ void loadMatchFiles(void) {
         }
         break;
     case MATCH_LOAD_STEP_START_CHARACTER_BANK: {
-        s16 charID = findCharacterID(getRosterSlotCharID(audioFileDescriptors._399[1]));
+        s16 charID = findCharacterID(getRosterSlotCharID(audioFileDescriptors.voiceRosterSlot));
         startAudioFileLoaderTask(charID + SOUND_FILE_VOICE_BASE, soundBank_pushCharacterGroup);
         g_SimulationControl.loadStep++;
         break;
     }
     case MATCH_LOAD_STEP_WAIT_FOR_CHARACTER_BANK:
         if (item->state != 0) {
-            if (audioFileDescriptors._399[1] != 0x11) {
-                audioFileDescriptors._399[1]++;
+            if (audioFileDescriptors.voiceRosterSlot != 0x11) {
+                audioFileDescriptors.voiceRosterSlot++;
                 g_SimulationControl.loadStep = MATCH_LOAD_STEP_START_CHARACTER_BANK;
             } else {
-                audioFileDescriptors._399[1] = 0;
+                audioFileDescriptors.voiceRosterSlot = 0;
                 item->state = 0;
                 g_SimulationControl.loadStep++;
             }

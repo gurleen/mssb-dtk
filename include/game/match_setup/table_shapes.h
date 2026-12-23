@@ -1,5 +1,5 @@
-#ifndef __GAME_DATA_ONLY_TABLE_SHAPES_H_
-#define __GAME_DATA_ONLY_TABLE_SHAPES_H_
+#ifndef __GAME_MATCH_SETUP_TABLE_SHAPES_H_
+#define __GAME_MATCH_SETUP_TABLE_SHAPES_H_
 
 // Types and sizes shared by gameplay_tables.c and gameplay_tables.h, for tables whose shape differs between versions.
 
@@ -25,4 +25,4 @@ typedef enum _PITCH_SPEED_SCALER {
     PITCH_SPEED_SCALER_COUNT = PITCH_SPEED_SCALER_EFFECT_TO + 2,
 } PITCH_SPEED_SCALER;
 
-#endif // !__GAME_DATA_ONLY_TABLE_SHAPES_H_
+#endif // !__GAME_MATCH_SETUP_TABLE_SHAPES_H_

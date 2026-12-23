@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "menus/challenge/challenge_windows.h"
 #include "main/sound/sound_ids.h"
 #include "main/system/scene_task_list.h"

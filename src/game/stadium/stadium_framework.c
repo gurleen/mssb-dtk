@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/stadium/stadium_framework.h"
 #include "game/stadium/stadium_hazards.h"
 #include "main/system/merge_sort.h"
@@ -377,7 +376,7 @@ void processStadiumFileObjects(u8* types, int count, u8* file, u32* entryIndices
 
 // .text:0x000B9BB4 size:0x1B4 mapped:0x806F8C48
 BOOL loadStadiumObjects(int stadiumId) {
-    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
         switch (stadiumId) {
         case STADIUM_ID_MARIO_STADIUM:
             hugeAnimStruct.stadiumObjectLoading = ARAMTransfer(StadiumPropFiles[STADIUM_ID_MARIO_STADIUM], 0, 0, 0);
@@ -412,7 +411,7 @@ BOOL loadStadiumObjects(int stadiumId) {
 
 // .text:0x000B99E4 size:0x1D0 mapped:0x806F8A78
 void setupStadiumWhenPropsLoaded(void) {
-    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
         stadiumObjectCollision.objectsLoading = 0;
         setupStadium(g_d_GameSettings.StadiumID, hugeAnimStruct.stadiumObjectLoading);
         removeCurrentDrawingItem();

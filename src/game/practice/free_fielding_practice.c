@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/practice/free_fielding_practice.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_freeFieldingPractice
 #include "header_rep_data.h"

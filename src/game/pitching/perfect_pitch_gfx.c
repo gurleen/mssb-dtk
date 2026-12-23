@@ -1,5 +1,4 @@
 #include "game/pitching/perfect_pitch_gfx.h"
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_perfect_pitch_gfx
 #include "header_rep_data.h"
 #include "game/math/vectors.h"

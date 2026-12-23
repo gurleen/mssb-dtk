@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/match_setup/at_bat_setup.h"
 #include "game/replay/replay_inputs.h"
 #include "game/batting/batter_ai.h"

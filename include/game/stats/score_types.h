@@ -19,7 +19,7 @@ typedef struct _GameScoresControlsStruct {
     /*0x000*/ s32 Inning;
     /*0x004*/ ScoreStruct scores[TEAMS_PER_GAME];
     /*0x050*/ ScoreStruct hits[TEAMS_PER_GAME];
-    /*0x09C*/ s16 rbisWaitingToBeAddedToScore;
+    /*0x09C*/ s16 runsWaitingToBeAddedToScore;
     /*0x09E*/ s16 inningRunsAtStartOfPlay;
     /*0x0A0*/ s16 battingTeamScoreAtStartOfPlay;
     /*0x0A2*/ s16 battingTeamScoreAtStartOfPrevPlay;

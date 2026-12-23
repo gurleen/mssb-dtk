@@ -26,7 +26,7 @@ typedef struct _FielderHitboxConstsEntry {
     /*0x04*/ s16 centredCatchRadius; // -> hitbox[2]
     /*0x06*/ s16 height;             // -> hitbox[3]
     /*0x08*/ s16 diveCatchDistance;  // not copied; Ghidra: reachingUpLowerbound
-    /*0x0A*/ s16 _0A;                // -> hitbox[6]
+    /*0x0A*/ s16 runnerCheckHeight;  // -> hitbox[6]: a runner decision (runner.c) asks if the ball is below it
     /*0x0C*/ s16 diveRange;          // -> hitbox[7]
     /*0x0E*/ s16 infieldDiveHeight;  // -> hitbox[8]
 } FielderHitboxConstsEntry;

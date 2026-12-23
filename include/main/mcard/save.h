@@ -26,7 +26,7 @@ typedef struct SaveBlockHeader {
 
 // Options and unlock block of the save image.
 typedef struct SaveOptions {
-    /* 0x000 */ u8 _000[NUM_CHOOSABLE_CHARACTERS]; // one byte per character tracker (characterStaticIndexes trackerIdx)
+    /* 0x000 */ E(u8, BOOL) wasMvp[NUM_CHOOSABLE_CHARACTERS]; // one byte per character tracker (characterStaticIndexes trackerIdx)
     /* 0x036 */ u8 practiceLevelCompleted[0x10];
     /* 0x046 */ u8 challengeSlotUsed[SAVE_CHALLENGE_SLOTS];
     /* 0x049 */ u8 _049[3];
@@ -35,7 +35,7 @@ typedef struct SaveOptions {
     /* 0x04E */ u8 rumble;
     /* 0x04F */ u8 superstarUnlocked[0xF7];
     /* 0x146 */ u8 _146[2];
-    /* 0x148 */ u8 _148[0x454];
+    /* 0x148 */ u8 minigameRecords[0x454];
     /* 0x59C */ u8 minigameUnlockLevel;
     /* 0x59D */ u8 minigameUnlockedDifficulty[6];
     /* 0x5A3 */ u8 characterUnlocked[6];
@@ -72,7 +72,7 @@ typedef struct SaveImage {
 // In-memory copy of the save's Challenge slots and option tables.
 typedef struct SaveMirror {
     /* 0x0000 */ ChallengeState challenge[SAVE_CHALLENGE_SLOTS];
-    /* 0xCF18 */ u8 _CF18[NUM_CHOOSABLE_CHARACTERS]; // same tracker bytes as SaveOptions._000
+    /* 0xCF18 */ E(u8, BOOL) wasMvp[NUM_CHOOSABLE_CHARACTERS]; // same bytes as SaveOptions.wasMvp
     /* 0xCF4E */ u8 practiceLevelCompleted[0x10];
     /* 0xCF5E */ u8 challengeSlotUsed[SAVE_CHALLENGE_SLOTS];
     /* 0xCF61 */ u8 _CF61[3];

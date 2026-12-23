@@ -167,7 +167,7 @@ typedef struct _CharStaticIndex {
     /*0x1*/ E(u8, CHAR_ID) trackerIdx; // CHAR_ID of the group's primary character, indexes ChallengeState.characters
     /*0x2*/ u8 requirementRow;     // row of starMissionRequirementsTable
     /*0x3*/ u8 hasOwnStarMissions; // 0 for variants
-    /*0x4*/ u8 _4;
+    /*0x4*/ E(u8, BOOL) canBeRandomPicked; // a random cursor on the character select may land on this one
     /*0x5*/ u8 variantIndex;       // position within the variant group, 0 for the primary
 } CharStaticIndex; // size: 0x6
 

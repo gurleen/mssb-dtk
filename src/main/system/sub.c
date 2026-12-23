@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "main/system/sub.h"
 #include "main/model/character_model.h"
 #include "game/challenge/star_mission_data.h"

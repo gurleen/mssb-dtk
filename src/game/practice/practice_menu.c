@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/practice/practice_menu.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_practiceMenu
 #include "header_rep_data.h"

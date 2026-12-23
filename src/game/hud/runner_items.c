@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_runnerItems
 #include "header_rep_data.h"
 #include "game/hud/runner_items.h"

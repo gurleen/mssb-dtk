@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/stadium/sta_c2.h"
 #include "main/system/merge_sort.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_staC2

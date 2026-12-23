@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_toyField
 #include "game/minigame/toy_field.h"
 #include "game/challenge/star_missions.h"

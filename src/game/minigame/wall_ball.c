@@ -2,7 +2,6 @@
  * header's default `extern` linkage MWCC also emits the out-of-line copy's
  * _half/_three local statics as weak objects at the head of .rodata, which
  * the original module does not have. */
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_wallBall
 #include "game/minigame/wall_ball.h"
 #include "game/challenge/star_missions.h"
@@ -39,7 +38,7 @@
 #include "main/effects/dust.h"
 #include "main/system/sub.h"
 #include "main/system/video_rate.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/replay/replay_inputs.h"
 #include "game/replay/replay_state.h"
 #include "main/sound/sound_setup.h"

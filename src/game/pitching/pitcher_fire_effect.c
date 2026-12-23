@@ -1,6 +1,5 @@
 #include "game/pitching/pitcher_fire_effect.h"
 #include "game/batting/star_effect_stage.h"
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_pitcher_fire_effect
 #include "header_rep_data.h"
 #include "game/math/vectors.h"

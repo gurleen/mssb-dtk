@@ -32,8 +32,8 @@ void scoutFlagHelp_update(void) {
         removeGraphicsElementFromScene(scene);
         removeCurrentDrawingItem();
     }
-    if (!g_TeamManagement.unkCF69) {
-        g_TeamManagement.unkCF69 = TRUE;
+    if (!g_TeamManagement.scoutFlagHelpInitialized) {
+        g_TeamManagement.scoutFlagHelpInitialized = TRUE;
         g_TeamManagement.unkCF6A = TRUE;
     }
 }

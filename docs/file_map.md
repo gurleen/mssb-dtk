@@ -133,7 +133,7 @@ can be looked up here. Counts are `functions (named)` and total function bytes.
 | `m_sound.c` | *(unchanged)* | 39 (19) | 22,208 | Stadium emitters, ball-bounce SFX, height-based adjustment, at-bat cues, replay transition. | high |
 | `sound_bank_loading.c` | gap `0x90754` | 17 (1) | 2,464 | Match-load steps that load, push and free sound banks: per-character voice banks, per-stadium banks and minigame banks (`audioFileDescriptors`, `fn_800216F8`/`fn_80021518`/`fn_800214D0`), called from `match_loading.c`. Was `match_setup/character_loading.c` until 2026-12-17. | med |
 
-## match_setup/ — 18 files, 122 fns (91 named)
+## match_setup/ — 19 files, 122 fns (91 named)
 
 The glue that stands a match up and tears it down — loading and transition state,
 controller input, the versus/championship/home-run screens and pause entry — plus the
@@ -148,6 +148,7 @@ moved out to `replay/`, `stats/` and `challenge/` on 2026-10-08.
 | `ai_tables.c` | `data_only/data_1880.c` | 0 (0) | — | Data-only TU: the AI probability tables and constants (`.data 0x1880-0x1D28`): pitcher AI (`invertAILevels`, `chargePitchProb`, `perfectPitchProb`, `changeUpProb`, `pickOffProb`, ...), then batter AI, `aiDashProbabilities`, fielder-AI, runner and batter-steal tables. Users (`batter_ai`, `pitcher_ai`, `fielder`, `fielder_ai`, `runner`, `ai_defaults`) all reach it by symbol; the pitcher tables come before the batter tables although `batter_ai.c` links first, so it is not any code unit's own `.data`. The versus-screen tables from `0x1D28` belong to `versus_screens.c`. | med |
 | `at_bat_setup.c` | `auto_00_0001E154` | 3 (3) | 664 | Between-at-bat setup: `betweenABSetPitcherBatter`, lineup/batting-order snapshot (`copyLineupsForPauseMenu`), `initializeAIConstants`. | med |
 | `character_constants.c` | `data_only/data_69C0.c` | 0 (0) | — | Data-only TU of per-character / per-actor constants (`.data 0x69C0-0x8088`), mostly 54-row tables indexed by character: `BatterHitbox`, `ChargePowerConstants`, `hitByPitchHitboxes`, `runnerCharConsts`, `FielderHitboxConsts`, `throwWindupReleaseFrames`, `bodyCheckAnimFrames`, `characterHeightsCm`; also a few per-fielder-position flag bytes and a minigame `UIRecordDescriptor` table. Users across batting, pitching, baserunning, fielding, animation, `roster_init` and the minigames all reach it by symbol. | med |
+| `gameplay_tables.c` | `data_428C` | 0 (0) | — | Field coordinates, bounce, hit-trajectory, fielding and bobble constants; challenge coin tables, `CommonUIFiles_matchEnd` and star power costs (0x5FF4-0x6510, formerly `match_flow_data.c`). Has no `repHeaderData` of its own, like `match_setup/ai_tables.c` and `match_setup/character_constants.c`; whether it is a separate data file or `match_main.c`'s / `match_end.c`'s `.data` is open (no pooled reference decides it). | inferred |
 | `controller_input.c` | `rep_10E8` | 3 (3) | 2,012 | Controller input reading and magnitude interpretation; `resetInputTrackers`. | high |
 | `game_rel_entry.c` | `rep_0` | 0 (0) | — | REL `_prolog`/`_epilog`; a leftover debug mode/stadium picker (`fn_3_258`, whose data still lists Japanese NPB stadium names) and the roster ARAM load (`debugLoadRosters`). | med |
 | `loading_state.c` | `rep_60` | 1 (1) | 632 | `manageLoadingState`. | high |
@@ -266,48 +267,6 @@ guided instructions and pause handling, and the scene/HUD code.
 | `practice_model_load.c` | `data_only/rep_3E00` | 2 (2) | 616 | Practice-mode model load: `practiceModel_loadStep` (polled by the practice loading flow `loadPracticeFiles` in `match_loading.c`, which `match_main.c` installs only for `GAME_TYPE_PRACTICE`) ARAM-loads one packed file (actor layout, geometry, texture, animation) and `practiceModel_setup` unpacks it into a one-actor `hugeAnimStruct` model table. Which model it is has not been identified. | inferred |
 | `practice_scene.c` | `rep_3A48` + unassigned `.text` | 20 (20) | 12,140 | Practice instructions, goal HUD, menus' scene updates and HUD drawing. | high |
 
-## data_only/ — 1 file, 0 fns
-
-Only `gameplay_tables.c` (formerly `data_428C.c`) is left: a data-only unit added for shared `.data` tables
-with no code owner and named by address (see [Unowned game REL
-`.data`](splits.md#unowned-game-rel-data-2026-10-08)). Its two siblings were
-named on 2026-10-18: `data_1880.c` is now `match_setup/ai_tables.c` and
-`data_69C0.c` is `match_setup/character_constants.c` (both still data-only TUs).
-
-The 80 bytes at the head of almost every unit's `.rodata` are `repHeaderData`, a
-20-float table (`1.0, π/2, 1.0, -1.0, 3π/2, π, -1.0, 0.0, -1.0, 1.0`, twice — a
-trig-quadrant / axis-direction table) that a shared header emits into all 92 units
-that include it. A unit that owned only that table was an original TU whose code was
-still an un-split `.text` gap: see [Game REL: pairing header-only units with un-split
-`.text` gaps](splits.md#game-rel-pairing-header-only-units-with-un-split-text-gaps).
-Every such unit has now been paired and moved out of this folder; the last four
-(`rep_CC8`, `rep_D18`, `rep_D68`, `rep_DB8`) became the tables of `match_loading.c`,
-`match_main.c`, `match_end.c` and `match_flow.c` on 2026-10-18. Earlier pairings:
-`rep_3BD8` `stat_book.c`, `rep_1720` `match_scene.c`, `rep_1668`
-`toyfield_score_update.c`, `rep_1A80` `pause_menu.c`, `rep_1AD0`
-`batting_practice.c`, `rep_1B20` `fielding_practice.c`, `rep_1B70` `guided_practice.c`, `rep_31A0`
-`minigame_framework.c`, `rep_3A48` `practice_scene.c`, `rep_3A98`
-`free_fielding_practice.c`, `rep_1BC8` `practice_menu.c`, `rep_1C18`
-`pitching_practice.c`, `rep_1C68` `baserunning_practice.c`, `rep_9B0`
-`hud/runner_items.c` and `rep_A78` `animation/animation_init.c`.
-
-The code units that used to sit here have all been named and moved out:
-`rep_3C28`, `rep_3C80` and `rep_3D50` on 2026-10-08
-(`batting/star_swing_bowser.c`, `ball/ball_collision_burst.c`,
-`batting/star_swing_wario_waluigi.c`), and on 2026-10-18 `rep_3B70` ->
-`batting/star_effect_glow.c`, `rep_3CE0` -> `minigame/minigame_winner_spotlight.c`
-and `rep_3E00` -> `practice/practice_model_load.c` (with `hud/rep_21F8` ->
-`animation/keyframed_sprite_effect.c` in the same pass).
-
-A header table alone does not prove that all of a unit's functions were inlined
-or dropped. The unassigned code and section ownership still need to be checked
-before declaring such a unit complete. The folder records current split ownership,
-not a shared gameplay purpose.
-
-| file | was | fns (named) | bytes | purpose | conf |
-|---|---|---|---|---|---|
-| `gameplay_tables.c` | `data_428C` | 0 (0) | — | Field coordinates, bounce, hit-trajectory, fielding and bobble constants; challenge coin tables, `CommonUIFiles_matchEnd` and star power costs (0x5FF4-0x6510, formerly `match_flow_data.c`). Has no `repHeaderData` of its own, like `match_setup/ai_tables.c` and `match_setup/character_constants.c`; whether it is a separate data file or `match_main.c`'s / `match_end.c`'s `.data` is open (no pooled reference decides it). | inferred |
-
 ## src/menus — the menu REL
 
 ### Folders (2026-12-21)
@@ -319,7 +278,8 @@ not a shared gameplay purpose.
 | `options/`, `dictionary/`, `records/` | one screen each |
 | `captain_select/`, `character_select/`, `stadium_select/` | the three selection screens; `character_select/` also has the team panels it shares with captain select |
 | `challenge/` | Challenge mode: save files, map, shop, messages, movies, star missions, results |
-| `data_only/` | four files with only the table of `header_rep_data.h`. Each marks an original file that no code is known to belong to. The linker keeps uncalled and empty functions in this module, so these files probably had no code in this build. `rep_0060`, `rep_00B0` and `rep_0100` lie between `menu_rel.c` and `menu_boot.c`, and `rep_0398` between `character_select.c` and `stadium_select.c`. The order inside each group is a convention |
+
+Four files hold only the table of `header_rep_data.h`: `system/empty_file_1.c` to `empty_file_3.c`, between `menu_rel.c` and `menu_boot.c`, and `stadium_select/empty_file_4.c`, between `character_select.c` and `stadium_select.c`. Each marks an original file that no code is known to belong to. The linker keeps uncalled and empty functions in this module, so these files probably had no code in this build. Their names are made up. They were `data_only/rep_0060`, `rep_00B0`, `rep_0100` and `rep_0398`, which is how other notes here still refer to them.
 
 Files that got a new name in this round:
 

@@ -1,5 +1,4 @@
 #include "game/batting/star_hit_sprites.h"
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_star_hit_sprites
 #include "header_rep_data.h"
 #include "game/match_setup/game_logic_types.h"

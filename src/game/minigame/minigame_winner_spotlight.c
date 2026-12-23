@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static // no dolsqrtf2 calls here
 #define REP_HEADER_DATA_FN getRepHeaderData_minigameWinnerSpotlight
 #include "game/minigame/minigame_winner_spotlight.h"
 #include "mssbTypes.h"

@@ -1,3 +1,4 @@
+#define SQRT2_LINKAGE extern // this file's data starts with dolsqrtf2's constants
 #include "main/team_management/star_menu.h"
 #include "main/ui/ui_records.h"
 #include "main/ui/spani_default.h"

@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_team_select_ui
 #include "menus/character_select/team_select_ui.h"
 #include "main/challenge/unlocks.h"

@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/match_setup/match_end.h"
 #include "game/match_setup/match_loading.h"
 #include "game/match_setup/match_main.h"
@@ -55,7 +54,7 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_matchEnd
 #include "header_rep_data.h"
 #include "main/sound/sound_ids.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "main/sound/sound_setup.h"
 
 

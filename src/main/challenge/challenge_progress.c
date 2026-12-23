@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "main/challenge/challenge_progress.h"
 #include "menus/challenge/challenge_tables.h"
 #include "main/system/sub.h"
@@ -1074,7 +1073,7 @@ f32 intermediateStatBuffForCompletedMissions(int charID) {
     return challengeIntermediateStarBuffs[t->variantClassification][count];
 }
 
-#if VERSION >= VERSION_JP // the demos call determineIfMissionDescriptionIsShown in its place, which returns the same
+#if VERSION >= VERSION_JP // the demos call getStarRank in its place, which returns the same
 int challenge_getStarRank(int charID) {
     ChallengeTrackingStruct* tracker = &g_Challenge.characters[charID];
 
@@ -1082,7 +1081,8 @@ int challenge_getStarRank(int charID) {
 }
 #endif
 
-int determineIfMissionDescriptionIsShown(int charID) {
+// Returns the same value as challenge_getStarRank. The demos have only this one.
+int getStarRank(int charID) {
     ChallengeTrackingStruct* t = &g_Challenge.characters[charID];
     int count;
     int i;

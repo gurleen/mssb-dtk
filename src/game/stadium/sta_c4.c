@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/stadium/sta_c4.h"
 #include "game/stadium/stadium_hazards.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_sta_c4

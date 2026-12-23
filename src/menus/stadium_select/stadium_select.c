@@ -4,7 +4,6 @@
 #include "menus/system/menu_screen.h"
 #include "menus/system/menu_work_buffer.h"
 #include "menus/character_select/menu_cursors.h"
-#define SQRT2_LINKAGE static
 #include "main/system/input_types.h"
 #include "main/team_management/character_tables.h"
 #include "main/team_management/roster_data.h"

@@ -23,7 +23,7 @@ typedef struct _GameInitVariables {
     /*0x09*/ E(u8, STADIUM_ID) StadiumID;
     /*0x0A*/ u8 miniGameStadiumIndicator;
     /*0x0B*/ u8 _0B;
-    /*0x0C*/ u8 maybeHomeAway[2];
+    /*0x0C*/ u8 challengeCaptains[2]; // the player's and the opponent's. Only challenge_fillTestMatchStats sets them; otherwise 0 and 1
     /*0x0E*/ u8 home_AwaySetting;   // "bats first" setting (0x800E870A)
     /*0x0F*/ u8 _0F;
     /*0x10*/ E(u8, P2_CPU_CODE) p2_CPU_match_code;

@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/camera/camera.h"
 #include "game/math/vec_math.h"
 #include "game/ball/ball_types.h"
@@ -1686,7 +1685,7 @@ void camera_bobombDerbyLiveBall(void) {
     bOD_Cam_moveBehindHit();
 }
 
-#pragma dont_inline on
+#pragma dont_inline on // the compiler would inline this into its caller
 // .text:0x00016D6C size:0x198 mapped:0x80655E00
 void bOD_Cam_liveBall(void) {
     if (g_Minigame.bOD_hitFinishedInd != 0) {

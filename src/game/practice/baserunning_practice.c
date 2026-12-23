@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_rep_1C68
 #include "header_rep_data.h"
 #include "game/practice/baserunning_practice.h"

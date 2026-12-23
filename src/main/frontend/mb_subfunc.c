@@ -1,3 +1,4 @@
+#define SQRT2_LINKAGE extern // this file's data starts with dolsqrtf2's constants
 #include "main/frontend/mb_subfunc.h"
 #include "main/challenge/unlocks.h"
 #include "main/team_management/orderchange.h"

@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/practice/guided_practice.h"
 #include "game/baserunning/runner.h"
 #include "game/baserunning/runner_types.h"

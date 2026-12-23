@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_piranhaPanic
 #include "game/minigame/piranha_panic.h"
 #include "game/challenge/star_missions.h"
@@ -39,7 +38,7 @@
 #include "game/minigame/minigame_effects.h"
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/match_setup/character_constants.h"
 #include "main/effects/terrain_effects.h"
 #include "main/sound/sound_setup.h"
@@ -800,9 +799,9 @@ void pP_ReleaseThrow(int p) {
     if (fielder->CharID == CHAR_ID_PETEY) {
         getCharacterPartPosition(character, 9, &pos);
     } else if (fielder->throwingHandedness == 0) {
-        getCharacterPartPosition(character, 0x19, &pos);
+        getCharacterPartPosition(character, PART_RIGHT_HAND, &pos);
     } else {
-        getCharacterPartPosition(character, 0x13, &pos);
+        getCharacterPartPosition(character, PART_LEFT_HAND, &pos);
     }
     g_Minigame.pP_ballPos[target].x = pos.x;
     g_Minigame.pP_ballPos[target].y = -pos.y;

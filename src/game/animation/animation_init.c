@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_animationInit
 #include "header_rep_data.h"
 #include "game/animation/animation_init.h"

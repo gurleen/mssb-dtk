@@ -1,6 +1,5 @@
-#define SQRT2_LINKAGE static
 #include "game/stats/stat_lookups.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/fielding/fielder_types.h"
 #include "main/team_management/character_tables.h"
 #include "main/team_management/roster_data.h"

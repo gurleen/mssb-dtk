@@ -16,7 +16,7 @@ SOURCES = ("src/main/challenge/challenge_progress.c", "src/main/mcard/save_state
 UPDATES = ("challenge_checkRecruitment", "challenge_leftoverTeammatesJoinBowserJr", "challengeDrawStarsOnMissionMenu")
 COUNTS = ("challenge_countRecruitedCharacters", "challenge_hasRecruitedEnoughNonBowserCharacters", "intermediateStatBuffForScoutFlags")
 BY_CHARACTER = ("challenge_isCharRecruited", "countStarMissionsCompleted", "challenge_getStarRank",
-                "determineIfMissionDescriptionIsShown", "intermediateStatBuffForCompletedMissions")
+                "getStarRank", "intermediateStatBuffForCompletedMissions")
 GLOBALS = ("g_Challenge", "g_d_GameSettings", "Static_Stats_Tables", "scoutFlagTables")
 
 

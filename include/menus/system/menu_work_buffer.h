@@ -9,6 +9,8 @@
 #include "menus/challenge/challenge_common.h"
 #include "menus/challenge/challenge_map_actors.h"
 
+#define ENDING_TEAM_SLOT_COUNT 5 // endingFlyers and endingLargeCharacters each hold this many
+
 /*
  * Menu entries. Every UI record of a menu has one entry, and entries are kept in groups. The
  * screen asks a whole group to do something by setting table->flags[request][group] for one
@@ -342,8 +344,8 @@ typedef struct MenuWorkBuffer {
     /* 0x19779E */ s16 debugCoinsToSubtract;
     /* 0x1977A0 */ s16 cancelScriptID;
     /* 0x1977A2 */ E(s16, CHAR_ID) endingRecruits[NUM_CHOOSABLE_CHARACTERS]; // characters on the ending screen
-    /* 0x19780E */ E(s16, CHAR_ID) endingFlyers[5];
-    /* 0x197818 */ E(s16, CHAR_ID) endingLargeCharacters[5];
+    /* 0x19780E */ E(s16, CHAR_ID) endingFlyers[ENDING_TEAM_SLOT_COUNT];
+    /* 0x197818 */ E(s16, CHAR_ID) endingLargeCharacters[ENDING_TEAM_SLOT_COUNT];
     /* 0x197822 */ s8 dictionaryPage;
     /* 0x197823 */ u8 _197823;
     /* 0x197824 */ u8 _197824;

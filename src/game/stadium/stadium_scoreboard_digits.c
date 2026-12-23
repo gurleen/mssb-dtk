@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/stadium/stadium_scoreboard_digits.h"
 #include "game/match_setup/game_logic_types.h"
 #include "game/replay/replay_inputs.h"

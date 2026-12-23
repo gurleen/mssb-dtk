@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_starEffectGlow
 #include "game/batting/star_effect_glow.h"
 #include "game/batting/star_effect_stage.h"

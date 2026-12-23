@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_starMissions
 #include "game/challenge/star_missions.h"
 #include "game/baserunning/runner.h"

@@ -181,7 +181,7 @@ typedef struct _InMemRunnerType {
     /*0x0E6*/ s16 baseStandingOn;
     /*0x0E8*/ s16 baseStandingOn_Stored;
     /*0x0EA*/ s16 framesToNextBase;
-    /*0x0EC*/ s16 framesToPreviousBase; // maybe
+    /*0x0EC*/ s16 framesToPreviousBase;
     /*0x0EE*/ E(s16, FORCE_OUT_TYPE) forceOutCd;
     /*0x0F0*/ E(s16, RUNNER_RESTRICTION) movementRestrictions;
     /*0x0F2*/ E(s16, RUNNER_RESTRICTION) movementRestrictions_stored;
@@ -196,7 +196,7 @@ typedef struct _InMemRunnerType {
     /*0x104*/ s16 overrunBaseFrames_countUp;
     /*0x106*/ s16 overrunBaseFrames_countDown;
     /*0x108*/ s16 runningToDugoutFrameCounter;
-    /*0x10A*/ s16 framesToReachDugout; // maybe
+    /*0x10A*/ s16 framesToReachDugout;
     /*0x10C*/ s16 leadoffDurationFrames;
     /*0x10E*/ s16 leadOffTotalFrameCountDown;
     /*0x110*/ s16 unused_always0;
@@ -204,7 +204,7 @@ typedef struct _InMemRunnerType {
     /*0x114*/ s16 slideHomeFrames_CountDown;
     /*0x116*/ s16 framesSinceStealStarted;
     /*0x118*/ s16 _118;
-    /*0x11A*/ u8 unused_batterHandednessForCCS; // maybe
+    /*0x11A*/ u8 unused_aiControlledInCCS; // Chain Chomp Sprint: 1 if the AI plays this runner; never read
     /*0x11B*/ u8 aIStrength0Special3Weak;
     /*0x11C*/ E(u8, BATTING_HAND) battingHand;
     /*0x11D*/ u8 weight;
@@ -223,19 +223,19 @@ typedef struct _InMemRunnerType {
     /*0x12A*/ u8 unused_batterRunnerInd;
     /*0x12B*/ u8 unused_AIBaseHoldFlag; // written by runnerAI_updateUnusedBaseHoldFlag, never read
     /*0x12C*/ E(u8, OUT_TYPE) outType;
-    /*0x12D*/ u8 forcedToAdvanceInd; // maybe
+    /*0x12D*/ u8 forcedToAdvanceInd;
     /*0x12E*/ s8 aiCommittedBase;
-    /*0x12F*/ s8 baseOfFailedBodyCheck; // maybe
+    /*0x12F*/ s8 baseOfFailedBodyCheck;
     /*0x130*/ E(u8, RUNNER_TAGGED_STATE) taggedState;
     /*0x131*/ u8 runnerDidntReachOnError;
-    /*0x132*/ u8 isEligibleToScore; // maybe
+    /*0x132*/ u8 countsTowardRBI; // whether a run by this runner adds to the batter's RBIs; the run counts either way
     /*0x133*/ E(u8, LEADOFF_STATUS) leadOffStatus;
     /*0x134*/ u8 unused_const_1;
     /*0x135*/ E(u8, RUNNER_MOVEMENT_TYPE) runningDirectionDesired;
     /*0x136*/ E(u8, RUNNER_MOVEMENT_TYPE) nextDirectionBeingProcessed;
     /*0x137*/ E(u8, RUNNER_MOVEMENT_TYPE) runningDirectionCode;
     /*0x138*/ E(u8, RUNNER_MOVEMENT_TYPE) runnerDirectionCode_stored;
-    /*0x139*/ u8 offsetFromNormalRunningPathInd; // maybe
+    /*0x139*/ u8 offsetFromNormalRunningPathInd;
     /*0x13A*/ E(u8, RUNNER_ACTION) actionCode;
     /*0x13B*/ u8 actionInForwardDirectionInd;
     /*0x13C*/ E(u8, RUNNER_ACTION_STAGE) actionStage;
@@ -254,14 +254,14 @@ typedef struct _InMemRunnerType {
     /*0x149*/ u8 mashPressedThisFrame; // new A/B/X/Y press this frame; cleared every frame
     /*0x14A*/ u8 mashHoldFramesLeft;   // counts down from mashHoldFrames after a press
     /*0x14B*/ u8 mashHoldFrames;       // runnerTimingConsts.mashHoldFrames (6)
-    /*0x14C*/ u8 runnerTerrainUnderfoot;             // maybe
+    /*0x14C*/ u8 runnerTerrainUnderfoot;
     /*0x14D*/ E(u8, STEAL_FORCED_BASE) steal_forcedBaseToGoToOnWalk;
     /*0x14E*/ E(u8, STEALING_STATUS) stealingStatus;
     /*0x14F*/ u8 framesSinceStealInput;
     /*0x150*/ u8 advanceTwoRunnersInSameBaselineTimer;
     /*0x151*/ u8 advanceTwoRunnersInSameBaselineCount;
     /*0x152*/ u8 miniGamePlayerNum;
-    /*0x153*/ u8 scoredOnGRD; // maybe
+    /*0x153*/ u8 scoredOnDeadBall; // sent home by a ground-rule double or a dead-ball award
 } InMemRunnerType;            // size: 0x154
 
 extern InMemRunnerType g_Runners[RUNNER_SLOT_COUNT];

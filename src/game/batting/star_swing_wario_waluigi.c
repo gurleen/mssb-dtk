@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_starSwingWarioWaluigi
 #include "game/batting/star_swing_wario_waluigi.h"
 #include "header_rep_data.h"

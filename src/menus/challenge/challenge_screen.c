@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "menus/challenge/challenge_screen.h"
 #include "main/sound/jukebox.h"
 #include "menus/challenge/challenge_work.h"

@@ -177,7 +177,7 @@ void title_checkMemoryCard(void) {
     switch (work->cardStep) {
 #if VERSION >= VERSION_JP // the demos don't check the memory card
     case TITLE_CARD_START:
-        if (cardCheck._00[0] == 0) {
+        if (cardCheck.startupCheckDone == 0) {
             g_System.rumbleOn = TRUE;
             startMemoryCardCheck();
             work->cardStep++;
@@ -185,13 +185,13 @@ void title_checkMemoryCard(void) {
         }
         // Fall through.
     case TITLE_CARD_WAIT:
-        if (cardCheck._00[0] == 0) {
+        if (cardCheck.startupCheckDone == 0) {
             s16 cardResult = currentDrawingItem->state;
             if (cardResult == MCARD_RESULT_OK || cardResult == MCARD_RESULT_DECLINED) {
                 if (cardResult != MCARD_RESULT_OK) {
                     setSoundOutputMode((u8)OSGetSoundMode());
                 }
-                cardCheck._00[0] = TRUE;
+                cardCheck.startupCheckDone = TRUE;
                 work->cardStep++;
             }
             break;

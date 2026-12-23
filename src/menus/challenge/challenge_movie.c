@@ -305,12 +305,12 @@ void challenge_playMovie2Task(void) {
         break;
     case CHALLENGE_MOVIE_PHASE_OPEN:
 #if VERSION >= VERSION_JP // the demos go on even if the movie doesn't open
-        if (movie_open((AssetLoadInstructions*)&movie2FileDescriptor, (MovieDecoder*)work->decoder, 1, 0)) {
+        if (movie_open((AssetLoadInstructions*)&movie2FileDescriptor, (MovieDecoder*)work->decoder, MOVIE_FORMAT_RGBA8, 0)) {
             setActiveDecoder(work->decoder);
             item->phase++;
         }
 #else
-        movie_open((AssetLoadInstructions*)&work->movie2File, (MovieDecoder*)work->decoder, 1, 0);
+        movie_open((AssetLoadInstructions*)&work->movie2File, (MovieDecoder*)work->decoder, MOVIE_FORMAT_RGBA8, 0);
         item->phase++;
 #endif
         break;
@@ -395,12 +395,12 @@ void challenge_playMovie3Task(void) {
         break;
     case CHALLENGE_MOVIE_PHASE_OPEN:
 #if VERSION >= VERSION_JP // the demos go on even if the movie doesn't open
-        if (movie_open((AssetLoadInstructions*)&movie3FileDescriptor, (MovieDecoder*)work->decoder, 1, 0)) {
+        if (movie_open((AssetLoadInstructions*)&movie3FileDescriptor, (MovieDecoder*)work->decoder, MOVIE_FORMAT_RGBA8, 0)) {
             setActiveDecoder(work->decoder);
             item->phase++;
         }
 #else
-        movie_open((AssetLoadInstructions*)&work->movie3File, (MovieDecoder*)work->decoder, 1, 0);
+        movie_open((AssetLoadInstructions*)&work->movie3File, (MovieDecoder*)work->decoder, MOVIE_FORMAT_RGBA8, 0);
         item->phase++;
 #endif
         break;

@@ -1,5 +1,4 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep02A8
-#define SQRT2_LINKAGE static
 #include "debug/sound_test.h"
 #include "debug/viewer_state.h"
 #include "main/system/controller.h"

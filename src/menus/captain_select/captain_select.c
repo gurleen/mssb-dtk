@@ -13,7 +13,6 @@
 #include "main/team_management/roster_data.h"
 #include "main/team_management/team_state.h"
 #include "menus/system/menu_screen.h"
-#define SQRT2_LINKAGE static
 #include "C3/light/light.h"
 #include "main/graphics/camera_projection.h"
 #include "main/model/model.h"

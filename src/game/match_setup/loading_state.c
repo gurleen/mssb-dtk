@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/match_setup/loading_state.h"
 #include "main/file/hand_item_queue.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_loadingState
@@ -117,7 +116,7 @@ void manageLoadingState(void) {
         }
         break;
     default:
-        node->currentDrawingItem->state = 1;
+        node->currentDrawingItem->state = SCENE_STATE_DONE;
         FrameCountOfEntireGame.loadingDone = TRUE;
         removeCurrentDrawingItem();
         break;
@@ -158,7 +157,7 @@ void manageStadiumLoading(void) {
         }
         break;
     default:
-        node->currentDrawingItem->state = 1;
+        node->currentDrawingItem->state = SCENE_STATE_DONE;
         FrameCountOfEntireGame.loadingDone = TRUE;
         removeCurrentDrawingItem();
         break;

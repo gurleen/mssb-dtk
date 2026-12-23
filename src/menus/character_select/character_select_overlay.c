@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "main/team_management/character_tables.h"
 #include "main/team_management/roster_data.h"
 #include "main/team_management/team_management.h"

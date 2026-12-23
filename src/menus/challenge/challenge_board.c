@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_rep_0788
 #include "menus/challenge/challenge_board.h"
 #include "main/sound/jukebox.h"
@@ -5229,7 +5228,7 @@ void starMissionPage_updateRankNumber(TextScene *scene, MenuEntry *entry) {
     case ENTRY_STATE_SHOWING_END:
         break;
     case ENTRY_STATE_SHOW:
-        determineIfMissionDescriptionIsShown(recordsCharacterToCharID[menuWork->gridCharacter]);
+        getStarRank(recordsCharacterToCharID[menuWork->gridCharacter]);
         ENTRY_RECORD(scene, entry)->frame = UI_FRAME((u32)menuWork->gridCharacter);
         ENTRY_RECORD(scene, entry)->flags |= UI_FLAG_VISIBLE;
         entry->state = ENTRY_STATE_SHOWN;

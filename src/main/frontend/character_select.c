@@ -1727,7 +1727,7 @@ void charGrid_setCursors(BOOL valuesAreCharIDs, int cursor0, int cursor1, int cu
             } else if (characterIconsOnCSS[j] == 0xFF) {
                 avail[j] = 0;
                 count--;
-            } else if (characterStaticIndexes[characterIconsOnCSS[j]]._4 == 0) {
+            } else if (characterStaticIndexes[characterIconsOnCSS[j]].canBeRandomPicked == 0) {
                 avail[j] = 0;
                 count--;
             } else {

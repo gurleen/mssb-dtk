@@ -123,7 +123,7 @@ typedef struct {
     /* 0xCF63 */ E(u8, BOOL) zMenuPageLoaded[2];
     /* 0xCF65 */ E(u8, BOOL) zMenuActive[TEAMS_PER_GAME];        // window open or still animating closed
     /* 0xCF67 */ E(u8, Z_MENU_PAGE) zMenuPage[TEAMS_PER_GAME];
-    /* 0xCF69 */ u8 unkCF69;                        // scoutFlagHelp_update sets this and unkCF6A once
+    /* 0xCF69 */ u8 scoutFlagHelpInitialized;       // scoutFlagHelp_update sets this and unkCF6A once
     /* 0xCF6A */ u8 unkCF6A;
     /* 0xCF6B */ u8 scoutFlagHelpCloseRequested;                        // set when scoutFlagHelpOpen is dismissed with A/B; scoutFlagHelp_update then unloads its scene
     /* 0xCF6C */ u8 scoutFlagHelpTextBlocks[4];                     // scoutFlagHelp_open's text_initializeNewChannel handles

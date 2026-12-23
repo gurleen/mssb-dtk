@@ -13,10 +13,10 @@ f32 intermediateStatBuffForScoutFlags(void);
 f32 intermediateStatBuffForCompletedMissions(int charID);
 #if VERSION >= VERSION_JP
 int challenge_getStarRank(int charID);
-#else // the demos have only determineIfMissionDescriptionIsShown, which returns the same
-#define challenge_getStarRank(charID) determineIfMissionDescriptionIsShown(charID)
+#else // the demos have only getStarRank, which returns the same
+#define challenge_getStarRank(charID) getStarRank(charID)
 #endif
-int determineIfMissionDescriptionIsShown(int charID);
+int getStarRank(int charID);
 int countStarMissionsCompleted(int charID);
 
 extern u8 challengeCaptainCharIDs[CHALLENGE_CAPTAIN_COUNT];

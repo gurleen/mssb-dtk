@@ -9,7 +9,7 @@
 #define WALL_BALL_WALL_COUNT 7 // g_Minigame.wallBallWalls and the wall model slots
 
 typedef struct {
-    f32 _00;
+    f32 gravity; // for a qualifying hit
     f32 _04;
     f32 perfectHitPowerMult;
     f32 fireworkDistance; // home run distance from home plate at which the fireworks go off

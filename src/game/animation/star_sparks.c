@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/animation/star_sparks.h"
 #include "game/animation/character_anims.h"
 #include "main/effects/dust.h"

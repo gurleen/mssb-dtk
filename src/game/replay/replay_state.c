@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/replay/replay_state.h"
 #include "game/animation/anim_object.h"
 #include "game/replay/replay_inputs.h"

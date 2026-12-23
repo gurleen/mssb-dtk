@@ -7,7 +7,7 @@
 // First .data object of this unit (0x14 bytes, zero-initialised).
 typedef struct {
     /* 0x00 */ u32 frameCount;     // simulated frames; not advanced while the simulation is paused
-    /* 0x04 */ u32 _04;            // advanced every frame
+    /* 0x04 */ u32 unused_totalFrameCount; // advanced every frame of a match, even while the simulation is paused; never read
     /* 0x08 */ u32 ballRandomInt1; // copies of g_Ball.StaticRandomInt1/2, taken each frame
     /* 0x0C */ u32 ballRandomInt2;
     /* 0x10 */ E(u8, BOOL) loadingDone; // set by the loading-state draw items when they finish

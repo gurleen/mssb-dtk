@@ -88,7 +88,7 @@ void applyLoadedSaveData(u8 mode, u8 slotIdx) {
     SaveImage* save = &g_SaveImage;
     SaveChallengeSlot* slot = save->challenge;
     u8* slotUsed = save->options.challengeSlotUsed;
-    u8* table0 = save->options._000;
+    u8* table0 = save->options.wasMvp;
     u8* table1 = save->options.practiceLevelCompleted;
     ChallengeState* dst;
     s32 i;
@@ -98,13 +98,13 @@ void applyLoadedSaveData(u8 mode, u8 slotIdx) {
         audioFileDescriptors.enableMusic = save->options.enableMusic;
         g_System.rumbleOn = save->options.rumble;
         memcpy(superstarUnlocked, save->options.superstarUnlocked, sizeof(save->options.superstarUnlocked));
-        memcpy(g_MinigameRecords, save->options._148, sizeof(save->options._148));
+        memcpy(g_MinigameRecords, save->options.minigameRecords, sizeof(save->options.minigameRecords));
         g_d_GameSettings.minigameUnlockLevel = save->options.minigameUnlockLevel;
         memcpy(g_d_GameSettings.minigameUnlockedDifficulty, save->options.minigameUnlockedDifficulty, sizeof(g_d_GameSettings.minigameUnlockedDifficulty));
         memcpy(g_d_GameSettings.characterUnlocked, save->options.characterUnlocked,
                sizeof(g_d_GameSettings.characterUnlocked));
         g_d_GameSettings.loadingTipsShown = save->options.loadingTipsShown;
-        memcpy(g_SaveMirror._CF18, table0, sizeof(g_SaveMirror._CF18));
+        memcpy(g_SaveMirror.wasMvp, table0, sizeof(g_SaveMirror.wasMvp));
         memcpy(g_SaveMirror.practiceLevelCompleted, table1, sizeof(g_SaveMirror.practiceLevelCompleted));
     }
     if (mode & SAVE_BLOCK_CHALLENGE) {
@@ -117,7 +117,7 @@ void applyLoadedSaveData(u8 mode, u8 slotIdx) {
                 memcpy(&g_SaveMirror.challenge[i], &slot[i].state, sizeof(ChallengeState));
             }
             memcpy(g_SaveMirror.challengeSlotUsed, slotUsed, sizeof(g_SaveMirror.challengeSlotUsed));
-            memcpy(g_SaveMirror._CF18, table0, sizeof(g_SaveMirror._CF18));
+            memcpy(g_SaveMirror.wasMvp, table0, sizeof(g_SaveMirror.wasMvp));
             memcpy(g_SaveMirror.practiceLevelCompleted, table1, sizeof(g_SaveMirror.practiceLevelCompleted));
         }
     }
@@ -130,7 +130,7 @@ static inline void restoreOptions(SaveImage* save) {
     audioFileDescriptors.enableMusic = options->enableMusic;
     g_System.rumbleOn = options->rumble;
     memcpy(superstarUnlocked, options->superstarUnlocked, sizeof(options->superstarUnlocked));
-    memcpy(g_MinigameRecords, options->_148, sizeof(options->_148));
+    memcpy(g_MinigameRecords, options->minigameRecords, sizeof(options->minigameRecords));
     g_d_GameSettings.minigameUnlockLevel = options->minigameUnlockLevel;
     memcpy(g_d_GameSettings.minigameUnlockedDifficulty, options->minigameUnlockedDifficulty, sizeof(g_d_GameSettings.minigameUnlockedDifficulty));
     memcpy(g_d_GameSettings.characterUnlocked, options->characterUnlocked,
@@ -158,7 +158,7 @@ void applyLoadedSaveData(u8 mode, u8 slotIdx) {
         }
     }
     if (mode & 4) {
-        memcpy(g_SaveMirror._CF18, g_SaveImage.options._000, sizeof(g_SaveMirror._CF18));
+        memcpy(g_SaveMirror.wasMvp, g_SaveImage.options.wasMvp, sizeof(g_SaveMirror.wasMvp));
         memcpy(g_SaveMirror.practiceLevelCompleted, g_SaveImage.options.practiceLevelCompleted, sizeof(g_SaveMirror.practiceLevelCompleted));
     }
     if (mode & 8) {

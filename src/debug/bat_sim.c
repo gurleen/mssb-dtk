@@ -1,7 +1,6 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep7BF0
 #include "debug/bat_sim.h"
 #include "main/graphics/screen_size.h"
-#define SQRT2_LINKAGE static
 #include "main/system/controller.h"
 #include "main/system/input_types.h"
 #include "header_rep_data.h"

@@ -1,6 +1,5 @@
 /* The out-of-line dolsqrtf2 copy is not emitted in the original; its
  * _half/_three local statics would otherwise sit at the head of .rodata. */
-#define SQRT2_LINKAGE static
 #include "game/ball/ball_physics.h"
 #include "game/challenge/star_missions.h"
 #include "game/challenge/scout_state.h"
@@ -31,7 +30,7 @@
 #include "game/ball/ball_contact_burst.h"
 #include "main/effects/ball_water.h"
 #include "main/system/video_rate.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/match_setup/match_loading.h"
 #include "game/minigame/minigame_tables.h"
 
@@ -1438,9 +1437,9 @@ void fielding_setHeldBallOffset(void) {
             }
             isMagikoopa = TRUE;
         } else if (fielder->throwingHandedness == 0) {
-            getCharacterPartPosition(character, 0x19, &throwReleaseOffset);
+            getCharacterPartPosition(character, PART_RIGHT_HAND, &throwReleaseOffset);
         } else {
-            getCharacterPartPosition(character, 0x13, &throwReleaseOffset);
+            getCharacterPartPosition(character, PART_LEFT_HAND, &throwReleaseOffset);
         }
 
         if (isMagikoopa) {
@@ -1604,7 +1603,7 @@ void liveBallHitPhysics(int mode) {
     }
 
     if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_BOBOMB_DERBY && g_Ball.bODQualifyingHitInd != 0) {
-        g_Ball.physicsSubstruct.velocity.y -= bOD_ballConsts._00;
+        g_Ball.physicsSubstruct.velocity.y -= bOD_ballConsts.gravity;
     } else {
         g_Ball.physicsSubstruct.velocity.y -= g_Ball.physicsSubstruct.gravity;
         adjustVeloByAirResistance();

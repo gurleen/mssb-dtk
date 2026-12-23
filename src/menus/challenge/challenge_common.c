@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_common
 #include "menus/challenge/challenge_common.h"
 #include "main/sound/sound_ids.h"
@@ -997,10 +996,10 @@ void challenge_fillTestMatchStats(void) {
     s32 other;
     s32 j;
 
-    g_d_GameSettings.maybeHomeAway[0] = challengeState->captain;
+    g_d_GameSettings.challengeCaptains[0] = challengeState->captain;
     team = g_d_GameSettings.home_AwaySetting;
     other = team ^ 1;
-    g_d_GameSettings.maybeHomeAway[1] = challengeState->mapNodes[challengeState->currentNode].captain;
+    g_d_GameSettings.challengeCaptains[1] = challengeState->mapNodes[challengeState->currentNode].captain;
     StatsScreenScores.inning = INNINGS_PER_GAME;
 
     StatsScreenScores.scores[0].total = 0;

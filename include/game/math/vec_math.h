@@ -1,18 +1,9 @@
 #ifndef __GAME_MATH_VEC_MATH_H_
 #define __GAME_MATH_VEC_MATH_H_
 
-// Vector and trigonometry macros, and the linkage of math.h's dolsqrtf2.
-// A file that never calls dolsqrtf2 defines SQRT2_LINKAGE before its first include.
+// Vector and trigonometry macros.
 
 #include "mssbTypes.h"
-
-/* Translation units that never call dolsqrtf2() can predefine SQRT2_LINKAGE
- * as `static` before including this header, so MWCC drops the unused
- * out-of-line copy (and its _half/_three local statics) instead of emitting
- * it at the head of the TU's .rodata. */
-#ifndef SQRT2_LINKAGE
-#define SQRT2_LINKAGE extern
-#endif
 
 #include "math.h"
 

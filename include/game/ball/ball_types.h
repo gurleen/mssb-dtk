@@ -20,7 +20,7 @@ typedef struct _CoordAndDist {
 } CoordAndDist;
 
 typedef struct {
-    /*0x000*/ VecXYZ startOfWallJumpChecksMaybe[33];
+    /*0x000*/ VecXYZ _000[33];
     artificial_padding(0, 0x198, VecXYZ[33]);
     /*0x198*/ VecXYZ velocity;
     /*0x1A4*/ VecXYZ acceleration;

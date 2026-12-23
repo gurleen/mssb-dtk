@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_minigameEffects
 #include "game/minigame/minigame_effects.h"
 #include "game/hud/match_hud_state.h"

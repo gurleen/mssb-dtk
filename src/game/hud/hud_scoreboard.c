@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/hud/hud_scoreboard.h"
 #include "main/frontend/menu_header.h"
 #include "game/challenge/scout_state.h"

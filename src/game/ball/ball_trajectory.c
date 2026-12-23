@@ -1,11 +1,10 @@
 #include "game/ball/ball_trajectory.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_ballTrajectory
 #include "header_rep_data.h"
-#define SQRT2_LINKAGE static
 #include "game/ball/ball_types.h"
 #include "game/baserunning/runner.h"
 #include "game/baserunning/runner_types.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/replay/replay_inputs.h"
 #include "game/stats/at_bat_types.h"
 #include "main/team_management/character_tables.h"

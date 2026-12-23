@@ -296,7 +296,7 @@ void audioFileLoaderTask(void) {
     switch (task->state) {
     case AUDIO_LOAD_START:
         if (task->fileIndex == 1) {
-            if (audioFileDescriptors._399[0] != 0) {
+            if (audioFileDescriptors._399 != 0) {
                 audioFileDescriptors.files[task->fileIndex] = ARAMTransfer(&audioFileTable[task->fileIndex], 0, DISK_LOAD_ARAM_DECOMPRESS, 0xB44000);
             } else {
                 audioFileDescriptors.files[task->fileIndex] = ARAMTransfer(&audioFileTable[task->fileIndex], 0, DISK_LOAD_RAW, 0);

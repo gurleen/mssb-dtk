@@ -378,7 +378,7 @@ void menuHeader_update(void) {
     if (flagSet(menuNumber.removeNow)) {
         menuNumber.removeNow = 0;
     } else {
-        switch (menuNumber.unk6) {
+        switch (menuNumber.headerAnimState) {
         case MENU_HEADER_ANIM_IDLE:
             if (menuNumber.openAnimRestarted == 0) {
                 menuNumber.openAnimRestarted = 1;
@@ -465,30 +465,30 @@ void menuHeader_update(void) {
             menuHeader_updateTicker(node);
             break;
         case MENU_HEADER_ANIM_HIDE:
-            if (menuNumber.unk7 == 0) {
+            if (menuNumber.headerAnimRunning == 0) {
                 UI_RECORD((MenuScene*)node, REC_HEADER_ANIM)->playMode = UI_PLAY_BACKWARD;
                 UI_RECORD((MenuScene*)node, REC_SCREEN_ICON)->flags &= ~UI_FLAG_VISIBLE;
-                menuNumber.unk7 = 1;
+                menuNumber.headerAnimRunning = 1;
             } else {
                 done = 0;
                 done += stopAtStart(UI_RECORD((MenuScene*)node, REC_HEADER_ANIM)) != FALSE;
                 if (done == 1) {
-                    menuNumber.unk7 = 0;
-                    menuNumber.unk6 = MENU_HEADER_ANIM_IDLE;
+                    menuNumber.headerAnimRunning = 0;
+                    menuNumber.headerAnimState = MENU_HEADER_ANIM_IDLE;
                 }
             }
             break;
         case MENU_HEADER_ANIM_SHOW:
-            if (menuNumber.unk7 == 0) {
+            if (menuNumber.headerAnimRunning == 0) {
                 UI_RECORD((MenuScene*)node, REC_HEADER_ANIM)->playMode = UI_PLAY_FORWARD;
                 UI_RECORD((MenuScene*)node, REC_SCREEN_ICON)->flags |= UI_FLAG_VISIBLE;
-                menuNumber.unk7 = 1;
+                menuNumber.headerAnimRunning = 1;
             } else {
                 done = 0;
                 done += stopAtFrame(UI_RECORD((MenuScene*)node, REC_HEADER_ANIM), 20) != FALSE;
                 if (done == 1) {
-                    menuNumber.unk7 = 0;
-                    menuNumber.unk6 = MENU_HEADER_ANIM_IDLE;
+                    menuNumber.headerAnimRunning = 0;
+                    menuNumber.headerAnimState = MENU_HEADER_ANIM_IDLE;
                 }
             }
             break;

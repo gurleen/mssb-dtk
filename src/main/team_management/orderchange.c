@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "main/team_management/orderchange.h"
 #include "main/challenge/unlocks.h"
 #include "main/team_management/roster_copy.h"

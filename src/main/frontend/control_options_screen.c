@@ -1,3 +1,4 @@
+#define SQRT2_LINKAGE extern // this file's data starts with dolsqrtf2's constants
 #include "main/frontend/control_options_screen.h"
 #include "main/sound/sound_ids.h"
 #include "game/math/vec_math.h"

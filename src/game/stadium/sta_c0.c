@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/stadium/sta_c0.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_sta_c0
 #include "header_rep_data.h"

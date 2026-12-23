@@ -62,8 +62,8 @@ typedef struct _StatTable {
     /*0x02A*/ u8 SlapHitPower;
     /*0x02B*/ u8 ChargeHitPower;
     /*0x02C*/ u8 BuntingContactSize;
-    /*0x02D*/ u8 HitTrajectoryPushPull;
-    /*0x02E*/ u8 HitTrajectoryHighLow;
+    /*0x02D*/ E(u8, TRAJ_PUSH_PULL) HitTrajectoryPushPull;
+    /*0x02E*/ E(u8, TRAJ_HIGH_LOW) HitTrajectoryHighLow;
     /*0x02F*/ u8 Speed;
     /*0x030*/ u8 ThrowingArm;
     /*0x031*/ E(u8, CHARACTER_CLASS) CharacterClass;

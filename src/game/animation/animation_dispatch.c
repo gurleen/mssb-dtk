@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/math/saturating_increment.h"
 #include "game/animation/animation_dispatch.h"
 #include "game/animation/character_anims.h"
@@ -26,7 +25,7 @@
 #include "game/camera/cutscene_state.h"
 #include "game/frame_counts.h"
 #include "main/system/video_rate.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/match_setup/character_constants.h"
 #include "game/math/game_math.h"
 #include "game/replay/replay_state.h"

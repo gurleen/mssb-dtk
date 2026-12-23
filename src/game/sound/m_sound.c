@@ -468,7 +468,7 @@ static inline int getPanFromWorldPos(f32 x, f32 y, f32 z) {
     int screenY;
     int pan = SOUND_PAN_CENTER;
 
-    if (audioFileDescriptors.soundMode == 1) {
+    if (audioFileDescriptors.soundMode == SND_OUTPUTMODE_STEREO) {
         projectWorldToScreen(&screenX, &screenY, TRUE, x, -y, z);
         if (screenX < 0) {
             pan = 0;
@@ -551,7 +551,7 @@ void sound_stopAllForExit(void) {
     int i;
     u32* slot;
 
-    jukeboxCmd(3);
+    jukeboxCmd(JUKEBOX_CMD_STOP);
     jukeboxRemoveTrack(jukeboxGetCurrent());
     FADE_OUT_MUSIC(0);
 
@@ -651,7 +651,7 @@ SND_VOICEID playSoundEffectAtPosition(int soundNumber, f32 x, f32 y, f32 z) {
     int screenY;
     int pan = SOUND_PAN_CENTER;
 
-    if (audioFileDescriptors.soundMode == 1) {
+    if (audioFileDescriptors.soundMode == SND_OUTPUTMODE_STEREO) {
         projectWorldToScreen(&screenX, &screenY, TRUE, x, -y, z);
         if (screenX < 0) {
             pan = 0;
@@ -2283,22 +2283,22 @@ void processStreamCommandQueue(void) {
         }
         return;
     case STREAM_COMMAND_LOAD:
-        jukeboxSetMode(2);
+        jukeboxSetMode(JUKEBOX_MODE_REPEAT_TRACK);
         jukeboxQueueTrack((char**)&streamDescriptors[(s8)streamId], &jukeboxWork[(s8)streamId], 0, 0, 1);
         bytes[cmdIdx]++;
         /* fall through */
     case STREAM_COMMAND_PLAY:
-        if (jukeboxTryCmd(1)) {
+        if (jukeboxTryCmd(JUKEBOX_CMD_PLAY)) {
             queue->tail = nextTail;
         }
         return;
     case STREAM_COMMAND_PAUSE:
-        if (jukeboxGetMode() == 0 || jukeboxTryCmd(2)) {
+        if (jukeboxGetMode() == JUKEBOX_MODE_STOP_AT_END || jukeboxTryCmd(JUKEBOX_CMD_PAUSE)) {
             queue->tail = nextTail;
         }
         return;
     case STREAM_COMMAND_STOP:
-        if (jukeboxTryCmd(3)) {
+        if (jukeboxTryCmd(JUKEBOX_CMD_STOP)) {
             queue->tail = nextTail;
         }
         return;

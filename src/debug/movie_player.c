@@ -1,5 +1,4 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep7BA0
-#define SQRT2_LINKAGE static
 #include "debug/movie_player.h"
 #include "header_rep_data.h"
 #include "main/system/scene_task_list.h"

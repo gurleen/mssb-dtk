@@ -1,6 +1,6 @@
 #include "mssbTypes.h"
 #include "game/baserunning/runner_tables.h"
-#include "game/data_only/table_shapes.h"
+#include "game/match_setup/table_shapes.h"
 #include "game/match_setup/match_end.h"
 #include "game/match_setup/star_power_costs.h"
 #include "game/stats/result_stats.h"

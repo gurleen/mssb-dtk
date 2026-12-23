@@ -2,7 +2,6 @@
 #define DRAWING_PRIORITY_U16
 #include "debug/character_viewer.h"
 #include "debug/debug_menu.h"
-#define SQRT2_LINKAGE static
 #include "game/math/vectors.h"
 #include "main/system/controller.h"
 #include "main/system/input_types.h"

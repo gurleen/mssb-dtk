@@ -52,7 +52,9 @@ typedef struct {
     /* 0x396 */ u8 soundMode;   // OSGetSoundMode() at boot
     /* 0x397 */ u8 soundModeSetting; // the saved choice, never mono; soundMode is what plays
     /* 0x398 */ E(u8, BOOL) enableMusic; // 0 stops menu music and crowd sequences
-    /* 0x399 */ u8 _399[0x39C - 0x399];
+    /* 0x399 */ u8 _399;            // never written. Nonzero would send audio file 1 to a fixed ARAM address
+    /* 0x39A */ u8 voiceRosterSlot; // match loading: the roster slot (0-17, both teams) whose voices load next
+    /* 0x39B */ u8 _39B;
 } AudioFileDescriptors; // size: 0x39C
 
 extern AudioFileDescriptors audioFileDescriptors;

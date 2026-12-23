@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/match_setup/controller_input.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_controllerInput
 #include "header_rep_data.h"

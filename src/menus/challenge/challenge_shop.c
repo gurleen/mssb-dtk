@@ -8,7 +8,6 @@
 #include "main/system/input_types.h"
 #include "main/team_management/character_tables.h"
 #include "menus/system/menu_work_buffer.h"
-#define SQRT2_LINKAGE static
 #include "menus/challenge/challenge_tables.h"
 #include "main/challenge/challenge_progress.h"
 #include "main/frontend/mb_subfunc.h"

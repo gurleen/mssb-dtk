@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_starSwingBowser
 #include "game/batting/star_swing_bowser.h"
 #include "game/batting/star_effect_stage.h"

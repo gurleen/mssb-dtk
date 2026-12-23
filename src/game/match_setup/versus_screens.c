@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/match_setup/versus_screens.h"
 #include "game/animation/character_anims.h"
 #include "game/challenge/scout_state.h"

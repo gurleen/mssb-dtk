@@ -1,7 +1,6 @@
 #include "game/pitching/pitcher_ai.h"
 #include "game/challenge/scout_state.h"
 #include "game/pitching/pitcher.h"
-#define SQRT2_LINKAGE static
 #include "game/baserunning/runner_types.h"
 #include "game/batting/at_bat_results.h"
 #include "game/pitching/pitcher_types.h"

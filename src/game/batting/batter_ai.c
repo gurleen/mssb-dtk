@@ -1,9 +1,8 @@
-#define SQRT2_LINKAGE static
 
 #include "game/batting/batter_ai.h"
 #include "game/baserunning/runner_types.h"
 #include "game/batting/at_bat_results.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/fielding/fielder_types.h"
 #include "game/match_setup/ai_types.h"
 #include "game/match_setup/character_constants.h"

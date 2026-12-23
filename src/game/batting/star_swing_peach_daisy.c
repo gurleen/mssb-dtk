@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/batting/star_swing_peach_daisy.h"
 #include "game/batting/star_effect_stage.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_starSwingPeachDaisy
@@ -12,7 +11,7 @@
 #include "main/effects/particle_effects.h"
 #include "main/system/video_rate.h"
 #include "Dolphin/stl.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "main/system/sub.h"
 
 

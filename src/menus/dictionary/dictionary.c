@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_dictionary
 #include "menus/dictionary/dictionary.h"
 #include "menus/system/menu_work_buffer.h"

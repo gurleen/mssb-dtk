@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_minigameHud
 #include "game/minigame/minigame_hud.h"
 #include "game/minigame/minigame_framework.h"
@@ -5604,7 +5603,7 @@ void minigameHudPiranhaPanicScoreboard(void) {
         break;
     }
     if (moved) {
-        sndFXStartEx(SOUND_ID(DEMO_VALUE(0x1C1, 0x1C0)), MENU_FX_VOLUME(DEMO_VALUE(10, 9)), SOUND_PAN_CENTER, 0);
+        sndFXStartEx(DEMO_VALUE(MENU_SFX_TALLY_TICK, MENU_SFX_SCORE_UPDATE), MENU_FX_VOLUME(DEMO_VALUE(10, 9)), SOUND_PAN_CENTER, 0);
     }
 }
 

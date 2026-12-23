@@ -2,7 +2,6 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_collision_primitives
 #include "header_rep_data.h"
 #include "Dolphin/stl.h"
-#define SQRT2_LINKAGE static
 #include "game/math/vec_math.h"
 #include "game/replay/replay_inputs.h"
 #include "main/team_management/character_tables.h"

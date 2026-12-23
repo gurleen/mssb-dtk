@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/replay/replay_inputs.h"
 #include "main/graphics/camera_projection.h"
 #include "game/hud/runner_items.h"

@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/match_setup/match_transitions.h"
 #include "game/challenge/star_mission_data.h"
 #include "game/baserunning/runner_types.h"

@@ -94,7 +94,7 @@ game/match_setup/match_loading.c:
 	.rodata     start:0x00000CC8 end:0x00000D18
 	.data       start:0x00003D38 end:0x00004268
 
-game/data_only/gameplay_tables.c:
+game/match_setup/gameplay_tables.c:
 	.data       start:0x00004268 end:0x000064D8
 
 game/match_setup/match_main.c:

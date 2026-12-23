@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "main/model/model.h"
 #include "main/ui/ui_records.h"
 #include "Dolphin/os.h"

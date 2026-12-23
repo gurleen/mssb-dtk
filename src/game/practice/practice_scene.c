@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/practice/practice_scene.h"
 #include "game/challenge/star_mission_data.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_practiceScene

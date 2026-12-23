@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "menus/challenge/challenge_script.h"
 #include "main/text/text.h"
 #include "game/match_setup/match_loading.h"

@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/fielding/fielder.h"
 #include "game/challenge/star_missions.h"
 #include "game/challenge/scout_state.h"
@@ -49,7 +48,7 @@
 #include "main/model/character_model.h"
 #include "main/system/video_rate.h"
 #include "game/animation/character_anims.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/match_setup/character_constants.h"
 #include "game/match_setup/match_loading.h"
 #include "game/minigame/toy_field.h"
@@ -2075,7 +2074,7 @@ void fielding_handleCollisionsAndSpecialActions(void) {
                 fielder->actionYOffset = -collision.position.y;
             }
 
-            if ((collisionType & 0x7f) == BALL_COLLISION_TYPE_WATER) {
+            if ((collisionType & BALL_COLLISION_KIND_MASK) == BALL_COLLISION_TYPE_WATER) {
                 currentPos.x = fielder->pos.x;
                 currentPos.y = fielder->actionYOffset;
                 currentPos.z = fielder->pos.z;
@@ -2108,7 +2107,7 @@ void fielding_handleCollisionsAndSpecialActions(void) {
                 resetFielderSplashState((s8)i);
             }
 
-            if ((collisionType & 0x7f) == BALL_COLLISION_TYPE_ROUGH_TERRAIN) {
+            if ((collisionType & BALL_COLLISION_KIND_MASK) == BALL_COLLISION_TYPE_ROUGH_TERRAIN) {
                 processBallFielderCollision((u8)(i + 1));
             }
 
@@ -5276,7 +5275,7 @@ void assignFielderToPresetLocation(int fielderIndex, int presetLocation) {
 }
 
 // .text:0x00049F3C size:0x4 mapped:0x80688FD0
-#pragma dont_inline on
+#pragma dont_inline on // the compiler would drop the calls to this empty function
 void updateFielderValuesSubFunction3_empty(void) {
     return;
 }

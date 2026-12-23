@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_toyFieldHud
 #include "game/minigame/toy_field_hud.h"
 #include "game/hud/match_hud_state.h"
@@ -865,7 +864,7 @@ void toyFieldHud_coinsX2Update(void) {
     ToyFieldCoinsX2Scene* scene = (ToyFieldCoinsX2Scene*)currentDrawingItem;
 
     if (g_MatchHudState[MATCH_HUD_REMOVE_ALL] == 0) {
-        if (g_HudEventQueue.currentEvent == 0) {
+        if (g_HudEventQueue.currentEvent == HUD_BANNER_NONE) {
             UI_RECORD(scene, 0)->playMode = UI_PLAY_FORWARD;
             if (scene->state == TOY_FIELD_COINS_X2_STATE_SETUP) {
 #if VERSION >= VERSION_JP // the demos play the sound with music off too
@@ -1551,7 +1550,7 @@ void toyField_updateScoreHud(void) {
             }
             break;
     }
-    if (g_HudEventQueue.currentEvent == 5) {
+    if (g_HudEventQueue.currentEvent == HUD_BANNER_SIDE_OVER) {
         scene->playForward = 1;
     }
     UI_RECORD(scene, 0)->elementIndex = scorePanelElements[(s8)g_Minigame.toyField_turnPlayer];

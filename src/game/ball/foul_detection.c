@@ -1,10 +1,9 @@
-#define SQRT2_LINKAGE static
 #include "game/ball/foul_detection.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_foulDetection
 #include "header_rep_data.h"
 
 #include "game/math/vec_math.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/math/vectors.h"
 #include "game/ball/collision_primitives.h"
 

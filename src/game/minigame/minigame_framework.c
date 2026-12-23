@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_minigameFramework
 #include "game/minigame/minigame_framework.h"
 #include "main/challenge/unlocks.h"
@@ -68,7 +67,7 @@
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
 #include "main/sound/sound_ids.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/hud/hud_scoreboard.h"
 #include "main/frontend/stat_rating.h"
 #include "main/model/model.h"

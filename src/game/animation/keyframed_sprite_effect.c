@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_keyframedSpriteEffect
 #include "game/animation/keyframed_sprite_effect.h"
 #include "game/animation/scene_effects.h"

@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_pitchingPractice
 #include "game/practice/pitching_practice.h"
 #include "header_rep_data.h"

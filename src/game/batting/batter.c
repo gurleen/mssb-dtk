@@ -10,12 +10,11 @@
  * symbols). getRepHeaderData()'s local static in header_rep_data.h still
  * provides the weak-first-.rodata-object property MWCC's constant-pool
  * addressing depends on, so codegen is unaffected. */
-#define SQRT2_LINKAGE static
 #include "game/math/vec_math.h"
 #include "game/baserunning/runner_types.h"
 #include "game/batting/at_bat_results.h"
 #include "game/batting/batter_types.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/fielding/fielder_types.h"
 #include "game/hud/match_hud_state.h"
 #include "game/match_setup/character_constants.h"
@@ -893,7 +892,7 @@ void ifBunt(void) {
 // .text:0x00012CB4 size:0x128 mapped:0x80651d48
 // Checks whether the bat meets the ball this frame: the ball has to cross the batter's z between the
 // last frame and this one, on a hittable frame of the swing, within reach of the bat.
-#pragma dont_inline on
+#pragma dont_inline on // the compiler would inline this into its callers
 void calculateIfHitBall(void) {
     f32 batterZ;
     f32 ballX; // where the ball crosses the batter's z

@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/stats/stat_tracking.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_statTracking
 #include "header_rep_data.h"
@@ -7,7 +6,7 @@
 #include "game/match_setup/roster_init.h"
 #include "game/baserunning/runner.h"
 #include "game/baserunning/runner_types.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/fielding/fielder_types.h"
 #include "game/pitching/pitcher_types.h"
 #include "game/replay/replay_inputs.h"
@@ -539,13 +538,13 @@ void postPitchStatUpdating(int liveBallInd) {
         }
     } else {
         int scored[NUM_BASES];
-        int remaining = g_Scores.rbisWaitingToBeAddedToScore;
+        int remaining = g_Scores.runsWaitingToBeAddedToScore;
         int outs;
 
         for (i = 0; i < NUM_BASES; i++) {
             scored[i] = 0;
             if (g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY ||
-                g_Runners[i].scoredOnGRD != 0) {
+                g_Runners[i].scoredOnDeadBall != 0) {
                 if (remaining <= 0) {
                     scored[i] = 1;
                 } else {
@@ -643,14 +642,14 @@ void updatePitcherStatsOnScoreChange(void) {
     int leadAfterRun;
     u8* leadState;
 
-    if (lead > 0 && lead <= g_Scores.rbisWaitingToBeAddedToScore) {
+    if (lead > 0 && lead <= g_Scores.runsWaitingToBeAddedToScore) {
         g_Scores.lastLeadChangeInning = g_Scores.Inning;
     }
     if (lead >= 0) {
         g_Scores.lossPitcherCandidate[battingTeam] = -1;
     }
-    if (lead <= g_Scores.rbisWaitingToBeAddedToScore && lead > 0) {
-        if (g_Scores.rbisWaitingToBeAddedToScore == 1) {
+    if (lead <= g_Scores.runsWaitingToBeAddedToScore && lead > 0) {
+        if (g_Scores.runsWaitingToBeAddedToScore == 1) {
             for (i = 0; i < NUM_BASES; i++) {
                 if (g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
                     g_Scores.lossPitcherCandidate[fieldingTeam] = g_Runners[i].pitcherWhoLetRunnerOnBase;
@@ -658,7 +657,7 @@ void updatePitcherStatsOnScoreChange(void) {
                 }
             }
         } else {
-            leadAfterRun = g_Scores.rbisWaitingToBeAddedToScore;
+            leadAfterRun = g_Scores.runsWaitingToBeAddedToScore;
             for (i = 3; i >= 0; i--) {
                 if (g_Runners[i].runnerStatus == RUNNER_STATUS_SCORED_DURING_PLAY) {
                     if (lead == leadAfterRun) {
@@ -682,7 +681,7 @@ void updatePitcherStatsOnScoreChange(void) {
             }
         }
     }
-    if (lead <= g_Scores.rbisWaitingToBeAddedToScore && lead > 0) {
+    if (lead <= g_Scores.runsWaitingToBeAddedToScore && lead > 0) {
         g_Scores.winPitcherCandidate[battingTeam] = g_Scores.lastPitcher[battingTeam];
         g_Scores.pitchersUsedWhenLeadTaken[battingTeam] = g_Scores.pitchersUsed[battingTeam];
         if (g_Scores.starterLeadState[battingTeam] == STARTER_LEAD_STATE_NONE) {

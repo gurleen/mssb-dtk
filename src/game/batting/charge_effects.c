@@ -6,7 +6,6 @@
  * header's default `extern` linkage MWCC materialises the unused out-of-line
  * copy's _half/_three local statics in this TU's .rodata, pushing every
  * constant-pool entry past the offsets the linked module actually has. */
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_chargeEffects
 #include "header_rep_data.h"
 #include "game/math/vectors.h"

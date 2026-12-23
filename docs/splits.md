@@ -248,6 +248,7 @@ Units renamed or re-foldered (link order unchanged):
 | `data_only/rep_3CE0.c` | `minigame/minigame_winner_spotlight.c` (2026-10-18) |
 | `data_only/rep_3E00.c` | `practice/practice_model_load.c` (2026-10-18) |
 | `hud/rep_21F8.c` | `animation/keyframed_sprite_effect.c` (2026-10-18) |
+| `data_only/gameplay_tables.c` | `match_setup/gameplay_tables.c` (2026-12-23) |
 
 Kept on purpose: `kinoko.c`, `m_sound.c` and `sta_c0/2/4/5/6.c` are original
 filenames (their `OSPanic` `__FILE__` strings are in the binary).
@@ -323,7 +324,7 @@ several TUs. It is not:
 | unit | `.text` | `.rodata` | `.data` | evidence / confidence |
 |---|---|---|---|---|
 | `match_setup/match_loading.c` (+`rep_CC8`) | `0x59918-0x5A684` | `0xCC8-0xD18` | `0x3D60-0x4290` | next TU after fielder in every section; high |
-| `data_only/gameplay_tables.c` (unchanged) | — | — | `0x4290-0x6510` | no table (see (c)); medium |
+| `match_setup/gameplay_tables.c` | — | — | `0x4290-0x6510` | no table (see (c)); medium |
 | `match_setup/match_main.c` (+`rep_D18`) | `0x5A684-0x5B220` | `0xD18-0xD68` | — | (a), (b): high that it is its own TU; the end could be anywhere in `0x5ACA0-0x5B220` (call chain `gameSimulationFunction` -> `simulate1FrameOfTheGame` -> `exitToMenuControl` and `fn_3_5AE0C` -> `initGameState` keeps the whole top level together); medium |
 | `match_setup/match_end.c` (+`rep_D68`) | `0x5B220-0x5C418` | `0xD68-0xDB8` | `0x6510-0x6540` | (a), (b) fix it as separate from `match_main`; its separation from `match_flow` rests on the table count (c) and the theme change; medium |
 | `match_setup/match_flow.c` (+`rep_DB8`) | `0x5C418-0x60768` | `0xDB8-0xE08` | `0x6540-0x65EC` | (b); high |
@@ -2418,7 +2419,7 @@ of the three tables would be code-less.
 - **The other tables in this stretch.** `rep_0318` belongs to the css TU (high). Its 0x30 bytes after the table are
   ten short strings, and the only pointers to them are in `lbl_2_data_E14`, inside the css TU's `.data`. That fits:
   the menu REL builds with `-str readonly`, so string literals go to `.rodata`. It is now part of
-  `character_select/character_select.c`. `rep_0398` is unexplained. It is either
+  `character_select/character_select.c`. `rep_0398` (now `stadium_select/empty_file_4.c`) is unexplained. It is either
   code-less or the table of a second TU inside `0x323C-0x112F4` that has neither a debug-menu table nor a `switch`.
 
 **`teamselect.c` owns `.data 0x15C8-0x19E4`** (high): the debug-menu table at the 8-aligned `0x15C8`, a 0x28-byte

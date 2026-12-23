@@ -1,11 +1,10 @@
-#define SQRT2_LINKAGE static
 #include "game/minigame/bobomb_derby.h"
 #include "game/challenge/star_missions.h"
 #include "game/challenge/scout_state.h"
 #include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_bobombDerby
 #include "header_rep_data.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/match_setup/game_logic_types.h"
 #include "game/minigame/barrel_batter.h"
 #include "game/minigame/minigame_types.h"

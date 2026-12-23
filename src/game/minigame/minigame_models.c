@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_minigameModels
 #include "game/minigame/minigame_models.h"
 #include "game/hud/match_hud_state.h"
@@ -137,7 +136,7 @@ typedef struct {
 #define FX(i) (PM_EFFECTS[i])
 #define PM_MODEL(i) ((PMModelObj*)(PM_MODEL_TABLE + (i) * 0x90 + 0x34))
 #define PM_ACTORS ((ActorObjectTable*)PM_MODEL_TABLE)
-#define PM_ENTRY(i) ((ActorObjectEntry*)(PM_MODEL_TABLE + (i) * 0x90 + 0x34))
+#define PM_ENTRY(i) (&((ActorObjectTable*)PM_MODEL_TABLE)->entries[i])
 #define PM_MODEL_AT(i) (&((PMModelObj*)(PM_MODEL_TABLE + 0x34))[i])
 
 // offset is a byte offset into the entries array: index * sizeof(ActorObjectEntry).
@@ -272,7 +271,7 @@ int mm_LoadCommonArchiveStep(void) {
         g_MatchHudState[MATCH_HUD_BYTE(0xD8)]++;
         break;
     case MM_COMMON_ARCHIVE_STEP_WAIT_LOAD:
-        if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+        if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             g_MatchHudState[MATCH_HUD_BYTE(0xD8)]++;
         }
         break;

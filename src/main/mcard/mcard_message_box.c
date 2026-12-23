@@ -61,7 +61,7 @@ typedef struct MessageBoxTask {
     /* 0x18 */ u8 step;
     /* 0x19 */ u8 timer;
     /* 0x1A */ u8 result;
-    /* 0x1B */ u8 unk1B;
+    /* 0x1B */ u8 noTimeout; // only the demos read it: 0 lets a waiting message close when the card timer runs out
 #if VERSION >= VERSION_EU
     /* 0x1C */ u8 isVideoRate;
 #endif
@@ -388,7 +388,7 @@ BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, s8 cursor, 
         switch (mcardMessageBoxEntries[msgId].type) {
         case MESSAGE_BOX_TYPE_BUTTON:
             task = (MessageBoxTask*)insertSceneTask(mcardMessageBox_buttonTask, 0x8000);
-            task->unk1B = 1;
+            task->noTimeout = 1;
             break;
 #if VERSION >= VERSION_EU
         case MESSAGE_BOX_TYPE_VIDEO_RATE:
@@ -396,18 +396,18 @@ BOOL mcardShowMessage(MessageBoxOwner* owner, u8 cardSlot, u8 msgId, s8 cursor, 
 #endif
         case MESSAGE_BOX_TYPE_YES_NO:
             task = (MessageBoxTask*)insertSceneTask(mcardMessageBox_yesNoTask, 0x8000);
-            task->unk1B = 1;
+            task->noTimeout = 1;
 #if VERSION >= VERSION_EU
             task->isVideoRate = mcardMessageBoxEntries[msgId].type == MESSAGE_BOX_TYPE_VIDEO_RATE;
 #endif
             break;
         case MESSAGE_BOX_TYPE_OK:
             task = (MessageBoxTask*)insertSceneTask(mcardMessageBox_okTask, 0x8000);
-            task->unk1B = 1;
+            task->noTimeout = 1;
             break;
         case MESSAGE_BOX_TYPE_WAITING:
             task = (MessageBoxTask*)insertSceneTask(mcardMessageBox_yesNoTask, 1);
-            task->unk1B = 0;
+            task->noTimeout = 0;
             break;
         }
     }
@@ -484,7 +484,7 @@ void mcardMessageBox_okTask(void) {
         cardCheck.boxDone = 1;
         cardCheck.result = task->result;
         removeCurrentDrawingItem();
-        task->unk1B = 0;
+        task->noTimeout = 0;
         task->step = OK_BOX_RESET;
         break;
     }
@@ -535,7 +535,7 @@ void mcardMessageBox_yesNoTask(void) {
         switch (messageBox_handleInput(input)) {
         case MESSAGE_BOX_INPUT_NONE:
 #if VERSION < VERSION_JP // a waiting message closes itself when the card timer runs out
-            if (task->unk1B == 0 && !getMemoryCardTimer()) {
+            if (task->noTimeout == 0 && !getMemoryCardTimer()) {
                 cardCheck.result = MCARD_ANSWER_YES;
                 messageBox_forceClosed();
             }
@@ -569,7 +569,7 @@ void mcardMessageBox_yesNoTask(void) {
         cardCheck.boxDone = 1;
         cardCheck.result = task->result;
         removeCurrentDrawingItem();
-        task->unk1B = 0;
+        task->noTimeout = 0;
         task->step = YES_NO_BOX_RESET;
         break;
     }

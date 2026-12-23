@@ -79,7 +79,7 @@ typedef enum MenuHeaderScreen {
 #define TICKER_MAX 10
 #define NO_TICKER US_JP(0xFFFF, 0xFF)
 
-// MenuNumber.unk6: the header animation. Idle, then play record 0 back (hide) or forward (show). Nothing found sets HIDE or SHOW.
+// MenuNumber.headerAnimState: the header animation. Idle, then play record 0 back (hide) or forward (show). Nothing found sets HIDE or SHOW.
 typedef enum _MENU_HEADER_ANIM {
     MENU_HEADER_ANIM_IDLE = 0,
     MENU_HEADER_ANIM_HIDE = 1,
@@ -101,8 +101,8 @@ typedef struct MenuNumber {
     /* 0x03 */ u8 challengeDifficulty;
     /* 0x04 */ u8 openAnimRestarted;       // set once record 0's open animation has been restarted
     /* 0x05 */ u8 closeRequest;      // set by other screens: play the header's close animation
-    /* 0x06 */ E(u8, MENU_HEADER_ANIM) unk6;              // header animation: 0 idle, 1 and 2 play record 0 back/forward
-    /* 0x07 */ u8 unk7;              // set once the unk6 animation has started
+    /* 0x06 */ E(u8, MENU_HEADER_ANIM) headerAnimState; // header animation: 0 idle, 1 and 2 play record 0 back/forward
+    /* 0x07 */ E(u8, BOOL) headerAnimRunning; // set when the hide or show starts, cleared when it ends
     /* 0x08 */ u8 label;
     /* 0x09 */ u8 prevLabel;
     /* 0x0A */ s8 textBlocks[TICKER_MAX];    // ScreenText block per ticker string, -1 = none

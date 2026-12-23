@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static // no dolsqrtf2 calls here
 #include "main/graphics/shadow_map.h"
 #include "main/graphics/screen_size.h"
 #include "main/graphics/graphic_state.h"

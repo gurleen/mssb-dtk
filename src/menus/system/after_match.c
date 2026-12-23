@@ -1,6 +1,5 @@
 #include "menus/system/after_match.h"
 #include "menus/system/menu_screen.h"
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_challenge_file_select
 #include "header_rep_data.h"
 #include "menus/system/debug_menu_text.h"

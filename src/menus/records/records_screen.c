@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_records_screen
 #include "menus/records/records_screen.h"
 #include "main/sound/sound_ids.h"

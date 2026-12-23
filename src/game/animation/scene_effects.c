@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/animation/scene_effects.h"
 #include "game/animation/firework_point.h"
 #include "game/pitching/pitcher_fire_effect.h"
@@ -1497,7 +1496,7 @@ void spriteAnim_draw(HudObj* obj, Mtx view, Vec* origin, HudEvalFn eval) {
 
 // .text:0x000BF878 size:0x80 mapped:0x806FE90C
 BOOL sceneFx_requestEffectFile(void) {
-    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
         g_SceneEffects.hudModel = ARAMTransfer(&teamStarModelFileDescriptorGame, 0, 0, 0);
         insertSceneTask(sceneFx_initEffectFile, 0);
         g_SceneEffects.hudLoaded = TRUE;
@@ -1513,7 +1512,7 @@ void sceneFx_initEffectFile(void) {
     int i;
     AnimObject* actor;
 
-    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
         processStadiumFileObjects(effectFileObjectTypes, ARRAY_COUNT(effectFileObjectTypes), (u8*)g_SceneEffects.hudModel, out);
         g_SceneEffects.texture = ((u32*)g_SceneEffects.hudModel)[0];
         setEffectTexture((void*)g_SceneEffects.texture);
@@ -1549,7 +1548,7 @@ void contactWord_loadModels(void) {
     ActorObjectEntry* act;
     MorphEffect* effect;
 
-    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
         actorCount = 0;
         g_SceneEffects.actorList = ActorObjectInitTable(7);
         for (i = 0; i < 44; i++) {
@@ -2219,7 +2218,7 @@ BOOL fn_3_BD7D0(void) {
 void sceneFx_runFileReadyCallback(void) {
     SceneNode* node = (SceneNode*)currentDrawingItem;
 
-    if (g_DiskLoader.loadStatus.bytes[1] == 1) {
+    if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
         g_SceneEffects._418 = 0;
         effectFileReadyCallbacks[node->idxA](g_SceneEffects.effectFiles[node->idxB]);
         removeCurrentDrawingItem();
@@ -2606,15 +2605,15 @@ void footprints_update(void) {
                 vel.z = footprintDirZ;
                 PSMTXMultVec(rot, &vel, &vel);
                 flags = actor->footFlags & (FOOT_FLAG_22_ON_GROUND | FOOT_FLAG_22_WAS_ON_GROUND);
-                if (flags == FOOT_FLAG_22_WAS_ON_GROUND && (actor->terrain & 0x7F) == 6) {
-                    getCharacterPartPosition(i, 0x22, (VecXYZ*)&pos);
+                if (flags == FOOT_FLAG_22_WAS_ON_GROUND && (actor->terrain & BALL_COLLISION_KIND_MASK) == BALL_COLLISION_TYPE_DIRT) {
+                    getCharacterPartPosition(i, PART_RIGHT_FOOT, (VecXYZ*)&pos);
                     pos.y = 0.0f;
                     queueShadowBlob(i, &pos, &vel, !actor->fieldingArm);
                 }
                 actor->footLanded = (flags == FOOT_FLAG_22_ON_GROUND);
                 flags = actor->footFlags & (FOOT_FLAG_1E_ON_GROUND | FOOT_FLAG_1E_WAS_ON_GROUND);
-                if (flags == FOOT_FLAG_1E_WAS_ON_GROUND && (actor->terrain & 0x7F) == 6) {
-                    getCharacterPartPosition(i, 0x1E, (VecXYZ*)&pos);
+                if (flags == FOOT_FLAG_1E_WAS_ON_GROUND && (actor->terrain & BALL_COLLISION_KIND_MASK) == BALL_COLLISION_TYPE_DIRT) {
+                    getCharacterPartPosition(i, PART_LEFT_FOOT, (VecXYZ*)&pos);
                     pos.y = 0.0f;
                     queueShadowBlob(i, &pos, &vel, actor->fieldingArm);
                 }
@@ -2691,9 +2690,9 @@ void updateFootFlags(void) {
         if (actor != NULL) {
             actor->footFlags >>= 1;
             actor->footFlags = (actor->footFlags & 0x1F) << 3;
-            getCharacterPartPosition(i, 0x1E, (VecXYZ*)&pos);
+            getCharacterPartPosition(i, PART_LEFT_FOOT, (VecXYZ*)&pos);
             actor->footFlags |= ((actor->pos.y - pos.y) < (f32)footGroundedHeights[actor->charId] / 100000.0f) << 1;
-            getCharacterPartPosition(i, 0x22, (VecXYZ*)&pos);
+            getCharacterPartPosition(i, PART_RIGHT_FOOT, (VecXYZ*)&pos);
             actor->footFlags |= ((actor->pos.y - pos.y) < (f32)footGroundedHeights[actor->charId] / 100000.0f) << 2;
         }
     }

@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/match_setup/transition_init.h"
 #include "game/hud/match_hud_state.h"
 #include "game/ball/ball_visuals.h"

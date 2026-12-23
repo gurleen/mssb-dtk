@@ -13,8 +13,8 @@ void stopMenuMusic(void);
  * menuMusicStartVolume through sndFXStartEx, keeps the voice handle here and
  * sets playing = 1. Setting fade (0x803C671A) is the STOP path: it
  * sndFXCtrl's the volume down, sndFXKeyOff's the voice and removes itself.
- * Traced by ProjectRio-ASM (Gecko Codes/Menu/Dictionary Replaces Menu Music.c,
- * RioModPack/Custom Music.c). */
+ * Traced while writing Project Rio's Gecko codes that replace the menu
+ * music. */
 typedef struct MenuMusicState {
     /* 0x00 */ u32 handle;      // sndFXStartEx result for sfx 484
     /* 0x04 */ u8 playing;      // the "already playing" guard (0x803C6718)

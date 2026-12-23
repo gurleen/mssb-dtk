@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static // no dolsqrtf2 calls here
 #define REP_HEADER_DATA_FN getRepHeaderData_practiceModelLoad
 #include "game/practice/practice_model_load.h"
 #include "header_rep_data.h"

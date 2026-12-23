@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/animation/actor_transform.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_actorTransform
 #include "header_rep_data.h"

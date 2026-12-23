@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static // no dolsqrtf2 calls here
 #include "main/model/actor_object.h"
 #include "main/system/memory_stack.h"
 #include "C3/actor/act.h"

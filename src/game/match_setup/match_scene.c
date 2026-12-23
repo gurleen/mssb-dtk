@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/match_setup/match_scene.h"
 #include "game/match_setup/match_loading.h"
 #include "game/challenge/scout_state.h"

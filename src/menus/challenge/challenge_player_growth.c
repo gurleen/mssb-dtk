@@ -2,7 +2,6 @@
 #include "main/sound/sound_ids.h"
 #include "main/system/scene_task_list.h"
 #include "menus/system/menu_work_buffer.h"
-#define SQRT2_LINKAGE static
 #include "main/frontend/game_settings_types.h"
 #include "main/system/controller.h"
 #include "main/system/input_types.h"

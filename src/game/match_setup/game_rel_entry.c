@@ -1,3 +1,4 @@
+#define SQRT2_LINKAGE extern // this file's data starts with dolsqrtf2's constants
 #include "game/match_setup/game_rel_entry.h"
 #include "Dolphin/stl.h"
 #include "game/math/vec_math.h"
@@ -173,8 +174,8 @@ void debugLoadRosters(void) {
     int team;
     int teams[TEAMS_PER_GAME];
 
-    teams[0] = g_d_GameSettings.maybeHomeAway[0];
-    teams[1] = g_d_GameSettings.maybeHomeAway[1];
+    teams[0] = g_d_GameSettings.challengeCaptains[0];
+    teams[1] = g_d_GameSettings.challengeCaptains[1];
 
     switch (g_debugStadiumPicker.state) {
     case DEBUG_ROSTER_LOAD_STATE_READ_FILE:

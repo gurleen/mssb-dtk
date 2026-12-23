@@ -1,7 +1,6 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep0250
 #include "debug/viewer_2d.h"
 #include "debug/viewer_state.h"
-#define SQRT2_LINKAGE static
 #include "main/system/controller.h"
 #include "main/system/input_types.h"
 #include "header_rep_data.h"

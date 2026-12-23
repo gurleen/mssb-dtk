@@ -2,7 +2,6 @@
  * `extern` linkage MWCC also materialises its out-of-line copy's _half/_three
  * local statics at the head of this TU's .rodata, shifting every
  * constant-pool entry 16 bytes past the offsets the linked module has. */
-#define SQRT2_LINKAGE static
 #include "game/pitching/pitcher.h"
 #include "game/challenge/scout_state.h"
 #include "game/challenge/star_mission_data.h"
@@ -53,7 +52,7 @@
 #include "main/system/system_state.h"
 #include "main/system/video_rate.h"
 #include "game/minigame/minigame_tables.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/animation/animation_dispatch.h"
 #include "game/match_setup/match_loading.h"
 
@@ -979,9 +978,9 @@ void pitchBeingReleased(void) {
         if (g_Pitcher.charID == CHAR_ID_PETEY) {
             getCharacterPartPosition(character, 9, &ballCoords);
         } else if (g_Pitcher.handedness == 0) {
-            getCharacterPartPosition(character, 0x19, &ballCoords);
+            getCharacterPartPosition(character, PART_RIGHT_HAND, &ballCoords);
         } else {
-            getCharacterPartPosition(character, 0x13, &ballCoords);
+            getCharacterPartPosition(character, PART_LEFT_HAND, &ballCoords);
         }
     }
     g_Pitcher.pitchRelease.x = g_Pitcher.ballCurrentPosition.x = ballCoords.x;

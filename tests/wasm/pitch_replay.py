@@ -12,7 +12,7 @@ from harness import GameCube, compile_wasm
 ACTIONS = ("resetPitcherPreAB", "pitcherAINewBatter", "pitcherAISelectMoundLocation", "pitcherAISelectPitch", "pitcherAISetCurve")
 SOURCES = ("src/game/pitching/pitcher_ai.c", "src/game/math/game_math.c",
            "src/game/match_setup/ai_tables.c", "src/game/batting/at_bat_results.c",
-           "src/game/data_only/gameplay_tables.c", "src/game/replay/replay_inputs.c",
+           "src/game/match_setup/gameplay_tables.c", "src/game/replay/replay_inputs.c",
            "src/game/practice/batting_practice.c", "src/game/challenge/star_missions.c",
            "src/main/team_management/character_tables.c",
            "libs/PowerPC_EABI_Support/src/MSL_C/MSL_Common/rand.c")

@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "menus/records/records_trophy_scene.h"
 #include "menus/challenge/challenge_common.h"
 #include "main/graphics/graphic.h"

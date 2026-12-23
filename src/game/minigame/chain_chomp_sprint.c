@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_chainChompSprint
 #include "game/minigame/chain_chomp_sprint.h"
 #include "game/challenge/star_missions.h"
@@ -184,9 +183,9 @@ void ccs_loadGame(void) {
                 initializeInMemRunner(i, runnerIdx);
                 g_Runners[runnerIdx].runnerStatus = RUNNER_STATUS_ON_FIELD;
                 if (!g_Minigame.playerSlots.aiControlledInd[i]) {
-                    g_Runners[runnerIdx].unused_batterHandednessForCCS = 0;
+                    g_Runners[runnerIdx].unused_aiControlledInCCS = 0;
                 } else {
-                    g_Runners[runnerIdx].unused_batterHandednessForCCS = 1;
+                    g_Runners[runnerIdx].unused_aiControlledInCCS = 1;
                 }
                 g_Runners[runnerIdx].leadOffStatus = LEADOFF_STATUS_NONE;
                 runnerIdx++;

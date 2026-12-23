@@ -168,8 +168,6 @@ class Project:
         for folder in ("include", "src", "libs"):
             for path in sorted((ROOT / folder).rglob("*.[ch]")):
                 rel = path.relative_to(ROOT).as_posix()
-                if rel.startswith("src/data_only/"):
-                    continue
                 text = path.read_text(errors="replace")
                 self.text[rel] = text
                 self.decls[rel] = declarations(rel, text)

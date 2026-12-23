@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_minigameFielderAnim
 #include "game/minigame/minigame_fielder_anim.h"
 #include "header_rep_data.h"

@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include <string.h>
 #include "main/ui/spani_default.h"
 #include "main/system/memory_stack.h"

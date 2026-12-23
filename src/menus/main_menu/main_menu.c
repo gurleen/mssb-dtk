@@ -30,7 +30,6 @@
 #include "static/menu_control.h"
 #include "menus/character_select/menu_cursors.h"
 
-#define SQRT2_LINKAGE static
 #include "musyx/musyx.h"
 #include "PowerPC_EABI_Support/Runtime/__mem.h"
 #include "main/ui/scene_transition.h"

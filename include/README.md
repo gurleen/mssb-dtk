@@ -28,7 +28,6 @@ gameplay category. If a mod is about actual gameplay, it starts here.
 | `practice/` | Practice mode. |
 | `replay/` | Replays. |
 | `stats/` | Match statistics. |
-| `data_only/` | Only `data_428C.c` is left: a code-less unit of shared `.data` tables (field, hit and fielding constants, challenge tables) with no code owner. |
 
 The state of a match is in the `*_types.h` headers (`batter_types.h`,
 `ball_types.h`, `game_logic_types.h` and so on), often the first place to check

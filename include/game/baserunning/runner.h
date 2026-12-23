@@ -77,7 +77,7 @@ void ccs_updateRunnerAngles(void);
 void running_updateRunnerAngles(void);
 void running_beginFrame_checkForceOut(void);
 void running_checkForOuts(void);
-void running_updateEligibleToScore(void);
+void running_updateCountsTowardRBI(void);
 void running_updateForceStatus(void);
 void running_endFrame(void);
 void running_recordOut(int runnerIdx);

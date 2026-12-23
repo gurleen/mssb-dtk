@@ -2,7 +2,6 @@
 #include "game/hud/match_hud_state.h"
 #include "game/minigame/minigame_fielder_anim.h"
 #include "game/batting/star_hit_sprites.h"
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_offenceAnimation
 #include "header_rep_data.h"
 #include "game/baserunning/runner_types.h"

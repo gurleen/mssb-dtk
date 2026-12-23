@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/batting/at_bat_results.h"
 #include "main/challenge/unlocks.h"
 #include "game/ball/ball_trajectory.h"

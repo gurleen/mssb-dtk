@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/math/spline.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_spline
 #include "header_rep_data.h"

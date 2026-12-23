@@ -1,6 +1,5 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep74A0
 #include "debug/skin_test.h"
-#define SQRT2_LINKAGE static
 #include "main/system/controller.h"
 #include "main/system/input_types.h"
 #include "header_rep_data.h"

@@ -107,7 +107,8 @@ typedef enum _MCARD_BOX_STATE {
 /* The object a message box is opened for (cardCheck, or a menu's own copy);
  * only the fields this unit touches are named. */
 typedef struct MessageBoxOwner {
-    /* 0x00 */ u8 _00[3];
+    /* 0x00 */ E(u8, BOOL) startupCheckDone; // the title screen has checked the card
+    /* 0x01 */ u8 _01[2];
     /* 0x03 */ u8 port;         // controller port that answers the box
     /* 0x04 */ u8 unk04;
     /* 0x05 */ u8 _05[4];

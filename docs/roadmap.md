@@ -56,7 +56,7 @@ What exists:
 
 **Round 2, after naming.** Names for the functions and data show what is left.
 
-- **File names:** rename the remaining placeholders (4 in `data_only/` in menus, which have no code to name them by) and correct names that turned out wrong ([naming.md](naming.md)).
+- **File names:** correct names that turned out wrong ([naming.md](naming.md)).
 - **File boundaries:** [splits.md](splits.md) lists more merges that the data layout suggests, such as `mcard_scene.c` with `save_data.c`. Merge only where there is evidence.
 
 Move files in their own pull request, with one commit per folder and no other changes in it, and update [file_map.md](file_map.md) in the same one.
@@ -90,7 +90,7 @@ Code that matches but that a person is unlikely to have written:
 |---|---|---|---|
 | Raw offsets into memory (`((u8*)obj + 0x2F)`) in place of struct fields | 84 lines | 1,290 | read the comment beside it first: some were tried and are needed to match |
 | Plain numbers for states, kinds and counts | about 440 numbered `case` labels | about 1,450 | see the Numbers section of [naming.md](naming.md). Most of what is left has no clear meaning in the code |
-| `goto` | 306 lines in 37 files | 447 in 40 | `fielder.c` has 73. Many were tried and are needed to match |
+| `goto` | 300 lines in 35 files | 447 in 40 | `fielder.c` has 62. Many were tried and are needed to match |
 | `#pragma dont_inline` | 10 uses in 10 files | 40 in 23 | [inlining.md](matching/inlining.md), "How MWCC decides", and `tools/match_inline.py`. [file_notes.md](file_notes.md) says what is short for each |
 | Several views of one global through macros and casts | not counted | | `#define` lines that cast a global another file owns. A `.c` file declares something another file defines only when it has to, with a comment saying why |
 | Unused functions that only set the order of variables | not counted | | `-inline deferred` may remove the need (see [splits.md](splits.md)) |

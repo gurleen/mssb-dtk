@@ -1,6 +1,5 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep7A28
 #include "debug/particle_editor.h"
-#define SQRT2_LINKAGE static
 #include "main/system/controller.h"
 #include "main/system/input_types.h"
 #include "header_rep_data.h"

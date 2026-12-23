@@ -1,3 +1,4 @@
+#define SQRT2_LINKAGE extern // this file's data starts with dolsqrtf2's constants
 #include "main/team_management/scout_flag_menu.h"
 #include "game/math/vec_math.h"
 #include "main/team_management/character_tables.h"

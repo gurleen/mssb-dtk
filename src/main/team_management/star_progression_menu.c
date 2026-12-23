@@ -1,3 +1,4 @@
+#define SQRT2_LINKAGE extern // this file's data starts with dolsqrtf2's constants
 #include "main/team_management/star_progression_menu.h"
 #include "main/challenge/challenge_progress.h"
 
@@ -51,7 +52,7 @@ void drawStarProgressionMenu(MenuScene* scene) {
     UI_RECORD(scene, 0x20)->playMode = UI_PLAY_FORWARD;
     UI_RECORD(scene, REC_CHAR_CLASS)->frame = UI_FRAME(charClass);
     UI_RECORD(scene, REC_CHAR_PORTRAIT)->frame = UI_FRAME(charID);
-    UI_RECORD(scene, 0x26)->frame = UI_FRAME((4 - determineIfMissionDescriptionIsShown(charID)));
+    UI_RECORD(scene, 0x26)->frame = UI_FRAME((4 - getStarRank(charID)));
 
     if ((s8)g_Challenge.characters[g_TeamManagement.playerIndexNoVariants].inGameMissionTracker[0].shownOnPauseMenu != 0) {
         descTextID = starMissionDisplayRules[requirementRow][0].textID;

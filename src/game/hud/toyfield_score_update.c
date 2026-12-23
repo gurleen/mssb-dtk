@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/hud/toyfield_score_update.h"
 #include "game/match_setup/game_logic_types.h"
 #include "game/replay/replay_inputs.h"

@@ -6,6 +6,7 @@
 // batter tables although batter_ai links first, so this is a standalone
 // data-only TU rather than any code unit's own .data.
 // game/batting/batter_ai.h says what the batter tables are indexed by.
+#define SQRT2_LINKAGE extern // this file's data starts with dolsqrtf2's constants
 #include "game/math/vec_math.h"
 #include "game/baserunning/runner_tables.h"
 #include "main/system/video_rate.h"

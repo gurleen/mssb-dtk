@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/sound/sound_bank_loading.h"
 #include "game/challenge/star_mission_data.h"
 #include "game/match_setup/game_logic_types.h"
@@ -50,7 +49,7 @@ int soundBank_pushCharacterGroup(u8* step) {
     } else if (g_GameLogic.gameStatus == GAME_STATUS_MVP_END_GAME) {
         charId = sound_crowd_EffectsStruct.characterBankCharID;
     } else {
-        slot = audioFileDescriptors._399[1];
+        slot = audioFileDescriptors.voiceRosterSlot;
         charId = inMemRoster[slot / PLAYERS_PER_TEAM][slot % PLAYERS_PER_TEAM].stats.CharID;
     }
 

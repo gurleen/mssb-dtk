@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "menus/challenge/challenge_map_events.h"
 #include "main/system/scene_task_list.h"
 #include "main/frontend/mb_subfunc.h"

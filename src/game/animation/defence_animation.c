@@ -2,7 +2,6 @@
 #include "game/hud/match_hud_state.h"
 #define REP_HEADER_DATA_FN getRepHeaderData_defenceAnimation
 #include "header_rep_data.h"
-#define SQRT2_LINKAGE static
 #include "game/match_setup/game_logic_types.h"
 #include "game/practice/batting_practice.h"
 #include "game/practice/practice_types.h"

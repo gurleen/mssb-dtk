@@ -572,8 +572,8 @@ dead ends:
 
 ## src/main/frontend/menu_graphics_load.c
 
-- Unit ownership: no file-local data or statics. The pair shares g_TeamManagement bytes 0xCF69-0xCF6F only with team_management/team_management (sets scoutFlagHelpCloseRequested when the challenge resume prompt is dismissed); no other asm touches unkCF69/unkCF6A/scoutFlagHelpTextBlocks. scoutFlagHelpUIRecords (7 UIRecordDescriptors, 0xE0) is in the unowned menu .data block, so the real neighbours are still unknown.
-- unkCF69/unkCF6A are set together once by scoutFlagHelp_update and read nowhere in the asm; meaning unknown.
+- Unit ownership: no file-local data or statics. The pair shares g_TeamManagement bytes 0xCF69-0xCF6F only with team_management/team_management (sets scoutFlagHelpCloseRequested when the challenge resume prompt is dismissed); no other asm touches scoutFlagHelpInitialized/unkCF6A/scoutFlagHelpTextBlocks. scoutFlagHelpUIRecords (7 UIRecordDescriptors, 0xE0) is in the unowned menu .data block, so the real neighbours are still unknown.
+- scoutFlagHelp_update sets scoutFlagHelpInitialized and unkCF6A together, the first time it runs. Nothing reads unkCF6A.
 - text_initializeNewChannel string indices 0x1C1-0x1C4 (bank 0) and justify = 1 (center) have no enum.
 
 ## src/main/frontend/menu_header.c
@@ -785,6 +785,8 @@ DTK extracts the icon, banner and text from the local DOL. The include path in c
 
 ## src/main/model/model.c
 
+- Two reads stay as casts because the typed form changes the code: `FILE_ENTRY_SIZE`, and the `ACTGetBonePosition` call that takes its actor from `actorTables[0]` with raw offsets. barrelBatter_attachExplosionToBone in minigame_effects.c has the same kind of read, for the same reason.
+
 **Scale matrix copies**
 
 The [matrix split](splits.md#model-y-scale-matrices) preserves the four exact copies.
@@ -866,7 +868,7 @@ YUV2RGB and YUV2RGB_ flush the finished tile's cache lines with `asm { dcbf 0, l
 - `.sbss` scores 50%. `lbl_803CBC40` is a 4-byte pointer that dtk sized 8 because of the gap after it. The link is still sha1-exact.
 - Names: all `fn_` names are placeholders. `getFxReverbLevel` returns `lbl_800EFBC0[6]` (a stream or pool size?).
 - Left as literals: the audio file sizes and ARAM addresses, the `lbl_800EFBC0` values (200000, 10000, 50000, 100000, 0, 80000, 127, 0, 120, 0), and the `menuFxVolumes` volumes.
-- `audioFileDescriptors._399[0]` is an unnamed flag byte (when set, file 1 loads to a fixed ARAM address). `inningSetting._pad_23[0..1]` have no field names. `audioFileDescriptors.soundModeSetting` has no name.
+- Nothing writes `audioFileDescriptors._399` (when set, file 1 loads to a fixed ARAM address). `inningSetting._pad_23[0..1]` have no field names. `audioFileDescriptors.soundModeSetting` has no name.
 - `audioFileDescriptors._000` is never accessed. `files` starts at 0x4 and has one pointer per `audioFileTable` entry (48): every indexed read in the DOL and the three RELs uses displacement 4 on `base + index * 4`, the lowest direct access is 0x4, and the index passed to `fn_800216F8` is the index later read from `files`.
 - `sndTestPushMinigameGroup` in debug/sound_test reads `files[0x31]` (0xC8) for group 0x33, one word past the 48 entries and inside `reverb`. The game REL reads the same group from `files[0x2E]`. The debug sound test may predate a shorter file list.
 

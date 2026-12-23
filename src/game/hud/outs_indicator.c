@@ -1,6 +1,5 @@
 #include "game/hud/outs_indicator.h"
 #include "game/hud/hud_gauges.h"
-#define SQRT2_LINKAGE static
 #include "game/match_setup/game_logic_types.h"
 #include "game/minigame/minigame_types.h"
 #include "game/replay/replay_inputs.h"

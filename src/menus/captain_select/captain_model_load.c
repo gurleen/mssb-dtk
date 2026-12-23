@@ -12,7 +12,6 @@
 #include "main/team_management/character_tables.h"
 #include "main/team_management/roster_data.h"
 #include "menus/system/menu_screen.h"
-#define SQRT2_LINKAGE static
 #include "main/system/scene_task_list.h"
 #include "main/model/actor_object.h"
 #include "main/file/dvd_cancel.h"
@@ -1019,7 +1018,7 @@ void captainSelectLoad_playModelAnim(s32 idx, s32 anim, u8 loop, s8 val, s16 fra
         if (idx < capSelectState.modelSlotCount) {
             void *bank = obj->banks[boneKind];
             if (bank != NULL) {
-                if (animIdx >= *(u16 *)((u8 *)bank + 0xA)) {
+                if (animIdx >= ((ANIMBank *)bank)->numSequences) {
                     return;
                 }
                 e->anim = bank;

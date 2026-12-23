@@ -1,6 +1,5 @@
 #include "menus/system/menu_camera.h"
 #include "menus/system/menu_work_buffer.h"
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_menu_camera
 #include "header_rep_data.h"
 #include "stl/mem.h"

@@ -1,6 +1,5 @@
 #define REP_HEADER_DATA_FN getRepHeaderData_rep0138
 #include "debug/stadium_viewer/stadium_viewer.h"
-#define SQRT2_LINKAGE static
 #include "main/system/controller.h"
 #include "main/system/input_types.h"
 #include "header_rep_data.h"

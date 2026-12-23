@@ -1,4 +1,3 @@
-#define SQRT2_LINKAGE static
 #include "game/baserunning/runner.h"
 #include "game/challenge/star_missions.h"
 #include "game/challenge/scout_state.h"
@@ -42,7 +41,7 @@
 #include "game/hud/match_hud_state.h"
 #include "game/frame_counts.h"
 #include "main/system/video_rate.h"
-#include "game/data_only/gameplay_tables.h"
+#include "game/match_setup/gameplay_tables.h"
 #include "game/match_setup/match_loading.h"
 
 // minigame_framework.c takes an s8, which would sign-extend the port here.
@@ -400,7 +399,7 @@ void running_advanceRunnerBases(int runnerIdx, int basesAdvanced) {
     runner->nextBase = (runner->currentBase + 1) & 3;
     if (runner->currentBase >= BASE_HOME_SCORING) {
         runner->runnerStatus = RUNNER_STATUS_SCORED_DURING_PLAY;
-        g_Scores.rbisWaitingToBeAddedToScore++;
+        g_Scores.runsWaitingToBeAddedToScore++;
     }
 }
 
@@ -433,7 +432,7 @@ void running_setDefaultRunners(void) {
         runner->unused_AIBaseHoldFlag = 0;
         runner->outType = OUT_TYPE_NONE;
         runner->forceOutCd = FORCE_OUT_TYPE_NOT_FORCED_TO_ADVANCE;
-        runner->isEligibleToScore = TRUE;
+        runner->countsTowardRBI = TRUE;
         runner->steal_forcedBaseToGoToOnWalk = STEAL_FORCED_BASE_NONE;
         runner->framesSinceStealStarted = 0;
         runner->batterStayInBattersBoxReason = BATTER_STAY_REASON_NONE;
@@ -493,7 +492,7 @@ void running_setDefaultRunners(void) {
         runner->mashHoldFramesLeft = 0;
         runner->advanceTwoRunnersInSameBaselineTimer = 0;
         runner->advanceTwoRunnersInSameBaselineCount = 0;
-        runner->scoredOnGRD = 0;
+        runner->scoredOnDeadBall = 0;
         if (runner->rosterID >= 0) {
             runner->runningDirectionCode = RUNNER_MOVEMENT_STOPPED;
         }
@@ -673,7 +672,7 @@ void running_endFrame(void) {
     } else {
         running_checkForOuts();
         running_updateForceStatus();
-        running_updateEligibleToScore();
+        running_updateCountsTowardRBI();
         running_updateRunnerAngles();
     }
     running_updateBasesEarned();
@@ -719,7 +718,7 @@ void running_updateForceStatus(void) {
 }
 
 // .text:0x000889FC size:0x11C mapped:0x806C7A90
-void running_updateEligibleToScore(void) {
+void running_updateCountsTowardRBI(void) {
     int i;
 
     for (i = 0; i < RUNNER_SLOT_COUNT; i++) {
@@ -728,11 +727,11 @@ void running_updateEligibleToScore(void) {
         if (g_Runners[i].runnerStatus == RUNNER_STATUS_ON_FIELD) {
             if ((contactResult == BALL_RESULT_TYPE_CAUGHT || g_FieldingLogic.infieldFlyIndicator == 2) &&
                 g_Ball.landingSpotZoneAwayFromHome <= BALL_ZONE_IF_DIRT) {
-                g_Runners[i].isEligibleToScore = FALSE;
+                g_Runners[i].countsTowardRBI = FALSE;
             } else if (g_Ball.ballZoneAwayFromHome <= BALL_ZONE_IF_DIRT && g_Ball.ballState != BALL_STATE_HIT &&
                        (u16)contactResult > BALL_RESULT_TYPE_LANDED) {
                 if (g_Runners[i].currentBase != BASE_HOME && g_Runners[i].currentBase < BASE_THIRD) {
-                    g_Runners[i].isEligibleToScore = FALSE;
+                    g_Runners[i].countsTowardRBI = FALSE;
                 }
             }
         }
@@ -3369,7 +3368,7 @@ void running_updateBaseArrival(int runnerIdx) {
                     } else if (g_Ball.deadBallReason != DEAD_BALL_REASON_NONE) {
                         runner->runnerStatus = RUNNER_STATUS_SCORED_DEAD_BALL;
                     } else {
-                        g_Scores.rbisWaitingToBeAddedToScore++;
+                        g_Scores.runsWaitingToBeAddedToScore++;
                     }
                     if (runner->actionCode != RUNNER_ACTION_NONE) {
                         runner->runningToDugoutInd = 2;

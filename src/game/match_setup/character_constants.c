@@ -6,6 +6,7 @@
 // (batter, batter_ai, pitcher, runner, fielder, fielder_ai, roster_init,
 // animation_dispatch, defence/offence_animation, versus_screens and the
 // minigame units) all reach them by symbol, so this is a data-only TU.
+#define SQRT2_LINKAGE extern // this file's data starts with dolsqrtf2's constants
 #include "game/match_setup/character_constants.h"
 #include "game/math/vec_math.h"
 #include "game/baserunning/runner_tables.h"

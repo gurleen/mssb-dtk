@@ -10,7 +10,6 @@
 #include "menus/system/yd_step.h"
 #include "menus/character_select/menu_cursors.h"
 
-#define SQRT2_LINKAGE static
 #define REP_HEADER_DATA_FN getRepHeaderData_menus_options_screen
 #include "header_rep_data.h"
 #include "menus/system/debug_menu_text.h"
