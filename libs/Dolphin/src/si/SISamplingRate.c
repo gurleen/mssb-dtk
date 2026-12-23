@@ -1,5 +1,5 @@
 #include "types.h"
-#include "Dolphin/OS.h"
+#include "Dolphin/os.h"
 #include "Dolphin/vi.h"
 #include "BuildSettings.h"
 

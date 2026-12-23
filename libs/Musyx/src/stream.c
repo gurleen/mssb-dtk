@@ -1,7 +1,7 @@
 #include "musyx/musyx_priv.h"
 #include "musyx/synth.h"
 #ifndef _DEBUG
-#include "dolphin/os.h"
+#include "Dolphin/os.h"
 #endif
 
 static STREAM_INFO streamInfo[64];

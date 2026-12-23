@@ -17,7 +17,7 @@
 #include "C3/light/light.h"
 #include "main/graphics/camera_projection.h"
 #include "main/model/model.h"
-#include "dolphin/mtx.h"
+#include "Dolphin/mtx.h"
 #include "Dolphin/gx.h"
 #include "musyx/musyx.h"
 #include "main/frontend/process_code_update.h"

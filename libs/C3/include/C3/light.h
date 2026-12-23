@@ -1,8 +1,8 @@
 #ifndef _DOLPHIN_CP_LIGHT_H_
 #define _DOLPHIN_CP_LIGHT_H_
 
-#include <dolphin/gx.h>
-#include <dolphin/mtx.h>
+#include <Dolphin/gx.h>
+#include <Dolphin/mtx.h>
 
 enum PARENT_TYPE {
     PARENT_BONE = 0,

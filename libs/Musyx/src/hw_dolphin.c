@@ -1,7 +1,7 @@
 #include "musyx/musyx_priv.h"
 
-#include "dolphin/dsp.h"
-#include "dolphin/os.h"
+#include "Dolphin/dsp.h"
+#include "Dolphin/os.h"
 #include "musyx/dsp_import.h"
 
 static DSPTaskInfo dsp_task ATTRIBUTE_ALIGN(8);
