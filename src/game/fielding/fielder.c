@@ -8786,6 +8786,11 @@ void autoMovement21_23_humanControlInitialSelectedFielders(int fielderIndex) {
     selectedFielder = g_FieldingLogic.selectedFielder;
     if (selectedFielder != fielderIndex) {
         InMemFielder* selFielder = &g_Fielders[selectedFielder];
+#ifndef __MWERKS__
+        if (selectedFielder == FIELDING_POSITION_NONE) { // BUG: -1 reads the runners, which come before g_Fielders on the console
+            selFielder = (InMemFielder*)((u8*)g_Runners + sizeof(g_Runners) - sizeof(InMemFielder));
+        }
+#endif
 
         if (g_Ball.framesSinceHit >= fielderSelectionConsts[VIDEO_RATE][0] && g_FieldingLogic.secondaryFielderActiveInd == 0 &&
             ((selFielder->closingInOnCatchingFlyBall == 1 &&

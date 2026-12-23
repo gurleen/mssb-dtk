@@ -78,7 +78,11 @@ void readControllers(void) {
         bits |= (port->substickX > cfg->stickMax) << 1;
         port->stickButtons = bits;
         prev = port->prev;
+#ifdef __MWERKS__
         bits >>= cfg->stickShift;
+#else // PowerPC gives 0 for the first value, 32
+        bits = cfg->stickShift < 32 ? bits >> cfg->stickShift : 0;
+#endif
         port->hold = in->button | bits;
         port->prev = port->hold;
         port->trg = port->hold & ~prev;

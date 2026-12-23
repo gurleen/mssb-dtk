@@ -2193,9 +2193,18 @@ void camera_shakeCallback(camera_803c639c_s* cam) {
     } else {
         Mtx inverseView;
         Vec offset;
+#ifdef __MWERKS__ // calls the rand() on the right first
         offset.x = ((rand() / 32767.f) * 0.02 + 0.02) * (-(rand() % 2 * 2) + 1);
         offset.y = ((rand() / 32767.f) * 0.05 + 0.05) * (-(rand() % 2 * 2) + 1);
         offset.z = ((rand() / 32767.f) * 0.0f + 0.0f) * (-(rand() % 2 * 2) + 1);
+#else
+        int sign = (-(rand() % 2 * 2) + 1);
+        offset.x = ((rand() / 32767.f) * 0.02 + 0.02) * sign;
+        sign = (-(rand() % 2 * 2) + 1);
+        offset.y = ((rand() / 32767.f) * 0.05 + 0.05) * sign;
+        sign = (-(rand() % 2 * 2) + 1);
+        offset.z = ((rand() / 32767.f) * 0.0f + 0.0f) * sign;
+#endif
         PSMTXInverse(cam->view, inverseView);
         PSMTXMultVecSR(inverseView, &offset, &offset);
         VEC_ADD(&cam->eye, &cam->eye, &offset);

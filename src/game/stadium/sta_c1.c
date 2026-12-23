@@ -2168,8 +2168,13 @@ void castleLightning_strike(void) {
 
     i = CASTLE_LIGHTNING_BOLT_COUNT;
     while (i-- != 0) {
+#ifdef __MWERKS__ // calls the rand() on the right first
         castleLightning->boltAngle[i] =
             rand() * (((0x1FFF - rand() * 0x3FFF / 0x7FFF) >> (1 - i)) + 0x1FFF) / 0x7FFF;
+#else
+        s32 range = ((0x1FFF - rand() * 0x3FFF / 0x7FFF) >> (1 - i)) + 0x1FFF;
+        castleLightning->boltAngle[i] = rand() * range / 0x7FFF;
+#endif
         castleLightning->boltScale[i] =
             castleLightning->glowScale + 2 - (rand() % 2);
         castleLightning->boltTexture[i] = (rand() % 2) + 1;

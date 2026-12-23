@@ -34,8 +34,12 @@
  * such a record uses the first of them in that order.
  */
 
-/* The 16 bytes of a record, for tables the decomp spells as u8 arrays. */
+/* The 16 bytes of a record, for tables the decomp spells as u8 arrays. The loader reads them as words. */
+#ifndef LITTLE_ENDIAN_CPU
 #define ASSET_BE32_(x) (u8)((x) >> 24), (u8)((x) >> 16), (u8)((x) >> 8), (u8)(x)
+#else
+#define ASSET_BE32_(x) (u8)(x), (u8)((x) >> 8), (u8)((x) >> 16), (u8)((x) >> 24)
+#endif
 #define ASSET_BYTES_(w0, flags, offset, size) \
     ASSET_BE32_(w0), ASSET_BE32_(flags), ASSET_BE32_(offset), ASSET_BE32_(size)
 #define ASSET_BYTES(record) ASSET_BYTES_(record)
