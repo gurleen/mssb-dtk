@@ -1,6 +1,7 @@
 name: Compile
 
 # Compiles every C/C++ source file on every pull request, forks included,
+# and on every push to main,
 # with no secrets and no game files: tools/compile_check.py writes the
 # compile rules without splitting the DOL, and the compilers are public
 # downloads. A PR's code can only reach an empty runner, so no approval is
@@ -8,6 +9,8 @@ name: Compile
 
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
