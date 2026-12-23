@@ -14,6 +14,7 @@ Instructions for any AI agent (or person) working in this repo: a matching decom
 | Change `splits.txt` or `symbols.txt` | [docs/splits.md](docs/splits.md), [docs/symbols.md](docs/symbols.md) |
 | Pick what to work on next | [docs/roadmap.md](docs/roadmap.md) |
 | Touch on-screen text, text IDs or the Challenge scripts | [docs/text.md](docs/text.md) |
+| Port the game to another platform | [PORTING.md](PORTING.md) |
 
 ## Build and check
 
