@@ -298,6 +298,13 @@ CHECK_ROWS(mapCaptainCursorPositionToCharID, NUM_CAPTAINS);
 #define TRIAL_SLOT_MARIO  0
 #define TRIAL_SLOT_WARIO  10
 #endif
+// BUG: the loops over a row of captainGridNearestColumns run past its six columns into the next row. The first six
+// already cover the whole grid row, so stopping there finds the same slot.
+#ifdef __MWERKS__
+#define NEAREST_COLUMN_TRIES 12
+#else
+#define NEAREST_COLUMN_TRIES CAPTAINS_PER_PAGE
+#endif
 u8 captainGridNearestColumns[CAPTAINS_PER_PAGE][CAPTAINS_PER_PAGE] = {
     { 0, 1, 2, 3, 4, 5 },
     { 1, 0, 2, 3, 4, 5 },
@@ -556,7 +563,11 @@ void messageBox_draw(void) {
             screenTextArray.blocks[block].justify = 1;
             screenTextArray.blocks[block].verticalAlign = 1;
             if (messageBox.hasValues != 0) {
+#ifdef __MWERKS__
                 ((void (*)(s32, s16, s16, s16, s16))text_setInsertedValues)(
+#else
+                text_setInsertedValues(
+#endif
                     block, messageBox.values[0], messageBox.values[1], messageBox.values[2], messageBox.values[3]);
             }
             if (messageBox.hasSubstrings != 0) {
@@ -1205,13 +1216,12 @@ int captainSelect_processCursorMovement_getCharID(int player, u16 held, u16 pres
     } else if (repeat & INPUT_BUTTON_DOWN) {
         row = (charSelectStruct.cursorPos[player] / CAPTAINS_PER_PAGE + 1) % CAPTAIN_GRID_ROWS;
         col = charSelectStruct.cursorPos[player] % CAPTAINS_PER_PAGE;
-        // BUG: k < 12 runs past the six-wide row of captainGridNearestColumns into the next row (original code).
-        for (k = 0; k < 12; k++) {
+        for (k = 0; k < NEAREST_COLUMN_TRIES; k++) {
             if (taken[row * CAPTAINS_PER_PAGE + captainGridNearestColumns[col][k]] < 0) {
                 break;
             }
         }
-        if (k < 12) {
+        if (k < NEAREST_COLUMN_TRIES) {
             charSelectStruct.cursorPos[player] = row * CAPTAINS_PER_PAGE + captainGridNearestColumns[col][k];
             sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         }
@@ -1221,13 +1231,12 @@ int captainSelect_processCursorMovement_getCharID(int player, u16 held, u16 pres
         if (--row < 0) {
             row = CAPTAIN_GRID_ROWS - 1;
         }
-        // BUG: k < 12 runs past the six-wide row of captainGridNearestColumns into the next row (original code).
-        for (k = 0; k < 12; k++) {
+        for (k = 0; k < NEAREST_COLUMN_TRIES; k++) {
             if (taken[row * CAPTAINS_PER_PAGE + captainGridNearestColumns[col][k]] < 0) {
                 break;
             }
         }
-        if (k < 12) {
+        if (k < NEAREST_COLUMN_TRIES) {
             charSelectStruct.cursorPos[player] = row * CAPTAINS_PER_PAGE + captainGridNearestColumns[col][k];
             sndFXStartEx(MENU_SFX_CURSOR, menuFxVolumes[0], SOUND_PAN_CENTER, SND_STUDIO_DEFAULT);
         }

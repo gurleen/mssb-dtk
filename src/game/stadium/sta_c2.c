@@ -500,7 +500,7 @@ void loadWarioPalace(void** files) {
         o->model = &hugeAnimStruct.actorTables[3]->entries[firstChompActor + i];
         o->triangles = files[ids[13]];
         o->update = chomp_update;
-        o->onHit = (StadiumBallHitCallback)chomp_ballHit;
+        o->onHit = chomp_ballHit;
         o->hasCollision = 1;
         o->fadeByDepth = TRUE;
         chomp->index = i;
@@ -590,7 +590,7 @@ void loadWarioPalace(void** files) {
         CTRLSetTranslation((Control*)o, chainLink->pos.x, -chainLink->pos.y, chainLink->pos.z);
         CTRLSetScale((Control*)o, 0.75f, 0.75f, 0.75f);
         o->alpha = 0xFF;
-        o->preDraw = (StadiumObjectCallback)chainChomp_preDrawLink;
+        o->preDraw = chainChomp_preDrawLink;
         o->effect = NULL;
         o->facesCamera = FALSE;
         o->cameraBone = -1;
@@ -629,7 +629,7 @@ void loadWarioPalace(void** files) {
         o->fadeByDepth = TRUE;
         o->alpha = 0xFF;
         o->effect = NULL;
-        o->preDraw = (StadiumObjectCallback)palaceNado_preDraw;
+        o->preDraw = palaceNado_preDraw;
         o->facesCamera = FALSE;
         o->cameraBone = -1;
         o->drawPass = 1;
@@ -660,7 +660,7 @@ void loadWarioPalace(void** files) {
         o->fadeByDepth = ((StadiumObject*)((PalaceNadoRingObj*)entry)->nado)->fadeByDepth;
         o->alpha = 0xFF;
         o->effect = NULL;
-        o->preDraw = (StadiumObjectCallback)palaceNadoRing_preDraw;
+        o->preDraw = palaceNadoRing_preDraw;
         o->facesCamera = FALSE;
         o->cameraBone = -1;
         o->drawPass = ((StadiumObject*)((PalaceNadoRingObj*)entry)->nado)->drawPass;
@@ -688,7 +688,7 @@ void loadWarioPalace(void** files) {
         o->fadeByDepth = ((StadiumObject*)((PalaceNadoSandObj*)entry)->nado)->fadeByDepth;
         o->alpha = 0xFF;
         o->effect = NULL;
-        o->preDraw = (StadiumObjectCallback)palaceNadoSand_preDraw;
+        o->preDraw = palaceNadoSand_preDraw;
         o->facesCamera = FALSE;
         o->cameraBone = -1;
         o->drawPass = ((StadiumObject*)((PalaceNadoSandObj*)entry)->nado)->fadeByDepth;
@@ -723,7 +723,7 @@ void loadWarioPalace(void** files) {
         o->fadeByDepth = FALSE;
         o->alpha = 0xFF;
         o->effect = NULL;
-        o->preDraw = (StadiumObjectCallback)palaceTree_preDraw;
+        o->preDraw = palaceTree_preDraw;
         o->facesCamera = FALSE;
         o->cameraBone = -1;
         o->drawPass = 1;
@@ -751,7 +751,7 @@ void loadWarioPalace(void** files) {
         o->model = &hugeAnimStruct.actorTables[3]->entries[firstStarActor + i];
         o->triangles = files[ids[14]];
         o->update = (StadiumObjectCallback)palaceSandStar_update;
-        o->onHit = (StadiumBallHitCallback)palaceSandStar_ballHit;
+        o->onHit = palaceSandStar_ballHit;
         o->isVisible = TRUE;
         o->hasCollision = o->isVisible && o->triangles != NULL;
         ((Control*)o)->type = 0;
@@ -760,7 +760,7 @@ void loadWarioPalace(void** files) {
         o->alpha = 0xFF;
         objCount++;
         o->effect = NULL;
-        o->preDraw = (StadiumObjectCallback)palaceSandStar_preDraw;
+        o->preDraw = palaceSandStar_preDraw;
         o->facesCamera = FALSE;
         o->cameraBone = -1;
         o->drawPass = 1;
@@ -783,7 +783,7 @@ void loadWarioPalace(void** files) {
         entry->type = dustCfg->type;
         o->model = &hugeAnimStruct.actorTables[3]->entries[firstDustActor + i];
         o->triangles = NULL;
-        o->update = (StadiumObjectCallback)palaceDust_update;
+        o->update = palaceDust_update;
         o->onHit = NULL;
         o->isVisible = TRUE;
         o->hasCollision = o->isVisible && o->triangles != NULL;
@@ -793,7 +793,7 @@ void loadWarioPalace(void** files) {
         o->alpha = 0xFF;
         objCount++;
         o->effect = (MorphEffect*)&palaceDustMorphs[i];
-        o->preDraw = (StadiumObjectCallback)palaceDust_preDraw;
+        o->preDraw = palaceDust_preDraw;
         o->facesCamera = FALSE;
         o->cameraBone = -1;
         o->drawPass = 1;
@@ -2047,7 +2047,7 @@ void chomp_setEyeTexture(PalaceChompObj* obj) {
 }
 
 // .text:0x000D196C size:0x158 mapped:0x80710A00
-void chomp_ballHit(int idx) {
+void chomp_ballHit(int idx, int collisionType, void* hit) {
     PalaceChompObj* obj = (PalaceChompObj*)&stadiumObjectCollision.objects[idx];
     Vec v;
     int i;
@@ -2228,7 +2228,7 @@ void chainChomp_updateLink(PalaceChainLinkObj* obj) {
 }
 
 // .text:0x000D127C size:0x4 mapped:0x80710310
-void chainChomp_preDrawLink(void) {
+void chainChomp_preDrawLink(StadiumObject* obj) {
     return;
 }
 
@@ -2458,7 +2458,7 @@ int fn_3_D052C(void) {
 }
 
 // .text:0x000D0528 size:0x4 mapped:0x8070F5BC
-void palaceNado_preDraw(void) {
+void palaceNado_preDraw(StadiumObject* obj) {
     return;
 }
 
@@ -2518,7 +2518,7 @@ void palaceNadoRing_update(StadiumObject* o) {
 }
 
 // .text:0x000D0280 size:0x4 mapped:0x8070F314
-void palaceNadoRing_preDraw(void) {
+void palaceNadoRing_preDraw(StadiumObject* obj) {
     return;
 }
 
@@ -2563,7 +2563,7 @@ void palaceNadoSand_update(StadiumObject* o) {
 }
 
 // .text:0x000D00CC size:0x4 mapped:0x8070F160
-void palaceNadoSand_preDraw(void) {
+void palaceNadoSand_preDraw(StadiumObject* obj) {
     return;
 }
 
@@ -2671,7 +2671,7 @@ void palaceTree_update(StadiumObject* obj) {
 }
 
 // .text:0x000CFA88 size:0x4 mapped:0x8070EB1C
-void palaceTree_preDraw(void) {
+void palaceTree_preDraw(StadiumObject* obj) {
     return;
 }
 
@@ -2704,12 +2704,12 @@ void palaceSandStar_update(PalaceStarObj* obj) {
 }
 
 // .text:0x000CF92C size:0x4 mapped:0x8070E9C0
-void palaceSandStar_preDraw(void) {
+void palaceSandStar_preDraw(StadiumObject* obj) {
     return;
 }
 
 // .text:0x000CF72C size:0x200 mapped:0x8070E7C0
-void palaceSandStar_ballHit(int idx) {
+void palaceSandStar_ballHit(int idx, int collisionType, void* hit) {
     PalaceStarObj* obj = (PalaceStarObj*)(stadiumObjectCollision.objects + idx);
     Vec trans;
     Vec ballPos;
@@ -2858,12 +2858,12 @@ void palaceSandStar_updateRingPuff(HazardParticle* p, u32 arg) {
 }
 
 // .text:0x000CED3C size:0x4 mapped:0x8070DDD0
-void palaceDust_update(void) {
+void palaceDust_update(StadiumObject* obj) {
     return;
 }
 
 // .text:0x000CED38 size:0x4 mapped:0x8070DDCC
-void palaceDust_preDraw(void) {
+void palaceDust_preDraw(StadiumObject* obj) {
     return;
 }
 
@@ -3198,7 +3198,11 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
     stadiumObjectCollision.objects = _OSAllocFromHeap(32, PALACE_OBJECT_COUNT * sizeof(StadiumObject));
     stadiumObjectCollision.savedObjects = _OSAllocFromHeap(32, PALACE_OBJECT_COUNT * sizeof(StadiumObject));
     // BUG: clears 0x28D4 of the 0x3CB8 bytes, so the last objects keep what was on the heap.
+#ifdef __MWERKS__
     memset(obj = stadiumObjectCollision.objects, 0, 0x28D4);
+#else
+    memset(obj = stadiumObjectCollision.objects, 0, PALACE_OBJECT_COUNT * sizeof(StadiumObject));
+#endif
     palaceFirstChomp = 0;
     ((PalaceChompObj*)obj)->links = ccsChompChainLinks;
     obj->model = &hugeAnimStruct.actorTables[3]->entries[0];
@@ -3264,7 +3268,7 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
         ((Control*)o)->type = 0;
         memset(&((PalaceChainLinkObj*)o)->pos, 0, sizeof(Vec));
         o->alpha = 0xFF;
-        o->preDraw = (StadiumObjectCallback)chainChomp_preDrawLink;
+        o->preDraw = chainChomp_preDrawLink;
         o->effect = NULL;
         o->facesCamera = FALSE;
         o->cameraBone = -1;
@@ -3299,7 +3303,7 @@ void ccs_loadPalaceObjects(void** files, u32* ids) {
         o->fadeByDepth = FALSE;
         o->alpha = 0xFF;
         o->effect = NULL;
-        o->preDraw = (StadiumObjectCallback)palaceTree_preDraw;
+        o->preDraw = palaceTree_preDraw;
         o->facesCamera = FALSE;
         o->cameraBone = -1;
         o->drawPass = 1;

@@ -51,7 +51,11 @@
 #include "main/ui/scene_transition.h"
 
 // The calls here take the int result as an s16.
+#ifdef __MWERKS__
 #define GRAND_PRIX_SUM ((s16 (*)(s16*))sumGrandPrixPoints)
+#else
+#define GRAND_PRIX_SUM(parts) ((s16)sumGrandPrixPoints(parts))
+#endif
 
 
 // Scene states for minigameHudResultsScene.

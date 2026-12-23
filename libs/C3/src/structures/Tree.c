@@ -3,7 +3,7 @@
 
 void DSInitTree(DSTreePtr tree, Ptr obj, DSBranchPtr branch) {
     tree->Root = NULL;
-    tree->Offset = (u32)branch - (u32)obj;
+    tree->Offset = (uptr)branch - (uptr)obj;
 }
 
 void DSInsertBranchBelow(DSTreePtr tree, Ptr cursor, Ptr obj) {

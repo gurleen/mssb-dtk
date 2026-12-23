@@ -5,7 +5,7 @@
 extern "C" {
 #endif // ifdef __cplusplus
 
-#ifndef size_t
+#if defined(__MWERKS__) && !defined(size_t)
 typedef u32 size_t;
 #endif
 

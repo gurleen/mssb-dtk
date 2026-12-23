@@ -108,7 +108,7 @@ UIRecordDescriptor artworkUIRecords[2] = {
 };
 #endif
 
-AudioGroupRequest titleSoundGroupRequest = { 0x2F, (void (*)(AudioGroupRequest*))pushTitleSoundGroup, NULL };
+AudioGroupRequest titleSoundGroupRequest = { 0x2F, pushTitleSoundGroup, NULL };
 
 #if VERSION >= VERSION_JP // the demos do not play a demo match from the title screen
 s32 attractPlaysDemoNext = TRUE;
@@ -124,7 +124,7 @@ u8 healthWarningShown; // see isHealthWarningShown
 #endif
 
 void titleScreenUITask(void);
-void bootScenes_draw(void* item);
+void bootScenes_draw(DrawCallbackNode* item);
 void bootScenes_drawHealthWarning(TextureRecord* textures, u32 index, f32 alpha, u32 promptIndex, f32 promptAlpha);
 
 void bootScenes_drawLastLogo(TextureRecord* textures, u32 index, f32 alpha);
@@ -301,7 +301,7 @@ typedef struct BootScene {
         DRAW_ITEM(scene)->textureIndex = (texture);                          \
         DRAW_ITEM(scene)->alpha = (f32)scene->fade / (f32)BOOT_FADE_FRAMES;  \
         DRAW_ITEM(scene)->node.link = 0;                                          \
-        DRAW_ITEM(scene)->node.func = (void (*)(void))bootScenes_draw;                            \
+        DRAW_ITEM(scene)->node.func = bootScenes_draw;                            \
         addDrawCallback(0, &DRAW_ITEM(scene)->node);                                \
     } while (0)
 
@@ -561,7 +561,7 @@ void bootScenes_drawRedLogo(TextureRecord* textures, u32 index, f32 alpha) {
     GXTexCoord2s8(0, 1);
 }
 
-void bootScenes_draw(void* itemArg) {
+void bootScenes_draw(DrawCallbackNode* itemArg) {
     BootDrawItem* item = (BootDrawItem*)itemArg;
 
     switch (item->mode) {
@@ -670,7 +670,7 @@ void initBootSequence(void) {
         DRAW_ITEM(scene)->mode = BOOT_DRAW_FADE_TO_BLACK;
         DRAW_ITEM(scene)->alpha = (f32)scene->fade;
         DRAW_ITEM(scene)->node.link = 0;
-        DRAW_ITEM(scene)->node.func = (void (*)(void))bootScenes_draw;
+        DRAW_ITEM(scene)->node.func = bootScenes_draw;
         addDrawCallback(0xE, &DRAW_ITEM(scene)->node);
     }
 }
@@ -719,7 +719,7 @@ void artworkUITask(void) {
         DRAW_ITEM(scene)->mode = BOOT_DRAW_FADE_TO_BLACK;
         DRAW_ITEM(scene)->alpha = (f32)scene->fade;
         DRAW_ITEM(scene)->node.link = 0;
-        DRAW_ITEM(scene)->node.func = (void (*)(void))bootScenes_draw;
+        DRAW_ITEM(scene)->node.func = bootScenes_draw;
         addDrawCallback(0xE, &DRAW_ITEM(scene)->node);
     }
 }
@@ -963,7 +963,7 @@ void bootScenes_updateLogos(void) {
         scene->timer = 0;
         scene->step = BOOT_MOVIE_STEP_INIT;
 #if VERSION < VERSION_EU
-        setBlackScreenCallback((void (*)(void))applyRenderMode);
+        setBlackScreenCallback(applyRenderMode);
 #endif
         currentDrawingItem->func = DEMO_VALUE(bootScenes_updateTitleScreen, initBootSequence); // the demos skip the movie
     } else {
@@ -1038,7 +1038,7 @@ void bootScenes_updateHealthWarning(void) {
     DRAW_ITEM(scene)->promptTextureIndex = EU_US_JP(5, 7, 5);
     DRAW_ITEM(scene)->promptAlpha = ((f32)scene->promptFade / (f32)BOOT_FADE_FRAMES) * (f32)scene->fade / (f32)BOOT_FADE_FRAMES;
     DRAW_ITEM(scene)->node.link = 0;
-    DRAW_ITEM(scene)->node.func = (void (*)(void))bootScenes_draw;
+    DRAW_ITEM(scene)->node.func = bootScenes_draw;
     addDrawCallback(0, &DRAW_ITEM(scene)->node);
 }
 #endif
@@ -1061,9 +1061,9 @@ void bootScenes_load(void) {
     case BOOT_LOAD_WAIT_TITLE:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             file = scene->titleTextures;
-            file->textures = (TextureRecord*)((u32)file->textures + (u32)file);
+            file->textures = (TextureRecord*)((uptr)file->textures + (uptr)file);
             file = scene->titleTextures;
-            file->layout = (void*)((u32)file->layout + (u32)file);
+            file->layout = (void*)((uptr)file->layout + (uptr)file);
             registerUIContainer(scene->titleTextures->layout, (TextureHeader*)scene->titleTextures->textures, 0x16);
 #if VERSION < VERSION_JP // only the demos have the artwork screen
             scene->artworkTextures = allocateAlignedMemoryBlock(0x20, artworkTexturesFileDescriptor.flagsAndSize & 0x0FFFFFFF);
@@ -1074,9 +1074,9 @@ void bootScenes_load(void) {
     case BOOT_LOAD_WAIT_ARTWORK:
         if (g_DiskLoader.loadStatus.bytes[1] == DISK_LOAD_NONE_RUNNING) {
             file = scene->artworkTextures;
-            file->textures = (TextureRecord*)((u32)file->textures + (u32)file);
+            file->textures = (TextureRecord*)((uptr)file->textures + (uptr)file);
             file = scene->artworkTextures;
-            file->layout = (void*)((u32)file->layout + (u32)file);
+            file->layout = (void*)((uptr)file->layout + (uptr)file);
             registerUIContainer(scene->artworkTextures->layout, (TextureHeader*)scene->artworkTextures->textures, 0x19);
 #endif
             scene->bootTextures = allocateAlignedMemoryBlock(0x20, bootScreensFileDescriptor.flagsAndSize & 0x0FFFFFFF);
@@ -1097,13 +1097,13 @@ void bootScenes_load(void) {
         }
 #if VERSION < VERSION_EU
         if (g_System.bootEntry == BOOT_ENTRY_COLD || g_System.bootEntry == BOOT_ENTRY_RESET) {
-            setBlackScreenCallback((void (*)(void))setBootVideoMode);
+            setBlackScreenCallback((void (*)(s32))setBootVideoMode);
         }
 #endif
         titleSoundGroupRequest.task = currentDrawingItem;
         requestAudioGroupLoad(&titleSoundGroupRequest);
         file = scene->bootTextures;
-        file->textures = (TextureRecord*)((u32)file->textures + (u32)file);
+        file->textures = (TextureRecord*)((uptr)file->textures + (uptr)file);
         convertTextureHeader(scene->bootTextures->textures);
         scene->step = 0;
         scene->fade = 0;

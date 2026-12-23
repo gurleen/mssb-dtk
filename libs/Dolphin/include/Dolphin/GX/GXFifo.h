@@ -54,7 +54,9 @@ typedef union {
 #ifdef __MWERKS__
 volatile PPCWGPipe GXWGFifo : GXFIFO_ADDR;
 #else
-#define GXWGFifo (*(volatile PPCWGPipe*)GXFIFO_ADDR)
+extern volatile PPCWGPipe GXWGFifo; // the platform layer defines it
+#undef GXFIFO_ADDR
+#define GXFIFO_ADDR (&GXWGFifo)
 #endif
 
 ////////////////////////////////////////////

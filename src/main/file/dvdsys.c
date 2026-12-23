@@ -50,7 +50,7 @@ static inline void cancelPendingRead(void) {
     }
 }
 
-void manageFileReadingProcess(void) {
+void* manageFileReadingProcess(void* arg) {
     s8 status;
     s32 chunk;
 
@@ -215,7 +215,7 @@ void startDiskStream(AssetLoadInstructions* instr, u8* buf, s32 size) {
     while ((s32)g_DiskLoader.loadStatus.flags[1] != DISK_LOAD_NONE_RUNNING) {
     }
     DVDFastOpen(g_DiskLoader.entryNum, g_DiskLoader.fileInfo);
-    g_DiskLoader.loadStatus.word = DVD_READ_STREAM << 8;
+    g_DiskLoader.loadStatus.word = BE16(DVD_READ_STREAM << 8);
     readNextChunk();
 }
 
@@ -318,7 +318,7 @@ void* ARAMTransfer(void* file, s32 destination, s32 mode, s32 aram) {
     }
     g_DiskLoader.bufStart = (void*)destination;
     g_DiskLoader.readPtr = (void*)destination;
-    g_DiskLoader.loadStatus.word = DVD_READ_ACTIVE << 8;
+    g_DiskLoader.loadStatus.word = BE16(DVD_READ_ACTIVE << 8);
     if (g_DiskLoader.loadType == DISK_LOAD_ARAM_DECOMPRESS || LOADS_ARAM_RAW()) {
         DCInvalidateRange(g_DiskLoader.readPtr, g_DiskLoader.chunk);
         ARQPostRequest(&g_DiskLoader.aramReq[g_DiskLoader.aramReqIndex], DVD_ARQ_OWNER, ARQ_TYPE_ARAM_TO_MRAM, ARQ_PRIORITY_LOW,
@@ -413,7 +413,7 @@ void initializeDVDSystem(void) {
     g_DiskLoader.pendingBlock = NULL;
     g_DiskLoader.fileInfo = &loaderFileInfo;
     g_DiskLoader.driveStatusHandlers = driveStatusHandlers;
-    OSCreateThread(&g_DiskLoader.readThread, (OSThreadStartFunction)manageFileReadingProcess, NULL,
+    OSCreateThread(&g_DiskLoader.readThread, manageFileReadingProcess, NULL,
                    readThreadStack + sizeof(readThreadStack), sizeof(readThreadStack), DEMO_VALUE(30, 14), OS_THREAD_ATTR_DETACH);
     OSResumeThread(&g_DiskLoader.readThread);
     OSCreateThread(&g_DiskLoader.chunkThread, diskChunkThread, NULL,

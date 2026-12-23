@@ -13,19 +13,19 @@ void* LoadGeoPalette(DODisplayDataPtr pal) {
     u16 j;
 
     if (pal->userDataSize != 0 && pal->userData != NULL) {
-        pal->userData = (void*)((u32)pal->userData + (u32)pal);
+        pal->userData = (void*)((uptr)pal->userData + (uptr)pal);
     }
-    pal->descriptorArray = (DODescriptorPtr)((u32)pal->descriptorArray + (u32)pal);
+    pal->descriptorArray = (DODescriptorPtr)((uptr)pal->descriptorArray + (uptr)pal);
 
     for (i = 0; i < pal->numDescriptors; i++) {
-        pal->descriptorArray[i].layout = (DODisplayLayout*)((u32)pal + (u32)pal->descriptorArray[i].layout);
-        pal->descriptorArray[i].name = (char*)((u32)pal + (u32)pal->descriptorArray[i].name);
+        pal->descriptorArray[i].layout = (DODisplayLayout*)((uptr)pal + (uptr)pal->descriptorArray[i].layout);
+        pal->descriptorArray[i].name = (char*)((uptr)pal + (uptr)pal->descriptorArray[i].name);
         layout = pal->descriptorArray[i].layout;
 
         if (layout->positionData != NULL) {
-            layout->positionData = (PositionData*)((u32)layout->positionData + (u32)layout);
+            layout->positionData = (PositionData*)((uptr)layout->positionData + (uptr)layout);
             if (layout->positionData->positionArray != NULL) {
-                layout->positionData->positionArray = (char*)((u32)layout->positionData->positionArray + (u32)layout);
+                layout->positionData->positionArray = (char*)((uptr)layout->positionData->positionArray + (uptr)layout);
             }
             if (layout->positionData->compCount == 6) {
                 result = layout->positionData->positionArray;
@@ -33,49 +33,49 @@ void* LoadGeoPalette(DODisplayDataPtr pal) {
         }
 
         if (layout->colorData != NULL) {
-            layout->colorData = (ColorData*)((u32)layout->colorData + (u32)layout);
+            layout->colorData = (ColorData*)((uptr)layout->colorData + (uptr)layout);
             if (layout->colorData->colorArray != NULL) {
-                layout->colorData->colorArray = (char*)((u32)layout->colorData->colorArray + (u32)layout);
+                layout->colorData->colorArray = (char*)((uptr)layout->colorData->colorArray + (uptr)layout);
             }
         }
 
         if (layout->textureData != NULL) {
-            layout->textureData = (TextureData*)((u32)layout->textureData + (u32)layout);
+            layout->textureData = (TextureData*)((uptr)layout->textureData + (uptr)layout);
             for (j = 0; j < layout->numTextureChannels; j++) {
                 if (layout->textureData[j].textureCoordArray != NULL) {
-                    layout->textureData[j].textureCoordArray = (char*)((u32)layout + (u32)layout->textureData[j].textureCoordArray);
+                    layout->textureData[j].textureCoordArray = (char*)((uptr)layout + (uptr)layout->textureData[j].textureCoordArray);
                 }
                 if (layout->textureData[j].texturePaletteName != NULL) {
-                    layout->textureData[j].texturePaletteName = (char*)((u32)layout + (u32)layout->textureData[j].texturePaletteName);
+                    layout->textureData[j].texturePaletteName = (char*)((uptr)layout + (uptr)layout->textureData[j].texturePaletteName);
                 }
             }
         }
 
         if (layout->lightingData != NULL) {
-            layout->lightingData = (LightingData*)((u32)layout->lightingData + (u32)layout);
+            layout->lightingData = (LightingData*)((uptr)layout->lightingData + (uptr)layout);
             if (layout->lightingData->normalArray != NULL) {
-                layout->lightingData->normalArray = (char*)((u32)layout->lightingData->normalArray + (u32)layout);
+                layout->lightingData->normalArray = (char*)((uptr)layout->lightingData->normalArray + (uptr)layout);
             }
         }
 
         if (layout->displayData != NULL) {
-            layout->displayData = (DisplayData*)((u32)layout->displayData + (u32)layout);
+            layout->displayData = (DisplayData*)((uptr)layout->displayData + (uptr)layout);
             if (layout->displayData->primitiveBank != NULL) {
-                layout->displayData->primitiveBank = (char*)((u32)layout->displayData->primitiveBank + (u32)layout);
+                layout->displayData->primitiveBank = (char*)((uptr)layout->displayData->primitiveBank + (uptr)layout);
             }
             if (layout->displayData->displayStateList != NULL) {
-                layout->displayData->displayStateList = (DisplayStateList*)((u32)layout->displayData->displayStateList + (u32)layout);
+                layout->displayData->displayStateList = (DisplayStateList*)((uptr)layout->displayData->displayStateList + (uptr)layout);
             }
             for (j = 0; j < layout->displayData->numStateEntries; j++) {
                 if (layout->displayData->displayStateList[j].primitiveList != NULL) {
                     layout->displayData->displayStateList[j].primitiveList =
-                        (char*)((u32)layout + (u32)layout->displayData->displayStateList[j].primitiveList);
+                        (char*)((uptr)layout + (uptr)layout->displayData->displayStateList[j].primitiveList);
                 }
             }
         }
 
         if (layout->unk18 != NULL) {
-            layout->unk18 = (void*)((u32)layout->unk18 + (u32)layout);
+            layout->unk18 = (void*)((uptr)layout->unk18 + (uptr)layout);
         }
     }
     return result;
@@ -106,14 +106,14 @@ void AdjustGEOPalettePointers(DODisplayDataPtr pal) {
     struct DODisplayObj* dispObjs;
     u32 i;
 
-    pal->userData = (void*)((u32)pal + (u32)pal->userData);
-    pal->descriptorArray = (DODescriptorPtr)((u32)pal + (u32)pal->descriptorArray);
+    pal->userData = (void*)((uptr)pal + (uptr)pal->userData);
+    pal->descriptorArray = (DODescriptorPtr)((uptr)pal + (uptr)pal->descriptorArray);
 
     dispObjs = _OSAllocFromHeap(0x20, sizeof(struct DODisplayObj) * pal->numDescriptors);
     for (i = 0; i < pal->numDescriptors; i++) {
-        AdjustGPLDataPointers((DODisplayLayout*)((u32)pal + (u32)pal->descriptorArray[i].layout), &dispObjs[i]);
+        AdjustGPLDataPointers((DODisplayLayout*)((uptr)pal + (uptr)pal->descriptorArray[i].layout), &dispObjs[i]);
         pal->descriptorArray[i].layout = (DODisplayLayout*)&dispObjs[i];
-        pal->descriptorArray[i].name = (char*)((u32)pal + (u32)pal->descriptorArray[i].name);
+        pal->descriptorArray[i].name = (char*)((uptr)pal + (uptr)pal->descriptorArray[i].name);
     }
 }
 
@@ -122,8 +122,8 @@ void* AdjustGPLDataPointers(DODisplayLayout* layout, struct DODisplayObj* dispOb
     int i;
 
     if (layout->positionData != NULL) {
-        dispObj->positionData = (PositionData*)((u32)layout + (u32)layout->positionData);
-        dispObj->positionData->positionArray = (char*)((u32)layout + (u32)dispObj->positionData->positionArray);
+        dispObj->positionData = (PositionData*)((uptr)layout + (uptr)layout->positionData);
+        dispObj->positionData->positionArray = (char*)((uptr)layout + (uptr)dispObj->positionData->positionArray);
         if (dispObj->positionData->compCount == 6) {
             result = dispObj->positionData->positionArray;
         }
@@ -132,8 +132,8 @@ void* AdjustGPLDataPointers(DODisplayLayout* layout, struct DODisplayObj* dispOb
     }
 
     if (layout->colorData != NULL) {
-        dispObj->colorData = (ColorData*)((u32)layout + (u32)layout->colorData);
-        dispObj->colorData->colorArray = (char*)((u32)layout + (u32)dispObj->colorData->colorArray);
+        dispObj->colorData = (ColorData*)((uptr)layout + (uptr)layout->colorData);
+        dispObj->colorData->colorArray = (char*)((uptr)layout + (uptr)dispObj->colorData->colorArray);
     } else {
         dispObj->colorData = NULL;
     }
@@ -142,8 +142,8 @@ void* AdjustGPLDataPointers(DODisplayLayout* layout, struct DODisplayObj* dispOb
         dispObj->textureData = _OSAllocFromHeap(0x20, layout->numTextureChannels * sizeof(TextureData));
         dispObj->numTextureChannels = layout->numTextureChannels;
         for (i = 0; i < layout->numTextureChannels; i++) {
-            dispObj->textureData[i] = *(TextureData*)((u32)layout + (u32)&layout->textureData[i]);
-            dispObj->textureData[i].textureCoordArray = (char*)((u32)layout + (u32)dispObj->textureData[i].textureCoordArray);
+            dispObj->textureData[i] = *(TextureData*)((uptr)layout + (uptr)&layout->textureData[i]);
+            dispObj->textureData[i].textureCoordArray = (char*)((uptr)layout + (uptr)dispObj->textureData[i].textureCoordArray);
         }
     } else {
         dispObj->textureData = NULL;
@@ -151,20 +151,20 @@ void* AdjustGPLDataPointers(DODisplayLayout* layout, struct DODisplayObj* dispOb
     }
 
     if (layout->lightingData != NULL) {
-        dispObj->lightingData = (LightingData*)((u32)layout + (u32)layout->lightingData);
-        dispObj->lightingData->normalArray = (char*)((u32)layout + (u32)dispObj->lightingData->normalArray);
+        dispObj->lightingData = (LightingData*)((uptr)layout + (uptr)layout->lightingData);
+        dispObj->lightingData->normalArray = (char*)((uptr)layout + (uptr)dispObj->lightingData->normalArray);
     } else {
         dispObj->lightingData = NULL;
     }
 
     if (layout->displayData != NULL) {
-        dispObj->displayData = (DisplayData*)((u32)layout + (u32)layout->displayData);
-        dispObj->displayData->primitiveBank = (char*)((u32)layout + (u32)dispObj->displayData->primitiveBank);
-        dispObj->displayData->displayStateList = (DisplayStateList*)((u32)layout + (u32)dispObj->displayData->displayStateList);
+        dispObj->displayData = (DisplayData*)((uptr)layout + (uptr)layout->displayData);
+        dispObj->displayData->primitiveBank = (char*)((uptr)layout + (uptr)dispObj->displayData->primitiveBank);
+        dispObj->displayData->displayStateList = (DisplayStateList*)((uptr)layout + (uptr)dispObj->displayData->displayStateList);
         for (i = 0; i < dispObj->displayData->numStateEntries; i++) {
             if (dispObj->displayData->displayStateList[i].primitiveList != NULL) {
                 dispObj->displayData->displayStateList[i].primitiveList =
-                    (char*)((u32)layout + (u32)dispObj->displayData->displayStateList[i].primitiveList);
+                    (char*)((uptr)layout + (uptr)dispObj->displayData->displayStateList[i].primitiveList);
             }
         }
     } else {

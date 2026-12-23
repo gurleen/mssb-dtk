@@ -161,7 +161,7 @@ u32 readValueBySize(u8 *p, int off, int type) {
 
     switch (type) {
     case 1:
-        val = *(u8 *)(off + (u32)p);
+        val = *(u8 *)(off + (uptr)p);
         break;
     case 2:
         val = *(u16 *)(p + off);

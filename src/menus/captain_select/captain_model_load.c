@@ -243,7 +243,7 @@ CHECK_ROWS(CharacterCaptainSelectModelFiles, NUM_CHOOSABLE_CHARACTERS);
 
 ModelFileEntry *captainHandModelFiles = (ModelFileEntry *)CharacterHandFiles;
 ModelFileEntry *captainHandPoseFiles[3] = { (ModelFileEntry *)HandPoseEventSetFiles, (ModelFileEntry *)1, (ModelFileEntry *)1 };
-s32 captainHandPartFileIndexes[2] = { 0x0506090B, 0x07080A0C };
+s32 captainHandPartFileIndexes[2] = { BE32(0x0506090B), BE32(0x07080A0C) };
 u8 captainAnimHandSeqs[4] = { 0, 1, 2, 0 };
 
 

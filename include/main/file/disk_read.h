@@ -10,9 +10,15 @@ typedef struct AssetLoadInstructions {
     union {
         u32 flagsAndSize;
         struct {
+#ifndef LITTLE_ENDIAN_CPU
             u8 compressionFlag:2;
             u8 unused:2;
             u32 originalDiskSize:28;
+#else
+            u32 originalDiskSize:28;
+            u32 unused:2;
+            u32 compressionFlag:2;
+#endif
         };
     };
     u32 diskLocation;

@@ -6,6 +6,8 @@
 #include "Dolphin/mtx.h"
 #include "debug/stadium_viewer/stadium_viewer.h"
 
+struct DrawCallbackNode;
+
 typedef struct PickState {
     /*0x00*/ Mtx mtx;
     /*0x30*/ u8 pad30[0x30];
@@ -18,7 +20,7 @@ typedef struct PickState {
 extern Vec gCollisionRay[2]; // start, end
 
 void collisionView_queueDraw(void);
-void collisionView_draw(void);
+void collisionView_draw(struct DrawCallbackNode* node);
 void collisionView_drawBox(StadiumPartBox *boxes, s32 idx);
 void collisionView_drawBoxFace(s32 a, s32 b, s32 c, s32 d, s32 e);
 void collisionView_drawPrims(DlPrim *p);

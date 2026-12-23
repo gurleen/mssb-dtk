@@ -10,7 +10,7 @@ extern u8 drawBufferIndex;
 extern s32 s32ProgId; // disc entry numbers of aaaa.dat and ZZZZ.dat
 extern s32 s32DataId;
 
-void setBlackScreenCallback(void (*callback)(void));
+void setBlackScreenCallback(void (*callback)(s32));
 void enableReset(void);
 void* setActiveDecoder(void* p);
 u8 isDiscErrorActive(void);

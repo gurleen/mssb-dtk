@@ -99,10 +99,14 @@ void DecompressDiskData(void)
     u32 byte;
     u8 *start;  // where the copy starts
 
+#ifdef __MWERKS__
     asm {
         lis v, gDataDecompressorValues@ha
         addi v, v, gDataDecompressorValues@l
     }
+#else
+    v = &gDataDecompressorValues;
+#endif
     while (1)
     {
         // returns 0 or 1
@@ -120,8 +124,12 @@ void DecompressDiskData(void)
             // a copy of earlier output
             lookBack = ReadBits(v->LookBackSize) + 1;
             repetition = ReadBits(v->RepetitionSize) + LZSS_MINIMUM_REPETITION_SIZE;
+#ifdef __MWERKS__
             src = (u8 *)v->BytesToRead;
             asm { subf bytesLeft, repetition, src } // bytesLeft = src - repetition
+#else
+            bytesLeft = v->BytesToRead - repetition;
+#endif
             v->BytesToRead = bytesLeft;
             start = v->DataWriteTop - lookBack;
             dst = v->DataWriteBottom;
@@ -130,6 +138,7 @@ void DecompressDiskData(void)
                 break;
             }
             // byte by byte, so a copy can repeat its own output
+#ifdef __MWERKS__
             asm {
                 mr r27, lookBack
                 mtctr repetition
@@ -139,6 +148,14 @@ void DecompressDiskData(void)
             asm { subf src, r27, dst } // src = dst - lookBack
             *dst++ = *src;
             asm { bdnz loop } // repeat `repetition` times
+#else
+            dst = v->DataWriteTop;
+            do
+            {
+                *dst = *(dst - lookBack);
+                dst++;
+            } while (--repetition);
+#endif
             v->DataWriteTop = dst;
         }
         if (v->BytesToRead == 0)
@@ -185,7 +202,7 @@ u32 ReadBits(u32 bits)
 
 #if VERSION >= VERSION_US
         // read a new u32 into our buffer
-        gDataDecompressorValues.bitBuffer = *(u32 *)&gDataDecompressorValues.DataReadBottom[gDataDecompressorValues.ReadOffset];
+        gDataDecompressorValues.bitBuffer = BE32(*(u32 *)&gDataDecompressorValues.DataReadBottom[gDataDecompressorValues.ReadOffset]);
         // how many bits our next buffer will hold after we remove the rest of the current data
         bitsForNextBuffer = 32 - bitsNeededToRead;
         // push out most of the new bits, and be left with bottom bits of the buffer
@@ -201,7 +218,7 @@ u32 ReadBits(u32 bits)
 #else
         // the same with ReadOffset not volatile, and BitsInBuffer used where the USA release has bitsForNextBuffer
         offset = &gDataDecompressorValues.ReadOffset;
-        gDataDecompressorValues.bitBuffer = *(u32 *)&gDataDecompressorValues.DataReadBottom[*offset];
+        gDataDecompressorValues.bitBuffer = BE32(*(u32 *)&gDataDecompressorValues.DataReadBottom[*offset]);
         *offset += sizeof(u32);
         gDataDecompressorValues.BitsInBuffer = 32 - bitsNeededToRead;
         toReturn |= (gDataDecompressorValues.bitBuffer << gDataDecompressorValues.BitsInBuffer) >> gDataDecompressorValues.BitsInBuffer;

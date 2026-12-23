@@ -56,7 +56,7 @@ CaptainSelectCamera captainSelectCamera;
 
 /* Tentative: stadium_select.c's copy is the one that links. It comes first in
  * this object's symbol table, so captainSelectCamera keeps its own size. */
-CssWork cssWork;
+COMMON CssWork cssWork;
 
 
 const s32 lbl_2_rodata_500 = -1;

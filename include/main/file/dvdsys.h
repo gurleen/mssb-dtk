@@ -3,7 +3,7 @@
 
 #include "mssbTypes.h"
 
-void manageFileReadingProcess(void);
+void* manageFileReadingProcess(void* arg);
 
 void* ARAMTransfer(void* file, s32 destination, s32 mode, s32 aram);
 

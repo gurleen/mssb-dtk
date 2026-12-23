@@ -2118,7 +2118,7 @@ void css_cycleSlotVariant(s32 group, s32 variant, u8 team, u8 slot) {
 s32 css_pickOtherPresetLineup(s8 port) {
     // BUG: not set for presets outside 1 to 3. Retail then returns whatever is in
     // the return register, which still holds the port.
-    s32 lineup;
+    s32 lineup UNSET(port);
     s32 i;
     s32 j;
     u8 other = cssWork.portTeam[port ^ 1];

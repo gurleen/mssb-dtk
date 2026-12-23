@@ -136,9 +136,9 @@ static Vec sScreenQuadNear[4] ATTRIBUTE_ALIGN(32) = {
     {640.0f, 0.0f, -1.0f},
 };
 
-#define GX_FIFO_F32 (*(volatile f32*)0xCC008000)
-#define GX_FIFO_U32 (*(volatile u32*)0xCC008000)
-#define GX_FIFO_U16 (*(volatile u16*)0xCC008000)
+#define GX_FIFO_F32 GXWGFifo.f32
+#define GX_FIFO_U32 GXWGFifo.u32
+#define GX_FIFO_U16 GXWGFifo.u16
 
 static const f32 sFixedPointScale = 100000.0f;
 static const f64 lbl_3_rodata_3D38 = 4503601774854144.0;

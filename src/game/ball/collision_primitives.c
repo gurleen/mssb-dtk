@@ -41,7 +41,7 @@ BOOL checkTriangleCollisions(TriangleCollisionStruct* collisionData, TriangleGro
         isList = O_GROUP->isTriangleList;
         // this should be reassigned to r24? but they're different types?
         // i hope it's not a union
-        O_TRI = O_GROUP->tris;
+        _triangleGroup = (TriangleGroup*)O_GROUP->tris;
         if (!isList) {
             // grou of 3 verts to make up a triangle
             do {
@@ -63,7 +63,7 @@ BOOL checkTriangleCollisions(TriangleCollisionStruct* collisionData, TriangleGro
                         collisionData->normal = dist[2];
                     }
                 }
-                O_TRI += 3;
+                _triangleGroup = (TriangleGroup*)(O_TRI + 3);
             } while (--remainingTriangles);
         } else {
             // the first 3 verts describe a triangle, after that each new vert replaces the oldest vert to make a
@@ -71,7 +71,7 @@ BOOL checkTriangleCollisions(TriangleCollisionStruct* collisionData, TriangleGro
             isBackwardsTriangle = false;
             MTXMultVec(collisionData->mtx1, &O_TRI[0].trianglePoint, &tri[00]);
             MTXMultVec(collisionData->mtx1, &O_TRI[1].trianglePoint, &tri[01]);
-            O_TRI += 2;
+            _triangleGroup = (TriangleGroup*)(O_TRI + 2);
             do {
                 MTXMultVec(collisionData->mtx1, &O_TRI->trianglePoint, &tri[02]);
                 dist[0].x = tri[00].x * tri[01].y - tri[01].x * tri[00].y;
@@ -105,7 +105,7 @@ BOOL checkTriangleCollisions(TriangleCollisionStruct* collisionData, TriangleGro
                 tri[00] = tri[01];
                 tri[01] = *&tri[02];
                 isBackwardsTriangle ^= 1;
-                O_TRI++;
+                _triangleGroup = (TriangleGroup*)(O_TRI + 1);
             } while (--remainingTriangles);
         }
     }

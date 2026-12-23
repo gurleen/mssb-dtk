@@ -32,12 +32,12 @@ ParticleBurstParams onFireSmokeParams = {
 };
 ParticleBurstParams* onFireParams[3] = { &onFireFireParams, &onFireSubFireParams, &onFireSmokeParams };
 
-__declspec(section ".data") struct {
+DECL_SECT(".data") struct {
     EffectOffset offset[NUM_CHOOSABLE_CHARACTERS];
     s32 _pad;
 } onFireOffsets = { 0 };
 
-void spawnOnFireEffect(CharacterModel* obj, f32 frame) {
+void spawnOnFireEffect(CharacterModel* obj, s32 a, s32 b, f32 frame) {
     Control ctrl;
     Mtx m;
     Vec offset;

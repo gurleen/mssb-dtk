@@ -65,7 +65,8 @@ u8 streamFadeOutActive;
 
 
 // aiDifficulty for each option of the difficulty menu, top to bottom.
-u8 aiDifficultyOptions[3] = { 3, 2, 1 };
+// BUG: the menu has four options. The fourth reads the padding after this array, which is 0.
+u8 aiDifficultyOptions[AI_DIFFICULTY_OPTION_COUNT] = { 3, 2, 1 };
 
 u8 mainCharArray[] = {
     CHAR_ID_MARIO, CHAR_ID_LUIGI, CHAR_ID_DK, CHAR_ID_DIDDY,
@@ -211,7 +212,7 @@ u8 classPreferredLineupSpots[2][CHARACTER_CLASS_COUNT][LINEUP_CHOICES_PER_CLASS]
 };
 
 
-void pushTitleSoundGroup(void) {
+void pushTitleSoundGroup(struct AudioGroupRequest* request) {
     pushSoundGroup(SOUND_GROUP_TITLE, audioFileDescriptors.files[SOUND_FILE_TITLE]);
 }
 
@@ -742,13 +743,23 @@ BOOL fadeInStream(u32 frames, u8 target) {
 }
 #endif
 
+// BUG: the range is inclusive, so 12 reads one entry past the 12 captains.
+#ifdef __MWERKS__
+#define RANDOM_DEMO_CAPTAIN() captainIDOrderedOnCapSS[randRangeInclusive(0, 12)]
+#else // captainIDMappings follows the table
+static int randomDemoCaptain(void) {
+    int i = randRangeInclusive(0, 12);
+    return i < 12 ? captainIDOrderedOnCapSS[i] : captainIDMappings[0];
+}
+#define RANDOM_DEMO_CAPTAIN() randomDemoCaptain()
+#endif
+
 void pickRandomDemoCaptains(void) {
     int* ids = Static_Stats_Tables.captainSelectedID;
 
-    // BUG: the range is inclusive, so 12 reads one entry past the 12 captains.
-    ids[0] = captainIDOrderedOnCapSS[randRangeInclusive(0, 12)];
+    ids[0] = RANDOM_DEMO_CAPTAIN();
     do {
-        ids[1] = captainIDOrderedOnCapSS[randRangeInclusive(0, 12)];
+        ids[1] = RANDOM_DEMO_CAPTAIN();
     } while (ids[0] == ids[1]);
 }
 

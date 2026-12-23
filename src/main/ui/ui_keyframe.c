@@ -128,14 +128,14 @@ u32 blendUIKeyframes(Mtx dest, UIDrawBlock* out, UIKeyframe* from, UIKeyframe* t
             fromColor = ((UIKeyframe*)fromRow)->u.sprite.colors[0].channels;
             toColor = ((UIKeyframe*)toRow)->u.sprite.colors[0].channels;
             for (k = 3; k >= 0; k--) {
-                if (fromColor[k] != toColor[k]) {
-                    blended[k] = inv * (f32)fromColor[k] + t * (f32)toColor[k];
+                if (fromColor[RGBA_CHANNEL(k)] != toColor[RGBA_CHANNEL(k)]) {
+                    blended[RGBA_CHANNEL(k)] = inv * (f32)fromColor[RGBA_CHANNEL(k)] + t * (f32)toColor[RGBA_CHANNEL(k)];
                 } else {
-                    blended[k] = fromColor[k];
+                    blended[RGBA_CHANNEL(k)] = fromColor[RGBA_CHANNEL(k)];
                 }
                 /* Subtract mode ignores alpha when drawn, so the colour is multiplied by alpha here. */
                 if (from->renderMode == UI_RENDER_SUBTRACT && k <= 2) {
-                    blended[k] = color.channels[3] * blended[k] / 255;
+                    blended[RGBA_CHANNEL(k)] = color.channels[RGBA_CHANNEL(3)] * blended[RGBA_CHANNEL(k)] / 255;
                 }
             }
             out->colors[i].rgba = color.rgba;
@@ -339,7 +339,7 @@ void relocateUILayout(UILayout *layout) {
 
     layout->elementTable += (u32)layout;
     if (layout->format == UI_LAYOUT_ANIM_RECORDS) {
-        layout->colorTable = (UIColorTable*)((u8*)layout->colorTable + (u32)layout);
+        layout->colorTable = (UIColorTable*)((u8*)layout->colorTable + (uptr)layout);
     }
 
     table = (u32 *)layout->elementTable;

@@ -40,7 +40,7 @@
 #include <string.h>
 
 
-CssWork cssWork;
+COMMON CssWork cssWork;
 static u8 stadiumSelectLoadingMatch[0x388];
 
 // menuControlVariables->currentState on the stadium select screen.

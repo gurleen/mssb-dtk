@@ -23,7 +23,7 @@ typedef enum _DVD_READ_STATE {
 #define DISK_LOAD_NONE_RUNNING 1
 
 /* loadStatus.word written whole: DVD_READ_IDLE in flags[0] (the high byte) and DISK_LOAD_NONE_RUNNING in flags[1]. */
-#define DISK_LOAD_IDLE_WORD ((DVD_READ_IDLE << 8) | DISK_LOAD_NONE_RUNNING)
+#define DISK_LOAD_IDLE_WORD BE16((DVD_READ_IDLE << 8) | DISK_LOAD_NONE_RUNNING)
 
 /* g_DiskLoader.loadType: how the load moves its data. */
 typedef enum _DISK_LOAD_TYPE {

@@ -3,6 +3,8 @@
 #include "Dolphin/mtx.h"
 #include "Dolphin/os.h"
 #include "main/graphics/graphic.h"
+#include "string.h"
+#include "mem.h"
 
 typedef struct SpriteBufEntry SpriteBufEntry;
 
@@ -413,24 +415,58 @@ s32 loadSpriteTexture(SpriteTexObj* tex, s32 idArg, u32 width, u32 height) {
     return dirty;
 }
 
+/* Copies for the display list, which is big-endian like the lists in the game's files. */
+#ifndef LITTLE_ENDIAN_CPU
+#define COPY_SPRITE_WORDS(dest, src, size) memcpy(dest, src, size)
+#define COPY_SPRITE_VERTICES(dest, src, size) memcpy(dest, src, size)
+#else
+static void copySpriteWords(u8* dest, const void* src, s32 size) {
+    u32 word;
+
+    for (; size >= (s32)sizeof(word); size -= sizeof(word)) {
+        memcpy(&word, src, sizeof(word));
+        word = BE32(word);
+        memcpy(dest, &word, sizeof(word));
+        dest += sizeof(word);
+        src = (const u8*)src + sizeof(word);
+    }
+}
+
+static void copySpriteVertices(u8* dest, const void* src, s32 size) {
+    SpriteVertex vertex;
+
+    for (; size > 0; size -= sizeof(vertex)) {
+        memcpy(&vertex, src, sizeof(vertex));
+        copySpriteWords((u8*)&vertex, &vertex, OFFSET_OF(SpriteVertex, s));
+        vertex.s = BE16(vertex.s);
+        vertex.t = BE16(vertex.t);
+        memcpy(dest, &vertex, sizeof(vertex));
+        dest += sizeof(vertex);
+        src = (const u8*)src + sizeof(vertex);
+    }
+}
+#define COPY_SPRITE_WORDS(dest, src, size) copySpriteWords(dest, src, size)
+#define COPY_SPRITE_VERTICES(dest, src, size) copySpriteVertices(dest, src, size)
+#endif
+
 /* Writers for the current display list. The caller has reserved the space. */
 static inline void writeSpriteWord(u32 value) {
-    *(u32*)currentSpriteList->pDisplayListData = value;
+    *(u32*)currentSpriteList->pDisplayListData = BE32(value);
     currentSpriteList->pDisplayListData += 4;
 }
 
 /* Header of a transform register load: `count` words from `reg` on follow. */
 static inline void writeSpriteXFHeader(u16 count, u16 reg) {
     currentSpriteList->pDisplayListData[0] = GX_CMD_LOAD_XF_REG;
-    *(u16*)(currentSpriteList->pDisplayListData + 1) = count - 1;
-    *(u16*)(currentSpriteList->pDisplayListData + 3) = reg;
+    *(u16*)(currentSpriteList->pDisplayListData + 1) = BE16(count - 1);
+    *(u16*)(currentSpriteList->pDisplayListData + 3) = BE16(reg);
     currentSpriteList->pDisplayListData += 5;
 }
 
 /* A macro: as an inline function it does not match. */
 #define WRITE_SPRITE_BP_REG(reg)                                      \
     currentSpriteList->pDisplayListData[0] = GX_CMD_LOAD_BP_REG;      \
-    *(u32*)(currentSpriteList->pDisplayListData + 1) = (reg);         \
+    *(u32*)(currentSpriteList->pDisplayListData + 1) = BE32(reg);     \
     currentSpriteList->pDisplayListData += 5
 
 static inline s32 updateSpriteProjection(void) {
@@ -460,7 +496,7 @@ static inline s32 updateSpriteView(void) {
         PSMTXCopy(currentSpriteRenderState->mtx, previousSpriteState->mtx);
         spriteReserve(5 + sizeof(Mtx));
         writeSpriteXFHeader(12, 0); // position matrix 0
-        memcpy(currentSpriteList->pDisplayListData, currentSpriteRenderState->mtx, sizeof(Mtx));
+        COPY_SPRITE_WORDS(currentSpriteList->pDisplayListData, currentSpriteRenderState->mtx, sizeof(Mtx));
         currentSpriteList->pDisplayListData += sizeof(Mtx);
         return 1;
     }
@@ -581,16 +617,16 @@ void DrawSprite(u32 prim, void* verts, s32 count, void* tex, u32 width, u32 heig
     }
     if (currentSpriteRenderState->lastPrimitive >= 0 && dirty == 0) {
         hdr = currentSpriteList->begin + currentSpriteRenderState->lastPrimitive;
-        n = *(u16*)(hdr + 1);
+        n = BE16(*(u16*)(hdr + 1));
         size = n * sizeof(SpriteVertex) + 3;
         if (hdr[0] == GX_QUADS && (s32)prim == GX_QUADS && currentSpriteList->pDisplayListData == hdr + size &&
             n < 0xFFFF - count) {
             size = count * sizeof(SpriteVertex);
             spriteReserve(size);
             newHdr = currentSpriteList->begin + currentSpriteRenderState->lastPrimitive;
-            memcpy(currentSpriteList->pDisplayListData, verts, size);
+            COPY_SPRITE_VERTICES(currentSpriteList->pDisplayListData, verts, size);
             currentSpriteList->pDisplayListData += size;
-            *(u16*)(newHdr + 1) += count;
+            *(u16*)(newHdr + 1) = BE16(BE16(*(u16*)(newHdr + 1)) + count);
             return;
         }
     }
@@ -598,9 +634,9 @@ void DrawSprite(u32 prim, void* verts, s32 count, void* tex, u32 width, u32 heig
     currentSpriteRenderState->lastPrimitive = currentSpriteList->pDisplayListData - currentSpriteList->begin;
     spriteReserve(size + 3);
     currentSpriteList->pDisplayListData[0] = prim;
-    *(u16*)(currentSpriteList->pDisplayListData + 1) = count;
+    *(u16*)(currentSpriteList->pDisplayListData + 1) = BE16(count);
     currentSpriteList->pDisplayListData += 3;
-    memcpy(currentSpriteList->pDisplayListData, verts, size);
+    COPY_SPRITE_VERTICES(currentSpriteList->pDisplayListData, verts, size);
     currentSpriteList->pDisplayListData += size;
 }
 

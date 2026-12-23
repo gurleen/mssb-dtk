@@ -7,6 +7,7 @@
 struct _GardenSprayParticle;
 struct _GardenSprayEmitter;
 struct _GardenBlockObj;
+struct _StadiumObject;
 struct TextureBody;
 
 void peachGarden_requestCleanup(void);
@@ -17,7 +18,7 @@ void peachGarden_initFountainSpray(struct _GardenSprayEmitter* emitter);
 void peachGarden_spawnFountainSpray(void);
 void peachGarden_disableZWrite(void);
 void fn_3_F8B30(void);
-void peachGarden_setupFountainWarp(void);
+void peachGarden_setupFountainWarp(struct _StadiumObject* obj);
 void peachGarden_updateFountain(struct _GardenBlockObj* obj);
 void peachGarden_initNoiseTexture(void);
 void peachGarden_updateHitFx(void);

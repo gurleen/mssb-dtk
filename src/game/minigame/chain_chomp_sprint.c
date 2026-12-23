@@ -1263,7 +1263,7 @@ f32 ccsAI_getShortestDist(f32 target, s8 runnerIdx, u8* direction) {
 
 // .text:0x0013DA20 size:0x30 mapped:0x8077CAB4
 int ccsAI_compareDistF32(f32* a, f32* b) {
-    return 100.0f * *a - 100.0f * *b;
+    return MUL_SUB(100.0f, *a, 100.0f * *b);
 }
 
 // .text:0x0013D618 size:0x408 mapped:0x8077C6AC
@@ -1290,7 +1290,7 @@ f32 ccsAI_getDistPastClosestRunner(f32 target, s8 runnerIdx, u8* direction) {
 
 // .text:0x0013D5E8 size:0x30 mapped:0x8077C67C
 int ccsAI_compareTargetDist(f32* a, f32* b) {
-    return 100.0f * *a - 100.0f * *b;
+    return MUL_SUB(100.0f, *a, 100.0f * *b);
 }
 
 // .text:0x0013D578 size:0x70 mapped:0x8077C60C

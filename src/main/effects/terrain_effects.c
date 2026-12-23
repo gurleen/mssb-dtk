@@ -111,13 +111,13 @@ void spawnActorFlareBurst(CharacterModel* obj) {
     }
 }
 
-void runCharacterAnimEffect(CharacterModel* obj, s32 a, s32 b) {
+void runCharacterAnimEffect(CharacterModel* obj, s32 a, s32 b, f32 frame) {
     s32 row = a - CHARACTER_ANIM_WALL_DROP;
 
     if (g_System.animationsFrozen != 1) {
         s8* base = characterAnimEffectTypes[row];
 
-        runAnimEffectOfType(base[obj->charId], obj, a, b);
+        runAnimEffectOfType(base[obj->charId], obj, a, b, frame);
     }
 }
 

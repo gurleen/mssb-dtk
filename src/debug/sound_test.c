@@ -92,7 +92,7 @@ typedef struct AudioLoaderTask {
     /*0x00*/ u8 pad00[0x0C];
     /*0x0C*/ DrawingSceneStruct *parent;
     /*0x10*/ u8 pad10[4];
-    /*0x14*/ s32 (*pushCallback)();
+    /*0x14*/ s32 (*pushCallback)(u8 *step);
     /*0x18*/ u8 state;
     /*0x19*/ u8 fileIndex;
     /*0x1A*/ u8 callbackState;
@@ -1015,7 +1015,7 @@ void sndTestSurroundScreen(void) {
 }
 
 // .text:0x0000A908 size:0x54
-s32 sndTestPushVoiceGroup(void) {
+s32 sndTestPushVoiceGroup(u8 *step) {
     s32 slot = gVoiceGroup + AUDIO_FILE_VOICES;
 
     pushSoundGroup(gVoiceGroupIds[gVoiceGroup], audioFileDescriptors.files[slot]);
@@ -1023,7 +1023,7 @@ s32 sndTestPushVoiceGroup(void) {
 }
 
 // .text:0x0000A8B4 size:0x54
-s32 sndTestPushVoice2Group(void) {
+s32 sndTestPushVoice2Group(u8 *step) {
     s32 slot = gVoice2Group + AUDIO_FILE_VOICES;
 
     pushSoundGroup(gVoiceGroupIds[gVoice2Group], audioFileDescriptors.files[slot]);
@@ -1031,20 +1031,20 @@ s32 sndTestPushVoice2Group(void) {
 }
 
 // .text:0x0000A880 size:0x34
-s32 sndTestPushSeGroup(void) {
+s32 sndTestPushSeGroup(u8 *step) {
     pushSoundGroup(SOUND_GROUP_MATCH, audioFileDescriptors.files[AUDIO_FILE_MATCH]);
     return 0;
 }
 
 // .text:0x0000A838 size:0x48
-s32 sndTestPushTrainingSeGroups(void) {
+s32 sndTestPushTrainingSeGroups(u8 *step) {
     pushSoundGroup(SOUND_GROUP_MATCH, audioFileDescriptors.files[AUDIO_FILE_PRACTICE]);
     pushSoundGroup(SOUND_GROUP_PRACTICE_SONGS, audioFileDescriptors.files[AUDIO_FILE_PRACTICE]);
     return 0;
 }
 
 // .text:0x0000A7E4 size:0x54
-s32 sndTestPushSurroundGroup(void) {
+s32 sndTestPushSurroundGroup(u8 *step) {
     s32 slot = gAudioFileIndex + AUDIO_FILE_SURROUND;
 
     pushSoundGroup(gSurroundGroupIds[gAudioFileIndex], audioFileDescriptors.files[slot]);
@@ -1052,13 +1052,13 @@ s32 sndTestPushSurroundGroup(void) {
 }
 
 // .text:0x0000A7B0 size:0x34
-s32 sndTestPushMinigameGroup(void) {
+s32 sndTestPushMinigameGroup(u8 *step) {
     pushSoundGroup(SOUND_GROUP_MINIGAME, audioFileDescriptors.files[AUDIO_FILE_MINIGAME]);
     return 0;
 }
 
 // .text:0x0000A77C size:0x34
-s32 sndTestPushChallengeGroup(void) {
+s32 sndTestPushChallengeGroup(u8 *step) {
     pushSoundGroup(SOUND_GROUP_CHALLENGE, audioFileDescriptors.files[AUDIO_FILE_CHALLENGE]);
     return 0;
 }
@@ -1335,7 +1335,7 @@ void sndTestAudioLoaderTask(void) {
 }
 
 // .text:0x00009EA0 size:0x64
-void sndTestStartAudioLoad(s32 fileIndex, s32 (*pushCallback)()) {
+void sndTestStartAudioLoad(s32 fileIndex, s32 (*pushCallback)(u8 *step)) {
     AudioLoaderTask *task = (AudioLoaderTask *)insertSceneTask(sndTestAudioLoaderTask, 1);
 
     task->state = AUDIO_LOAD_READ;

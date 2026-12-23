@@ -8,6 +8,8 @@
 #include "menus/system/menu_actor.h"
 #include "menus/records/records_flags.h"
 
+struct DrawCallbackNode;
+
 /* The trophy room's layout of menuCamera. It has no field of view, so target and eye sit four
  * bytes below where menu_camera.c keeps them. Nothing calls this file, so the two never meet. */
 typedef struct TrophyCamera {
@@ -55,7 +57,7 @@ void recordsTrophy_resetPositions(void);
 void recordsTrophy_transformLights(void);
 void recordsTrophy_initLights(void);
 void recordsTrophy_resetCamera(void);
-void recordsTrophy_drawModels(void);
+void recordsTrophy_drawModels(struct DrawCallbackNode* node);
 void recordsTrophy_drawScene(void);
 void recordsTrophy_setSceneActive(f32 active);
 void fn_2_87114(void);

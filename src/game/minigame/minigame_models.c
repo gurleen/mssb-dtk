@@ -1577,7 +1577,7 @@ void mm_DrawStarGlow(int idx) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (i = 0; i < 4; i++) {
         GXPosition3f32(v[i].x, v[i].y, v[i].z);
-        GXColor1u32(*(u32*)&color);
+        GXColor1u32(BE32(*(u32*)&color));
         GXTexCoord2f32(uv[i * 2], uv[i * 2 + 1]);
     }
 }
@@ -1652,7 +1652,7 @@ void mm_DrawThwompShadow(int idx) {
     GXBegin(GX_QUADS, GX_VTXFMT0, ARRAY_SIZE(v));
     for (i = 0; i < (int)ARRAY_SIZE(v); i++) {
         GXPosition3f32(v[i].x, v[i].y, v[i].z);
-        GXColor1u32(*(u32*)&color);
+        GXColor1u32(BE32(*(u32*)&color));
         GXTexCoord2f32(uv[i * 2], uv[i * 2 + 1]);
     }
 

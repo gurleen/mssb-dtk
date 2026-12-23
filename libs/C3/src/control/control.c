@@ -1,8 +1,10 @@
 #include "C3/charPipeline.h"
 #include "stl/math.h"
 
+#ifdef __MWERKS__
 static inline f32 cosf(f32 v) { return cos(v); }
 static inline f32 sinf(f32 v) { return sin(v); }
+#endif
 
 void CTRLSetScale(Control *control, f32 x, f32 y, f32 z) {
     control->type |= CTRL_SCALE;

@@ -86,6 +86,8 @@ extern u32 GXGetTexObjWidth(GXTexObj* obj);
 
 u32 GXGetTexObjHeight(GXTexObj* obj);
 
+void GXSetTexCoordScaleManually(GXTexCoordID coord, GXBool enable, u32 ss, u32 ts);
+
 #ifdef __cplusplus
 };
 #endif // ifdef __cplusplus

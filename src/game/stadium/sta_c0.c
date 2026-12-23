@@ -233,7 +233,7 @@ void loadMarioStadium(void** files) {
     object->fadeByDepth = TRUE;
     object->alpha = 0xFF;
     object->effect = &marioSeaMorph;
-    object->preDraw = (StadiumObjectCallback)marioStadium_setupSeaTev;
+    object->preDraw = marioStadium_setupSeaTev;
     object->facesCamera = FALSE;
     object->cameraBone = -1;
     object->drawPass = 1;
@@ -461,7 +461,7 @@ void marioStadium_updateSea(StadiumObject* obj) {
 }
 
 // .text:0x000C9AC8 size:0x94 mapped:0x80708B5C
-void marioStadium_setupSeaTev(void) {
+void marioStadium_setupSeaTev(StadiumObject* obj) {
     markIndirectTevStage(0);
     markIndirectTevStage(1);
     GXLoadTexObj(&noiseTexObj, GX_TEXMAP7);

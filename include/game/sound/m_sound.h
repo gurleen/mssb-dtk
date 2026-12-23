@@ -5,6 +5,8 @@
 #include "main/sound/sound_ids.h"
 #include "Dolphin/vec.h"
 
+struct SND_FVECTOR;
+
 extern struct SoundCrowdEffects {
     /* 0x00 */ u32 seqDataBase;
     /* 0x04 */ u32 musicSeq;

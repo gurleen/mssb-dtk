@@ -532,10 +532,14 @@ static u32 TexTestStadiumFiles_debug[][4] = {
     {ASSET_STADIUM_TOY_FIELD}
 };
 CHECK_ROWS(TexTestStadiumFiles_debug, NUM_STADIUMS * 3);
-// Cast: bodySim_editForce takes four arguments; the table type passes one s16. See the BUG note where it is called.
-static s16 (*gBodySimEditFuncs[1])(s16) = {(s16 (*)(s16))bodySim_editForce};
-// Cast: bodySim_drawForceParams takes no arguments; the table type passes one s16.
-static void (*gBodySimDrawFuncs[1])(s16) = {(void (*)(s16))bodySim_drawForceParams};
+// BUG: the mode goes up to 7, but these three tables have one entry.
+#ifdef __MWERKS__
+#define BODY_SIM_MODE_LIMIT 8
+#else
+#define BODY_SIM_MODE_LIMIT 1
+#endif
+static s16 (*gBodySimEditFuncs[1])(s16, u16, u16, u16) = {(s16 (*)(s16, u16, u16, u16))bodySim_editForce};
+static void (*gBodySimDrawFuncs[1])(s16) = {bodySim_drawForceParams};
 static s32 gBodySimParamCounts[1] = {BODY_SIM_FORCE_ROW_COUNT};
 static u32 TileAnimStadiumFiles_debug[][4] = {
     {ASSET_STADIUM_MARIO_STADIUM},
@@ -590,7 +594,12 @@ static u8 lbl_1_bss_45890[0x1780]; // unread
 static RopeParams gRopeParams;
 static RopeNode gRopeNodes[100];
 static Mtx gRopeViewMtx;
+#ifdef __MWERKS__
 static DbgCamera gTestCamera;
+#else // room for all that charView_freeCamera uses, see TEST_CAMERA
+static CharViewCamera gTestCameraStorage;
+#define gTestCamera (*(DbgCamera *)&gTestCameraStorage)
+#endif
 typedef struct {
     f32 x;
     f32 z;
@@ -1235,7 +1244,7 @@ void ropeTest_update(void) {
         } else if (g_PadInput[0].trg & INPUT_BUTTON_A) {
             applyRopeParams();
         } else if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-            u32 clearColor = 0x11775500;
+            u32 clearColor = BE32(0x11775500);
 
             GXSetCopyClear(*(GXColor *)&clearColor, 0xFFFFFF);
 
@@ -1577,8 +1586,8 @@ void waveTest_update(void) {
     s32 row;
     s32 r;
     s32 c;
-    f32 maxZ;
-    f32 minZ;
+    f32 maxZ UNSET(0.0f); // these two are not set while the test is paused
+    f32 minZ UNSET(0.0f);
     WaveTestScene *item = (WaveTestScene *)currentDrawingItem;
 
     for (row = 0; row < WAVE_ROW_COUNT; row++) {
@@ -2715,7 +2724,11 @@ void chainTest_setupModel(ChainTestScene *scene) {
     geo = (u8 *)file + geoOffset;
 
     // Cast: ActorObjectInitTable takes one count argument; this call passes three.
+#ifdef __MWERKS__
     gChainActors = ((void *(*)(s32, u32, void *))ActorObjectInitTable)(CHAIN_ACTOR_COUNT, layoutOffset, file);
+#else
+    gChainActors = ActorObjectInitTable(CHAIN_ACTOR_COUNT);
+#endif
 
     LoadActorLayout(layout);
     convertGeometryAndSknHeader(geo, 0);
@@ -2970,7 +2983,7 @@ void texTest_update(void) {
     gTexTestInputFuncs[item->mode](item);
 
     if (g_PadInput[0].trg & INPUT_BUTTON_B) {
-        u32 colorWord = 0x11775500;
+        u32 colorWord = BE32(0x11775500);
 
         GXSetCopyClear(*(GXColor *)&colorWord, 0xffffff);
         currentDrawingItem->currentDrawingItem->state = SCENE_STATE_DONE;
@@ -3513,7 +3526,7 @@ s16 bodySim_handleMenu(s16 row, u16 hold, u16 trg, u16 rep) {
     f32 radius = item->radius;
     f32 mass = item->mass;
     f32 drag = item->drag;
-    s16 newRow = gBodySimEditFuncs[item->mode]((s16)(row - BODY_SIM_ROW_COUNT)) + BODY_SIM_ROW_COUNT;
+    s16 newRow = gBodySimEditFuncs[item->mode]((s16)(row - BODY_SIM_ROW_COUNT), hold, trg, rep) + BODY_SIM_ROW_COUNT;
 
     if (row != newRow) {
         s32 rowCount = gBodySimParamCounts[BODY_SIM_SCENE->mode] + BODY_SIM_ROW_COUNT;
@@ -3547,8 +3560,7 @@ s16 bodySim_handleMenu(s16 row, u16 hold, u16 trg, u16 rep) {
     } else if (rep & INPUT_BUTTON_LEFT) {
         switch (row) {
         case BODY_SIM_ROW_MODE:
-            // BUG: gBodySimEditFuncs, gBodySimDrawFuncs and gBodySimParamCounts have one entry, not 8
-            BODY_SIM_SCENE->mode = (BODY_SIM_SCENE->mode + 7) % 8;
+            BODY_SIM_SCENE->mode = (BODY_SIM_SCENE->mode + BODY_SIM_MODE_LIMIT - 1) % BODY_SIM_MODE_LIMIT;
             break;
         case BODY_SIM_ROW_LENGTH:
             length = stepClampedValue(hold, TRUE, length, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
@@ -3566,7 +3578,7 @@ s16 bodySim_handleMenu(s16 row, u16 hold, u16 trg, u16 rep) {
     } else if (rep & INPUT_BUTTON_RIGHT) {
         switch (row) {
         case BODY_SIM_ROW_MODE:
-            BODY_SIM_SCENE->mode = (BODY_SIM_SCENE->mode + 1) % 8;
+            BODY_SIM_SCENE->mode = (BODY_SIM_SCENE->mode + 1) % BODY_SIM_MODE_LIMIT;
             break;
         case BODY_SIM_ROW_LENGTH:
             length = stepClampedValue(hold, FALSE, length, 0.0001f, 0.01f, 0.1f, 1.0f, 10.0f);
@@ -3824,7 +3836,7 @@ s32 bodySim_editForce(s32 row, u16 hold, u32 trg, u16 rep) {
 }
 
 // .text:0x0001DE5C size:0x4
-void bodySim_drawForceParams(void) {
+void bodySim_drawForceParams(s16 row) {
     return;
 }
 

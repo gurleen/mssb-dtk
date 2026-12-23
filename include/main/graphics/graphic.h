@@ -9,11 +9,11 @@
  * with two flag bits in its low bits. */
 typedef struct DrawCallbackNode {
     /* 0x0 */ u32 link;
-    /* 0x4 */ void (*func)(void);
+    /* 0x4 */ void (*func)(struct DrawCallbackNode* node);
 } DrawCallbackNode;
 
 
-void drawThreadMain(void);
+void* drawThreadMain(void* arg);
 
 void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, s32 overscan);
 

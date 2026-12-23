@@ -5,6 +5,8 @@
 #include "charPipeline/structures/Tree.h"
 #include "charPipeline/structures/List.h"
 
+struct ANIMAnimTrack;
+
 typedef struct DODisplayData *DODisplayDataPtr;
 typedef struct sBone sBone;
 typedef struct sHdr sHdr;

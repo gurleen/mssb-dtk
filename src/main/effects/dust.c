@@ -46,7 +46,7 @@ ParticleBurstParams montyDustParams[3] = {
 
 ParticleBurstParams* defaultDustParams = &defaultDustParamsData;
 /* Dust colours (RGB) by colour index. */
-__declspec(section ".sdata") u8 dustColors[4][3] = { { 0xFF, 0xFF, 0xFF }, { 0xFF, 0xB6, 0x64 } };
+DECL_SECT(".sdata") u8 dustColors[4][3] = { { 0xFF, 0xFF, 0xFF }, { 0xFF, 0xB6, 0x64 } };
 
 
 #define COLOR_FROM_TABLE(idx) \

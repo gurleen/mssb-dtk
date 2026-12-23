@@ -492,7 +492,7 @@ void fielding_setStartingCoordinates(int fielderIndex, f32* outX, f32* outZ) {
 
         rowOffset = fielderIndex * sizeof(fielderStartingCoords_holdRunners[0]);
         colOffset = holdIndex * sizeof(VecXZ);
-        coord = (VecXZ*)((u32)fielderStartingCoords_holdRunners + rowOffset -
+        coord = (VecXZ*)((uptr)fielderStartingCoords_holdRunners + rowOffset -
                          2 * sizeof(fielderStartingCoords_holdRunners[0]) + colOffset);
         *outX = coord->x;
         *outZ = coord->z;
@@ -7804,7 +7804,7 @@ void fielding_reassignAfterKnockout_grounder(void) {
 static inline void reassignClosestInfieldersToCoverBases(void) {
     s32 baseIndex;
     s32 i;
-    s32 best; /* never initialised: the original reads garbage when no infielder is free */
+    s32 best UNSET(0); /* never initialised: the original reads garbage when no infielder is free */
     f32 minDist;
 
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
@@ -7840,6 +7840,9 @@ static inline void reassignClosestInfieldersToCoverBases(void) {
 void assignClosestInfieldersToCoverBases(void) {
     s32 i;
     int baseIndex;
+    /* Not reset for each base: with no infielder free, the last base's fielder is used again.
+     * It is never initialised for the first base. */
+    int best UNSET(0);
 
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {
         g_Fielders[i].locationResponsibleForCovering = COVER_LOCATION_NONE;
@@ -7854,7 +7857,6 @@ void assignClosestInfieldersToCoverBases(void) {
 
     for (baseIndex = 0; baseIndex < NUM_BASES; baseIndex++) {
         int candidate;
-        int best; /* never initialised: the original reads garbage when no infielder is free */
         f32 minDist = 9999.9f;
 
         for (candidate = 0; candidate < FIELDING_POSITION_LEFT_FIELD; candidate++) {

@@ -5,6 +5,7 @@
 #include "main/model/actor_object.h"
 #include "Dolphin/gx.h"
 #include "Dolphin/os.h"
+#include "string.h"
 #include "main/system/memory_stack.h"
 #include "game/stadium/stadium_framework.h"
 
@@ -21,8 +22,12 @@ void copyShadowTexture(void) {
 
     if (drawShadows.enabled) {
         if (drawShadows.copyCallback) {
-            // Cast: copyCallback is declared void(void); the call passes the view matrix and a flag, which the registered callbacks ignore.
+            // The original call passes the view matrix and a flag, which the registered callbacks don't take.
+#ifdef __MWERKS__
             ((void (*)(Mtx, int))drawShadows.copyCallback)(drawShadows.camera->viewMtx, 0);
+#else
+            drawShadows.copyCallback();
+#endif
         }
         GXSetTexCopySrc(0, 0, GAME_SCREEN_WIDTH, 448);
         GXSetTexCopyDst(640, SHADOW_MAP_HEIGHT, GX_CTF_R4, GX_FALSE);
@@ -342,7 +347,7 @@ void initShadowMaps(u8 count) {
         { -1.3f, 1.0f, -1.3f },
     };
     u32 texSize;
-    u32 aligned;
+    uptr aligned;
     MemoryStack* stack = &g_MemoryStack;
     u8* lo = stack->lo;
     u8* hi = stack->hi;
@@ -351,19 +356,19 @@ void initShadowMaps(u8 count) {
     u8* stackLo;
     s32 i;
 
-    drawShadows.texBuffers = (void**)(((u32)lo + 0x1F) & ~0x1F);
-    aligned = ((u32)drawShadows.texBuffers + count * sizeof(void*) + 0x1F) & ~0x1F;
+    drawShadows.texBuffers = (void**)(((uptr)lo + 0x1F) & ~0x1F);
+    aligned = ((uptr)drawShadows.texBuffers + count * sizeof(void*) + 0x1F) & ~0x1F;
     texSize = GXGetTexBufferSize(640, SHADOW_MAP_HEIGHT, GX_TF_I4, GX_FALSE, 0);
     drawShadows.texBuffers[0] = (void*)((aligned + 0x1F) & ~0x1F);
-    drawShadows.texObjs = (GXTexObj*)((((texSize + (u32)drawShadows.texBuffers[0] + 0x1F) & ~0x1F) + 0x1F) & ~0x1F);
+    drawShadows.texObjs = (GXTexObj*)((((texSize + (uptr)drawShadows.texBuffers[0] + 0x1F) & ~0x1F) + 0x1F) & ~0x1F);
 
-    aligned = ((u32)drawShadows.texObjs + count * sizeof(GXTexObj) + 0x1F) & ~0x1F;
+    aligned = ((uptr)drawShadows.texObjs + count * sizeof(GXTexObj) + 0x1F) & ~0x1F;
     aligned = ((aligned + 0x1F) & ~0x1F);
     drawShadows.tlut = (GXTlutObj*)aligned;
     aligned = ((aligned + 0x2B) & ~0x1F);
     tlutTable = (u8*)((aligned + 0x1F) & ~0x1F);
     drawShadows.tlutData = (u16*)tlutTable;
-    aligned = (((u32)tlutTable + 0x3F) & ~0x1F);
+    aligned = (((uptr)tlutTable + 0x3F) & ~0x1F);
 
     i = 0x11110;
     do {
@@ -373,12 +378,12 @@ void initShadowMaps(u8 count) {
 
     camBase = (u8*)((aligned + 0x1F) & ~0x1F);
     drawShadows.camera = (ShadowCamera*)camBase;
-    stackLo = (u8*)(((u32)camBase + count * sizeof(ShadowCamera) + 0x1F) & ~0x1F);
+    stackLo = (u8*)(((uptr)camBase + count * sizeof(ShadowCamera) + 0x1F) & ~0x1F);
 
     setMemoryStackRange((int)stackLo, (int)hi);
     g_Graphic.stackStart = stackLo;
     g_Graphic.stackEnd = hi;
-    g_Graphic.stackSize = (((u32)hi - (u32)stackLo) + 0x1F) & ~0x1F;
+    g_Graphic.stackSize = (((uptr)hi - (uptr)stackLo) + 0x1F) & ~0x1F;
     OSSetArenaLo(hi);
 
     for (i = 0; i < count; i++) {

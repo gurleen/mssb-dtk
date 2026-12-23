@@ -1318,7 +1318,7 @@ void chainChomp_drawItemSparkleOnHud(MGParticle* p, MGEffect* effect) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (i = 0; i < 4; i++) {
         GXPosition3f32(p->origin.x + corner[i][0], p->origin.y + corner[i][1], -1.0f);
-        GXColor1u32(*(u32*)&p->colorR);
+        GXColor1u32(BE32(*(u32*)&p->colorR));
         GXTexCoord2f32(uv[p->_4E + i][0], uv[p->_4E + i][1]);
     }
     GXLoadPosMtxImm(getCameraByMode(0)->view, GX_PNMTX0);
@@ -2973,13 +2973,13 @@ void minigameWinnerStars_drawQuad(MGParticle* p) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (i = 0; i < 4; i++) {
         GXPosition3f32(minigameWinnerStars_quadVerts[i].x, minigameWinnerStars_quadVerts[i].y, minigameWinnerStars_quadVerts[i].z);
-        GXColor1u32(*(u32*)&p->colorR);
+        GXColor1u32(BE32(*(u32*)&p->colorR));
     }
     GXSetCullMode(GX_CULL_FRONT);
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (i = 0; i < 4; i++) {
         GXPosition3f32(minigameWinnerStars_quadVerts[i].x, minigameWinnerStars_quadVerts[i].y, minigameWinnerStars_quadVerts[i].z);
-        GXColor1u32(p->backColor);
+        GXColor1u32(BE32(p->backColor));
     }
 }
 

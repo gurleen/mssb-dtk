@@ -39,12 +39,12 @@ BOOL isSoundPlaying(SND_VOICEID voice) {
     return sndFXCheck(voice) != SND_ID_ERROR;
 }
 
-int pushDictionaryAudioGroup(void) {
+int pushDictionaryAudioGroup(u8* step) {
     pushSoundGroup(SOUND_GROUP_DICTIONARY, audioFileDescriptors.files[SOUND_FILE_DICTIONARY]);
     return 0;
 }
 
-int pushChallengeSoundGroup(void) {
+int pushChallengeSoundGroup(u8* step) {
     pushSoundGroup(SOUND_GROUP_CHALLENGE, audioFileDescriptors.files[SOUND_FILE_CHALLENGE]);
     return 0;
 }
@@ -53,7 +53,7 @@ void pushCharacterSelectSoundGroupWhenLoaded(AudioGroupRequest* request) {
     pushSoundGroup(SOUND_GROUP_CHARACTER_SELECT, audioFileDescriptors.files[SOUND_FILE_CHARACTER_SELECT]);
 }
 
-int pushCharacterSelectSoundGroup(void) {
+int pushCharacterSelectSoundGroup(u8* step) {
     pushSoundGroup(SOUND_GROUP_CHARACTER_SELECT, audioFileDescriptors.files[SOUND_FILE_CHARACTER_SELECT]);
     return 0;
 }

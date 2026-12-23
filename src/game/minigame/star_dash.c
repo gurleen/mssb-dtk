@@ -54,10 +54,12 @@
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
+#ifdef __MWERKS__
 #undef fabs
 static inline f64 fabs(f64 x) {
     return __fabs(x);
 }
+#endif
 
 
 typedef struct {
@@ -2657,7 +2659,7 @@ void sD_UpdatePulseTexture(void) {
 }
 
 // .text:0x00132EDC size:0x208 mapped:0x80771F70
-void sD_PulseTevCallback(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords) {
+void sD_PulseTevCallback(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords, Mtx camera) {
     sdUpdatePulseTexture();
     GXLoadTexObj(&sD_pulseTexObj, *map);
     GXSetTexCoordGen2(*coord, GX_TG_MTX2X4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);

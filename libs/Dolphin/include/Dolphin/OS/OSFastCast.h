@@ -57,7 +57,9 @@ static inline s16 __OSf32tos16(register f32 inF)
 		psq_st inF, 0(tmpPtr), 0x1, OS_FASTCAST_S16
 		lha out, 0(tmpPtr)
 	}
-#endif // clang-format on
+#else // clang-format on
+	out = inF >= 32767.0f ? 32767 : inF <= -32768.0f ? -32768 : (s16)inF;
+#endif
 
 	return out;
 }
@@ -74,7 +76,9 @@ static inline u8 __OSf32tou8(register f32 inF)
 		psq_st inF, 0(tmpPtr), 0x1, OS_FASTCAST_U8
 		lbz out, 0(tmpPtr)
 	}
-#endif // clang-format on
+#else // clang-format on
+	out = inF >= 255.0f ? 255 : inF <= 0.0f ? 0 : (u8)inF;
+#endif
 
 	return out;
 }

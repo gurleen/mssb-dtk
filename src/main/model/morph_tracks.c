@@ -109,7 +109,12 @@ u32 getHandTrackFlags(void* p) {
 
     while (i-- != 0) {
         if ((f32)desc->keys[i].time <= ctl->time) {
+#ifndef LITTLE_ENDIAN_CPU
             return ((u32*)desc->keys)[i] & 0xF0000000;
+#else
+            const MorphKey* key = &desc->keys[i];
+            return (u32)key->hasWeight << 31 | (u32)key->hold << 30 | (u32)key->override << 29 | (u32)key->unk0 << 28;
+#endif
         }
     }
     return 0;
@@ -629,18 +634,18 @@ void relocateMorphFile(void* file) {
 
     f->_10 = 0;
     if (f->entries != NULL) {
-        f->entries = (RelocEntry*)((u32)file + (u32)f->entries);
+        f->entries = (RelocEntry*)((uptr)file + (uptr)f->entries);
     }
     if (f->seqs != NULL) {
-        f->seqs = (RelocSeq*)((u32)file + (u32)f->seqs);
+        f->seqs = (RelocSeq*)((uptr)file + (uptr)f->seqs);
     }
     if (f->seqs != NULL) {
         for (i = 0; i < f->seqCount; i++) {
             seq = &f->seqs[i];
-            seq->subs = (RelocSub*)((u32)file + (u32)seq->subs);
+            seq->subs = (RelocSub*)((uptr)file + (uptr)seq->subs);
             sub = seq->subs;
             for (j = 0; j < seq->subCount; j++) {
-                sub->ptr08 = (void*)((u32)file + (u32)sub->ptr08);
+                sub->ptr08 = (void*)((uptr)file + (uptr)sub->ptr08);
                 for (k = 0; k < seq->linkCount; k++) {
                     sub->links[k] = (u32)file + sub->links[k];
                 }
@@ -700,15 +705,15 @@ void bindMorphFile(void* file, void* effect) {
     }
 
     act->file = file;
-    act->header->tracks = (EffectTrack**)((u8*)act->header + (u32)act->header->tracks);
-    act->header->categories = (s8**)((u8*)act->header + (u32)act->header->categories);
+    act->header->tracks = (EffectTrack**)((u8*)act->header + (uptr)act->header->tracks);
+    act->header->categories = (s8**)((u8*)act->header + (uptr)act->header->categories);
     act->tracks = act->header->tracks;
     for (i = 0; i < act->header->trackCount; i++) {
-        act->tracks[i] = (EffectTrack*)((u8*)act->header + (u32)act->tracks[i]);
+        act->tracks[i] = (EffectTrack*)((u8*)act->header + (uptr)act->tracks[i]);
     }
     act->categories = act->header->categories;
     for (i = 0; i < act->header->categoryCount; i++) {
-        act->categories[i] = (s8*)((u8*)act->header + (u32)act->categories[i]);
+        act->categories[i] = (s8*)((u8*)act->header + (uptr)act->categories[i]);
         act->seqTables[i] = act->categories[i];
     }
 

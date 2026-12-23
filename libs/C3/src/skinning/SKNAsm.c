@@ -1,5 +1,6 @@
 #include "C3/skinning/SKNAsm.h"
 
+#ifdef __MWERKS__ // clang-format off
 asm void SKN1Vecs16Norms16(register Mtx34 m, register s16* srcBase, register s16* dstBase, register u32 count) {
     nofralloc
 	stwu r1, -0x40(r1)
@@ -597,3 +598,111 @@ L_800C06B0:
 	addi r1, r1, 0xa0
 	blr
 }
+#else
+#include "C3/skinning/GQRSetup.h"
+#include "string.h"
+
+// The matrices are transposed by PSMTXReorder: three basis vectors, then the translation. Each vertex is a position
+// followed by a normal. GQR5 scales the u8 weights by 1/256 and GQR6 holds the s16 fraction bits.
+// The console fuses each multiply and add, so the low bits of these results can differ.
+static void transformVertex(f32* m, const f32* in, f32 weight, f32* out) {
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        out[i] += (m[i] * in[0] + m[3 + i] * in[1] + m[6 + i] * in[2] + m[9 + i]) * weight;
+        out[3 + i] += (m[i] * in[3] + m[3 + i] * in[4] + m[6 + i] * in[5]) * weight;
+    }
+}
+
+static f32 shortVertexScale(void) {
+    s32 shift = (gGQR[6] >> 24) & 0x3F;
+
+    if (shift >= 32) {
+        return 1.0f * (f32)(1ULL << (64 - shift));
+    }
+    return 1.0f / (f32)(1ULL << shift);
+}
+
+static void loadShortVertex(const s16* src, f32* out) {
+    f32 scale = shortVertexScale();
+    int i;
+
+    for (i = 0; i < 6; i++) {
+        out[i] = src[i] * scale;
+    }
+}
+
+static void storeShortVertex(const f32* in, s16* dst) {
+    f32 scale = shortVertexScale();
+    int i;
+
+    for (i = 0; i < 6; i++) {
+        f32 value = in[i] / scale;
+        dst[i] = value >= 32767.0f ? 32767 : value <= -32768.0f ? -32768 : (s16)value;
+    }
+}
+
+void SKN1Vecs16Norms16(Mtx34 m, s16* srcBase, s16* dstBase, u32 count) {
+    f32* src = (f32*)srcBase;
+    f32* dst = (f32*)dstBase;
+
+    for (; count != 0; count--, src += 6, dst += 6) {
+        f32 out[6] = { 0 };
+        transformVertex((f32*)m, src, 1.0f, out);
+        memcpy(dst, out, sizeof(out));
+    }
+}
+
+void SKN1Vecs16Norms16GQR6(Mtx34 m, s16* srcBase, s16* dstBase, u32 count) {
+    for (; count != 0; count--, srcBase += 6, dstBase += 6) {
+        f32 in[6];
+        f32 out[6] = { 0 };
+        loadShortVertex(srcBase, in);
+        transformVertex((f32*)m, in, 1.0f, out);
+        storeShortVertex(out, dstBase);
+    }
+}
+
+void SKN2Vecs16Norms16NoTouch(Mtx34 m0, Mtx34 m1, u8* wtBase, s16* srcBase, s16* dstBase, u32 count) {
+    f32* src = (f32*)srcBase;
+    f32* dst = (f32*)dstBase;
+
+    for (; count != 0; count--, wtBase += 2, src += 6, dst += 6) {
+        f32 out[6] = { 0 };
+        transformVertex((f32*)m0, src, wtBase[0] / 256.0f, out);
+        transformVertex((f32*)m1, src, wtBase[1] / 256.0f, out);
+        memcpy(dst, out, sizeof(out));
+    }
+}
+
+void SKN2Vecs16Norms16NoTouchGQR6(Mtx34 m0, Mtx34 m1, u8* wtBase, s16* srcBase, s16* dstBase, u32 count) {
+    for (; count != 0; count--, wtBase += 2, srcBase += 6, dstBase += 6) {
+        f32 in[6];
+        f32 out[6] = { 0 };
+        loadShortVertex(srcBase, in);
+        transformVertex((f32*)m0, in, wtBase[0] / 256.0f, out);
+        transformVertex((f32*)m1, in, wtBase[1] / 256.0f, out);
+        storeShortVertex(out, dstBase);
+    }
+}
+
+void SKNAccVecs16Norms16Iu161(Mtx34 m, u16 count, s16* srcBase, s16* dstBase, u16* indices, u8* weights) {
+    f32* src = (f32*)srcBase;
+
+    for (; count != 0; count--, src += 6) {
+        transformVertex((f32*)m, src, *weights++ / 256.0f, (f32*)dstBase + *indices++ * 6);
+    }
+}
+
+void SKNAccVecs16Norms16Iu162(Mtx34 m, u16 count, s16* srcBase, s16* dstBase, u16* indices, u8* weights) {
+    for (; count != 0; count--, srcBase += 6) {
+        s16* dst = dstBase + *indices++ * 6;
+        f32 in[6];
+        f32 out[6];
+        loadShortVertex(srcBase, in);
+        loadShortVertex(dst, out);
+        transformVertex((f32*)m, in, *weights++ / 256.0f, out);
+        storeShortVertex(out, dst);
+    }
+}
+#endif // clang-format on

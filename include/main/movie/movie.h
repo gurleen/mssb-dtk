@@ -18,6 +18,8 @@
 #include "main/system/memory_stack.h"
 #include "HVQM4/hvqm4dec.h"
 
+struct DrawCallbackNode;
+
 /* MovieRing.busy while an ARAM request is in flight. 3 is set when the request is refused. */
 typedef enum _MOVIE_RING_BUSY {
     MOVIE_RING_IDLE = 0,
@@ -269,7 +271,7 @@ BOOL movie_isOpen(void);
 BOOL movie_open(AssetLoadInstructions* source, MovieDecoder* movie, u8 format, u8 useAram);
 void movie_quit(void);
 void movie_init(u8* buffer, u32 size);
-void movie_draw(void);
+void movie_draw(struct DrawCallbackNode* node);
 void YUV2RGB(u8* y, u32* dst, s32 width, s32 height);
 void YUV2RGB_(u8* y, u32* dst, s32 width, s32 height);
 void movie_audioDMACallback(void);

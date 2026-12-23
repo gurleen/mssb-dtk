@@ -224,7 +224,11 @@ BOOL loadChallengeTextures(void) {
 // .text:0x0004E9A8 size:0x114 mapped:0x8068DA3C
 // ChallengeTexFiles[1 + captain], the captain's artwork. The code reaches the table from menuActorScale, 0x3C4 bytes
 // before it in the same data section; using the table's own name gives other code.
+#ifdef __MWERKS__
 #define ARTWORK_FILE(captain) (scale + (0x3C4 + sizeof(MatchFileDescriptor) * (1 + (captain))))
+#else
+#define ARTWORK_FILE(captain) (&ChallengeTexFiles[1 + (captain)])
+#endif
 BOOL loadChallengeCaptainFiles(void) {
     u8 *scale = (u8 *)&menuActorScale;
 
@@ -1584,7 +1588,7 @@ void addMenuDebugGridDrawCallback(void) {
 }
 
 // .text:0x000487A0 size:0x23C mapped:0x80687834
-void drawMenuDebugGrid(void) {
+void drawMenuDebugGrid(DrawCallbackNode* node) {
     s32 i;
     f32 f;
 
@@ -1659,7 +1663,7 @@ void menuPreview_loadCharacterTask(void) {
 }
 
 // .text:0x000481B8 size:0x3C mapped:0x8068724C
-void drawMenuActorTable(void) {
+void drawMenuActorTable(DrawCallbackNode* node) {
     drawActorObjectTable(hugeAnimStruct.actorTables[0], getCameraByMode(0)->view);
 }
 

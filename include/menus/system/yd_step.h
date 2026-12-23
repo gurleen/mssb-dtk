@@ -7,7 +7,7 @@
 
 typedef MenuControl menuControlStruct;
 
-int pushMenuSongsSoundGroup(void);
+int pushMenuSongsSoundGroup(u8* step);
 void endStepWithState(s16 state);
 void endStep(void);
 void emptyStep(void);

@@ -2112,7 +2112,7 @@ TextScreenLayout discErrorLayouts[12] = {
 /* .sdata */
 u8 discErrorScreens[5] = { 0, 1, 1, 2, 3 };
 u8 discErrorVertexColor[4] ATTRIBUTE_ALIGN(32) = { 0xFF, 0xFF, 0xFF, 0xFF }; // a GX vertex array, like discErrorPositions
-u32 discErrorClearColor = 0x000000FF;
+u32 discErrorClearColor = BE32(0x000000FF);
 u32 discErrorClearZ = 0x00FFFFFF;
 
 /* A texture file: a header, then the textures. */

@@ -9,7 +9,7 @@ void debugStadiumPicker(void);
 void debugLoadRosters(void);
 
 void sceneFx_queueClearPaused(void);
-void rebalanceUIPassSizes(void* arg0, void* arg1);
+BOOL rebalanceUIPassSizes(s32* src, s32* dst);
 void setSpriteLayerSizes(void* arg0);
 void resetEffectState(void);
 

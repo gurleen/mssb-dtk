@@ -106,7 +106,7 @@ typedef enum _SD_FIRE_BAR_PHASE {
     SD_FIRE_BAR_SHRINKING = 3,
 } SD_FIRE_BAR_PHASE;
 
-void sD_PulseTevCallback(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
+void sD_PulseTevCallback(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords, Mtx camera);
 void sD_UpdatePulseTexture(void);
 void sD_InitPulseTexture(void);
 void sD_ClearAIInputFlags(void);

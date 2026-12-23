@@ -137,10 +137,10 @@ void* sndHeapCursor;
 
 
 static inline void relocateAudioGroup(AudioGroupHeader* h) {
-    h->projectData = (u8*)h->projectData + (u32)h;
-    h->sampleDir = (u8*)h->sampleDir + (u32)h;
-    h->pool = (u8*)h->pool + (u32)h;
-    h->samples = (u8*)h->samples + (u32)h;
+    h->projectData = (u8*)h->projectData + (uptr)h;
+    h->sampleDir = (u8*)h->sampleDir + (uptr)h;
+    h->pool = (u8*)h->pool + (uptr)h;
+    h->samples = (u8*)h->samples + (uptr)h;
 }
 
 u8 getFxReverbLevel(void) {
@@ -234,7 +234,7 @@ BOOL pushSoundGroup(u16 groupId, AudioGroupHeader* header) {
     return TRUE;
 }
 
-BOOL pushCommonSoundGroup(void) {
+BOOL pushCommonSoundGroup(u8* step) {
     AudioGroupHeader* header = audioFileDescriptors.files[SOUND_FILE_MENU];
 
     if (sndPushGroup(header->projectData, SOUND_GROUP_MENU, header->samples, header->sampleDir, header->pool)) {
@@ -265,7 +265,7 @@ typedef struct AudioLoaderTask {
     /* 0x00 */ u8 _00[0x0C];
     /* 0x0C */ DrawingSceneStruct* parent;
     /* 0x10 */ u8 _10[4];
-    /* 0x14 */ s32 (*pushGroups)(u8* step); // returns 0 once every group is pushed
+    /* 0x14 */ int (*pushGroups)(u8* step); // returns 0 once every group is pushed
     /* 0x18 */ u8 state;                    // AUDIO_LOAD
     /* 0x19 */ u8 fileIndex;                // into audioFileTable
     /* 0x1A */ u8 pushStep;
@@ -279,7 +279,7 @@ typedef enum _AUDIO_LOAD {
 
 void audioFileLoaderTask(void);
 
-void startAudioFileLoaderTask(u8 fileIndex, void* callback) {
+void startAudioFileLoaderTask(u8 fileIndex, int (*callback)(u8* step)) {
     AudioLoaderTask* task = (AudioLoaderTask*)insertSceneTask(audioFileLoaderTask, 1);
 
     task->state = AUDIO_LOAD_START;

@@ -477,7 +477,7 @@ void loadBowserCastle(void** files) {
             o->model = &hugeAnimStruct.actorTables[3]->entries[2];
             o->triangles = files[ids[7]];
             o->update = (StadiumObjectCallback)thwomp_slamControl;
-            o->onHit = (StadiumBallHitCallback)thwomp_ballHit;
+            o->onHit = thwomp_ballHit;
             o->isVisible = thwompPlacements[j].visible;
             o->hasCollision = o->isVisible && o->triangles != NULL;
             ((Control*)o)->type = 0;
@@ -584,7 +584,7 @@ void loadBowserCastle(void** files) {
                 o->triangles = files[ids[9]];
             }
             o->update = NULL;
-            o->onHit = (StadiumBallHitCallback)castleStarPad_ballHit;
+            o->onHit = castleStarPad_ballHit;
             o->isVisible = castleStarPadPlacements[j].visible;
             o->hasCollision = o->isVisible && o->triangles != NULL;
             ((Control*)o)->type = 0;
@@ -877,7 +877,7 @@ BOOL thwomp_updateSmoke(HazardParticleGroup* smoke) {
 }
 
 // .text:0x000C749C size:0x11C mapped:0x80706530
-void thwomp_ballHit(void) {
+void thwomp_ballHit(int idx, int collisionType, void* hit) {
     castleHitMarker_queue((g_Ball.inAirOrBefore2ndBounceOrLowBallEnergy != 0) + CASTLE_HIT_MARKER_THWOMP);
     playStadiumHazardSound(CASTLE_SOUND_THWOMP_HIT);
 }
@@ -1533,7 +1533,7 @@ void bowserCastle_buildStarPadBoundingBoxes(s32* idx, s32* count) {
 
 // .text:0x000C414C size:0x158 mapped:0x807031E0
 // Gives the batting team a star the first time the ball hits the pad.
-void castleStarPad_ballHit(int offset) {
+void castleStarPad_ballHit(int offset, int collisionType, void* hit) {
     StadiumObject* obj = &stadiumObjectCollision.objects[offset];
     Vec trans;
     u8 awarded = FALSE;

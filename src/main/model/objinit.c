@@ -227,7 +227,7 @@ Actor* f_InitActorWithLayout(ActorLayout* layout, void* mem) {
             PositionData* pos = actor->skinObject->positionData;
             DODisplayDataPtr pal = (DODisplayDataPtr)layout->geoPaletteName;
             DODescriptor* desc = pal->descriptorArray;
-            s32 normalOffset = (u32)actor->skinObject->lightingData->normalArray - (u32)pos->positionArray;
+            s32 normalOffset = (uptr)actor->skinObject->lightingData->normalArray - (uptr)pos->positionArray;
             u32 i;
 
             for (i = 0; i < pal->numDescriptors; i++, desc++) {

@@ -13,9 +13,9 @@
  * includes this header (docs/common_bss.md). Files that must not define them
  * declare what they use as extern. */
 
-MenuCursors menuCursors;
-u8 lbl_2_bss_F40C[4]; // unreferenced
-CharacterStats savedInMemRoster[TEAMS_PER_GAME][PLAYERS_PER_TEAM]; // saved inMemRoster (css_restoreRosterStats)
-LineUpInfo savedLineUpInfo[TEAMS_PER_GAME][PLAYERS_PER_TEAM];     // saved lineUpInfoStruct
+COMMON MenuCursors menuCursors;
+COMMON u8 lbl_2_bss_F40C[4]; // unreferenced
+COMMON CharacterStats savedInMemRoster[TEAMS_PER_GAME][PLAYERS_PER_TEAM]; // saved inMemRoster (css_restoreRosterStats)
+COMMON LineUpInfo savedLineUpInfo[TEAMS_PER_GAME][PLAYERS_PER_TEAM];     // saved lineUpInfoStruct
 
 #endif // !__MENUS_CHARACTER_SELECT_CSS_GLOBALS_H_

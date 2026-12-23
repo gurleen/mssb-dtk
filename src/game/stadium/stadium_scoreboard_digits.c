@@ -131,7 +131,7 @@ void scoreboardDigits_updateValues(void) {
 #endif
 
 // .text:0x0016DFC4 size:0x1DC mapped:0x807AD058
-void scoreboardDigits_draw(void) {
+void scoreboardDigits_draw(DrawCallbackNode* node) {
     u32 i;
     scoreboardDigits_setupGX();
     for (i = 0; i < SCOREBOARD_VALUE_COUNT; i++) {
@@ -225,7 +225,7 @@ void scoreboardDigits_drawDigit(int digit, f32 x, f32 y) {
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (i = 0; i < 4; i++) {
         GXPosition3f32(x + scoreboardDigitCorners[i][0], y + scoreboardDigitCorners[i][1], scoreboardDigitCorners[i][2]);
-        GXColor1u32(*(u32*)&color);
+        GXColor1u32(BE32(*(u32*)&color));
         GXTexCoord2f32(u + scoreboardDigitTexCoords[i][0], scoreboardDigitTexCoords[i][1]);
     }
     GXEnd();

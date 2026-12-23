@@ -830,7 +830,11 @@ void compileStatsForBook(StatBookScene* scene) {
 
 // .text:0x0015C6E4 size:0xAF4 mapped:0x8079B778
 void drawBookNumbers(StatBookScene* scene, int handle, int value, int type) {
-    ((void (*)(void*))clearUITextureOverrides)(scene); // the call leaves out the handle
+#ifdef __MWERKS__
+    ((void (*)(void*))clearUITextureOverrides)(scene); // the call leaves out the handle, which is still in its register
+#else
+    clearUITextureOverrides(scene, handle);
+#endif
     if (type == STAT_BOOK_FORMAT_BLANK_SHORT) {
         UI_RECORD(scene, handle)->elementIndex = STAT_BOOK_ELEMENT_ONE_DIGIT;
         overrideUIPartTexture(scene, handle, 1, STAT_BOOK_ELEMENT_DIGIT_TEXTURES, STAT_BOOK_DIGIT_BLANK);

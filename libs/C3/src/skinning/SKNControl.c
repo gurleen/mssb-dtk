@@ -1,6 +1,7 @@
 #include "C3/skinning/SKNControl.h"
 #include "C3/actor.h"
 #include "C3/skinning.h"
+#include "string.h"
 
 sAccBuffers SKAccBuffers[2];
 void* SKBuffers[4];
@@ -13,31 +14,31 @@ void SKNLoadFile(void* sknFile, void* pal) {
     u32 i;
 
     if (hdr->sk1ListArray) {
-        hdr->sk1ListArray = (SK1List*)((u32)hdr->sk1ListArray + (u32)hdr);
+        hdr->sk1ListArray = (SK1List*)((uptr)hdr->sk1ListArray + (uptr)hdr);
     }
     if (hdr->sk2ListArray) {
-        hdr->sk2ListArray = (SK2List*)((u32)hdr->sk2ListArray + (u32)hdr);
+        hdr->sk2ListArray = (SK2List*)((uptr)hdr->sk2ListArray + (uptr)hdr);
     }
     if (hdr->skAccListArray) {
-        hdr->skAccListArray = (SKAccList*)((u32)hdr->skAccListArray + (u32)hdr);
+        hdr->skAccListArray = (SKAccList*)((uptr)hdr->skAccListArray + (uptr)hdr);
     }
     if (hdr->flushIndices) {
-        hdr->flushIndices = (void*)((u32)hdr->flushIndices + (u32)hdr);
+        hdr->flushIndices = (void*)((uptr)hdr->flushIndices + (uptr)hdr);
     }
     for (i = 0; i < hdr->numSk1List; i++) {
         sk1 = &hdr->sk1ListArray[i];
-        sk1->vertSrc = (void*)((u32)sk1->vertSrc + (u32)hdr);
+        sk1->vertSrc = (void*)((uptr)sk1->vertSrc + (uptr)hdr);
     }
     for (i = 0; i < hdr->numSk2List; i++) {
         sk2 = &hdr->sk2ListArray[i];
-        sk2->vertSrc = (void*)((u32)sk2->vertSrc + (u32)hdr);
-        sk2->weights = (void*)((u32)sk2->weights + (u32)hdr);
+        sk2->vertSrc = (void*)((uptr)sk2->vertSrc + (uptr)hdr);
+        sk2->weights = (void*)((uptr)sk2->weights + (uptr)hdr);
     }
     for (i = 0; i < hdr->numSkAccList; i++) {
         acc = &hdr->skAccListArray[i];
-        acc->vertSrc = (void*)((u32)acc->vertSrc + (u32)hdr);
-        acc->weights = (void*)((u32)acc->weights + (u32)hdr);
-        acc->vertIndices = (void*)((u32)acc->vertIndices + (u32)hdr);
+        acc->vertSrc = (void*)((uptr)acc->vertSrc + (uptr)hdr);
+        acc->weights = (void*)((uptr)acc->weights + (uptr)hdr);
+        acc->vertIndices = (void*)((uptr)acc->vertIndices + (uptr)hdr);
     }
     SKNInit();
 }
@@ -81,6 +82,27 @@ loop:
     bdnz loop
     blr
 }
+#else
+void SKNFlushByIndex1(u16* indices, u32 count, void* base) {
+    for (; count != 0; count--) {
+        DCFlushRange((u8*)base + *indices++ * 0x18, 0x18);
+    }
+}
+
+void SKNFlushByIndex2(u16* indices, u32 count, void* base) {
+    for (; count != 0; count--) {
+        DCFlushRange((u8*)base + *indices++ * 0xC, 0xC);
+    }
+}
+
+void SKNBzero32B(void* base, u32 size) {
+    memset(base, 0, size & ~0x1F);
+}
+
+// Stands in for the locked cache.
+static u8 lockedCache[0x4000] __attribute__((aligned(32)));
+#undef LC_BASE
+#define LC_BASE lockedCache
 #endif // clang-format on
 
 enum { SKN_STRIDE_S16 = 6 * sizeof(s16), SKN_STRIDE_F32 = 6 * sizeof(f32) };
@@ -99,17 +121,17 @@ static inline void SKNLCAccTouchDataS16(u8 buffer, s16* src, u16* indices, u8* w
 }
 
 static inline void Skin1S16(SK1List* entry, void* vtx, u8 buffer, u32 size) {
-    s16* vertices = (s16*)(entry->vertSrcOffset + (u32)SKBuffers[buffer]);
+    s16* vertices = (s16*)(entry->vertSrcOffset + (uptr)SKBuffers[buffer]);
 
     SKN1Vecs16Norms16GQR6(entry->m, vertices, vertices, entry->count);
-    LCStoreData((void*)((u32)entry->vertDst + (u32)vtx), SKBuffers[buffer], size);
+    LCStoreData((void*)((uptr)entry->vertDst + (uptr)vtx), SKBuffers[buffer], size);
 }
 
 static inline void Skin2S16(SK2List* entry, void* vtx, u8 buffer, u32 size) {
-    s16* vertices = (s16*)(entry->vertSrcOffset + (u32)SKBuffers[buffer]);
+    s16* vertices = (s16*)(entry->vertSrcOffset + (uptr)SKBuffers[buffer]);
 
     SKN2Vecs16Norms16NoTouchGQR6(entry->m0, entry->m1, SKBuffers[buffer + 1], vertices, vertices, entry->count);
-    LCStoreBlocks((void*)((u32)entry->vertDst + (u32)vtx), SKBuffers[buffer], size);
+    LCStoreBlocks((void*)((uptr)entry->vertDst + (uptr)vtx), SKBuffers[buffer], size);
 }
 
 static inline void LoadNextSK2(sHdr* hdr, u32 i, u16* sizes, u32 stride, u8 nextBuffer) {
@@ -121,17 +143,17 @@ static inline void LoadNextSK2(sHdr* hdr, u32 i, u16* sizes, u32 stride, u8 next
 }
 
 static inline void Skin1F32(SK1List* entry, void* vtx, u8 buffer, u32 size) {
-    s16* vertices = (s16*)(entry->vertSrcOffset + (u32)SKBuffers[buffer]);
+    s16* vertices = (s16*)(entry->vertSrcOffset + (uptr)SKBuffers[buffer]);
 
     SKN1Vecs16Norms16(entry->m, vertices, vertices, entry->count);
-    LCStoreData((void*)((u32)entry->vertDst + (u32)vtx), SKBuffers[buffer], size);
+    LCStoreData((void*)((uptr)entry->vertDst + (uptr)vtx), SKBuffers[buffer], size);
 }
 
 static inline void Skin2F32(SK2List* entry, void* vtx, u8 buffer, u32 size) {
-    s16* vertices = (s16*)(entry->vertSrcOffset + (u32)SKBuffers[buffer]);
+    s16* vertices = (s16*)(entry->vertSrcOffset + (uptr)SKBuffers[buffer]);
 
     SKN2Vecs16Norms16NoTouch(entry->m0, entry->m1, SKBuffers[buffer + 1], vertices, vertices, entry->count);
-    LCStoreBlocks((void*)((u32)entry->vertDst + (u32)vtx), SKBuffers[buffer], size);
+    LCStoreBlocks((void*)((uptr)entry->vertDst + (uptr)vtx), SKBuffers[buffer], size);
 }
 
 void SKNInit(void) {
@@ -203,7 +225,7 @@ void SKNItS16(sBone** bones, sHdr* hdr, void* vtx) {
 
     if (hdr->numSkAccList != 0) {
         if (hdr->skBzeroSize != 0) {
-            SKNBzero32B((void*)((u32)hdr->skBzeroBase + (u32)vtx), (hdr->skBzeroSize + 0x1F) & 0x07FFFFFF);
+            SKNBzero32B((void*)((uptr)hdr->skBzeroBase + (uptr)vtx), (hdr->skBzeroSize + 0x1F) & 0x07FFFFFF);
         }
         SKNLCAccTouchDataS16(0, hdr->skAccListArray[0].vertSrc, hdr->skAccListArray[0].vertIndices,
                              hdr->skAccListArray[0].weights, hdr->skAccListArray[0].count);
@@ -213,16 +235,16 @@ void SKNItS16(sBone** bones, sHdr* hdr, void* vtx) {
                                  hdr->skAccListArray[i + 1].weights, hdr->skAccListArray[i + 1].count);
             acc = &hdr->skAccListArray[i];
             PSMTXReorder(bones[acc->boneIndex]->skinMtx, (f32 (*)[3])acc->m);
-            SKNAccVecs16Norms16Iu162(acc->m, acc->count, SKAccBuffers[i & 1].src, (s16*)((u32)acc->vertDst + (u32)vtx),
+            SKNAccVecs16Norms16Iu162(acc->m, acc->count, SKAccBuffers[i & 1].src, (s16*)((uptr)acc->vertDst + (uptr)vtx),
                                      SKAccBuffers[i & 1].indices, SKAccBuffers[i & 1].weights);
         }
         acc = &hdr->skAccListArray[i];
         PSMTXReorder(bones[acc->boneIndex]->skinMtx, (f32 (*)[3])acc->m);
-        SKNAccVecs16Norms16Iu162(acc->m, acc->count, SKAccBuffers[i & 1].src, (s16*)((u32)acc->vertDst + (u32)vtx),
+        SKNAccVecs16Norms16Iu162(acc->m, acc->count, SKAccBuffers[i & 1].src, (s16*)((uptr)acc->vertDst + (uptr)vtx),
                                  SKAccBuffers[i & 1].indices, SKAccBuffers[i & 1].weights);
-        DCStoreRange((void*)((u32)hdr->skBzeroBase + (u32)vtx), (hdr->skBzeroSize + 0x1F) & 0x07FFFFFF);
+        DCStoreRange((void*)((uptr)hdr->skBzeroBase + (uptr)vtx), (hdr->skBzeroSize + 0x1F) & 0x07FFFFFF);
         if (hdr->flushCount != 0) {
-            SKNFlushByIndex2(hdr->flushIndices, hdr->flushCount, (void*)((u32)hdr->skAccListArray->vertDst + (u32)vtx));
+            SKNFlushByIndex2(hdr->flushIndices, hdr->flushCount, (void*)((uptr)hdr->skAccListArray->vertDst + (uptr)vtx));
         }
     }
 }
@@ -275,7 +297,7 @@ void SKNIt(sBone** bones, sHdr* hdr, void* vtx) {
 
     if (hdr->numSkAccList != 0) {
         if (hdr->skBzeroSize != 0) {
-            SKNBzero32B((void*)((u32)hdr->skBzeroBase + (u32)vtx), (hdr->skBzeroSize + 0x1F) & 0x07FFFFFF);
+            SKNBzero32B((void*)((uptr)hdr->skBzeroBase + (uptr)vtx), (hdr->skBzeroSize + 0x1F) & 0x07FFFFFF);
         }
         SKNLCAccTouchData(0, hdr->skAccListArray[0].vertSrc, hdr->skAccListArray[0].vertIndices,
                           hdr->skAccListArray[0].weights, hdr->skAccListArray[0].count);
@@ -285,16 +307,16 @@ void SKNIt(sBone** bones, sHdr* hdr, void* vtx) {
                               hdr->skAccListArray[i + 1].weights, hdr->skAccListArray[i + 1].count);
             acc = &hdr->skAccListArray[i];
             PSMTXReorder(bones[acc->boneIndex]->skinMtx, (f32 (*)[3])acc->m);
-            SKNAccVecs16Norms16Iu161(acc->m, acc->count, SKAccBuffers[i & 1].src, (s16*)((u32)acc->vertDst + (u32)vtx),
+            SKNAccVecs16Norms16Iu161(acc->m, acc->count, SKAccBuffers[i & 1].src, (s16*)((uptr)acc->vertDst + (uptr)vtx),
                                      SKAccBuffers[i & 1].indices, SKAccBuffers[i & 1].weights);
         }
         acc = &hdr->skAccListArray[i];
         PSMTXReorder(bones[acc->boneIndex]->skinMtx, (f32 (*)[3])acc->m);
-        SKNAccVecs16Norms16Iu161(acc->m, acc->count, SKAccBuffers[i & 1].src, (s16*)((u32)acc->vertDst + (u32)vtx),
+        SKNAccVecs16Norms16Iu161(acc->m, acc->count, SKAccBuffers[i & 1].src, (s16*)((uptr)acc->vertDst + (uptr)vtx),
                                  SKAccBuffers[i & 1].indices, SKAccBuffers[i & 1].weights);
-        DCStoreRange((void*)((u32)hdr->skBzeroBase + (u32)vtx), (hdr->skBzeroSize + 0x1F) & 0x07FFFFFF);
+        DCStoreRange((void*)((uptr)hdr->skBzeroBase + (uptr)vtx), (hdr->skBzeroSize + 0x1F) & 0x07FFFFFF);
         if (hdr->flushCount != 0) {
-            SKNFlushByIndex1(hdr->flushIndices, hdr->flushCount, (void*)((u32)hdr->skAccListArray->vertDst + (u32)vtx));
+            SKNFlushByIndex1(hdr->flushIndices, hdr->flushCount, (void*)((uptr)hdr->skAccListArray->vertDst + (uptr)vtx));
         }
     }
 }

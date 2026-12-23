@@ -1,4 +1,5 @@
 #include "main/file/aram_stack.h"
+#include "string.h"
 
 #define ARAM_START 0x00804000
 #define ARAM_END   0x01000000

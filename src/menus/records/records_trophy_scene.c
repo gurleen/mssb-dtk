@@ -302,7 +302,7 @@ void recordsTrophy_drawScene(void) {
 }
 
 // .text:0x00086F40 size:0xAC mapped:0x806C5FD4
-void recordsTrophy_drawModels(void) {
+void recordsTrophy_drawModels(DrawCallbackNode* node) {
     ActorObjectEntry *entry;
     ActorObjectTable *table;
     s32 i;

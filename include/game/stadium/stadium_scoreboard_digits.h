@@ -3,10 +3,12 @@
 
 #include "mssbTypes.h"
 
+struct DrawCallbackNode;
+
 void scoreboardDigits_drawDigit(int digit, f32 x, f32 y);
 void scoreboardDigits_setupGX(void);
 void scoreboardDigits_drawNumber(u8 position);
-void scoreboardDigits_draw(void);
+void scoreboardDigits_draw(struct DrawCallbackNode* node);
 void scoreboardDigits_updateValues(void);
 void scoreboardDigits_update(void);
 void scoreboardDigits_setTexture(void* texture, int subTexture);

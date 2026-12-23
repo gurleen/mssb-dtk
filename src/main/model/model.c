@@ -50,6 +50,7 @@
 #include "main/team_management/team_management.h"
 #include "Dolphin/GX/GXFifo.h"
 #include "game/stadium/stadium_framework.h"
+#include "main/model/actor_array.h"
 
 void drawActorEntryInView(ActorObjectEntry* entry, int group, MtxPtr camera);
 BOOL requestCharacterModel(int team, int player, int mode, int objIndex, int variant, CHAR_ID charId);
@@ -138,6 +139,8 @@ typedef struct ModelLoadTask {
 #include "main/graphics/screen_size.h"
 #undef HUGE_ANIM_OBJECT_T
 #undef HUGE_ANIM_RECORD_T
+
+BOOL loadRunnerAnimBank(int slot);
 
 
 /* Commons. The linker counts all three in the first one's slot:
@@ -629,7 +632,7 @@ static inline void linkHandAttachBone(s32 index, s32 which) {
     s32 boneCount;
     Actor* parts;
     sBone* node;
-    u32 actorAddr;
+    uptr actorAddr;
     Actor* act;
     s32 bone;
     s32 actorIndex;
@@ -643,7 +646,7 @@ static inline void linkHandAttachBone(s32 index, s32 which) {
     }
     if (bone != NO_BONE) {
         handIndex = handItemFileBase[obj->charId];
-        actorAddr = (u32)obj;
+        actorAddr = (uptr)obj;
         actorIndex = 0;
         do {
             act = *(Actor**)actorAddr;
@@ -884,7 +887,7 @@ static inline u8 finishHandItemLoad(u32 tex) {
         handItemReadStarted = 0;
         for (i = 0; i < 4; i++) {
             if (block->loaded[i] != NULL) {
-                block->loaded[i] = (void*)((u8*)block->loaded + (u32)block->loaded[i]);
+                block->loaded[i] = (void*)((u8*)block->loaded + (uptr)block->loaded[i]);
             }
         }
         partSlot = &hugeAnimStruct.modelEntries[block->slot].actor;
@@ -1508,7 +1511,7 @@ static inline void linkHandItemNode(s32 playerIdx) {
     s32 count;
     CharacterModel* obj;
     s16 handIndex;
-    u32 actorAddr;
+    uptr actorAddr;
     s32 slot;
     s32 i;
     s32 boneID;
@@ -1524,7 +1527,7 @@ static inline void linkHandItemNode(s32 playerIdx) {
     }
 
     handIndex = handItemFileBase[obj->charId];
-    actorAddr = (u32)&obj->actor;
+    actorAddr = (uptr)&obj->actor;
     i = 0;
     do {
         actor = *(Actor**)actorAddr;
@@ -1600,7 +1603,7 @@ BOOL LoadModel(void* objPtr) {
         texPalette = obj->handItems->texPalette;
         for (i = 0; i < 4; i++) {
             if (block->loaded[i] != NULL) {
-                block->loaded[i] = (void*)((u8*)block->loaded + (u32)block->loaded[i]);
+                block->loaded[i] = (void*)((u8*)block->loaded + (uptr)block->loaded[i]);
             }
         }
         partSlot = &hugeAnimStruct.modelEntries[block->slot].actor;
@@ -3739,13 +3742,13 @@ void initMinigameModelsTask(void) {
         handPoses[0].loaded = (void**)pool;
         handPoses[0].objIndex = -1;
         *(s8*)&handPoses[0].slot = -1;
-        handPoses[1].loaded = (void**)((u32)pool + size);
+        handPoses[1].loaded = (void**)((uptr)pool + size);
         handPoses[1].objIndex = -1;
         *(s8*)&handPoses[1].slot = -1;
-        handPoses[2].loaded = (void**)((u32)pool + size * 2);
+        handPoses[2].loaded = (void**)((uptr)pool + size * 2);
         handPoses[2].objIndex = -1;
         *(s8*)&handPoses[2].slot = -1;
-        handPoses[3].loaded = (void**)((u32)pool + size * 3);
+        handPoses[3].loaded = (void**)((uptr)pool + size * 3);
         handPoses[3].objIndex = -1;
         *(s8*)&handPoses[3].slot = -1;
         allocHandItemSets(MINIGAME_PLAYER_COUNT);
@@ -4495,8 +4498,8 @@ void applyCharacterAnimation(s32 index, int anim, u8 loop, u8 keepRootMotion, s1
     f32 blend = 0.0f;
     CharacterModel* obj;
     ActorObjectEntry* entry;
-    s32 kind;
-    s32 seq;
+    s32 kind UNSET(ANIM_BANK_FIELDER); // these two are not set for animation -1
+    s32 seq UNSET(-1);
     ANIMBank* bank;
     s32 slot;
     CharacterModel* cur;
@@ -5173,7 +5176,7 @@ void updateModelAnimations(void) {
             updateActorObjectTable(hugeAnimStruct.actorTables[2], getDrawCamera(0)->view);
         }
         if (hugeAnimStruct.hookA != NULL) {
-            ((void (*)(MtxPtr))hugeAnimStruct.hookA)(getDrawCamera(0)->view);
+            hugeAnimStruct.hookA(getDrawCamera(0)->view);
             hugeAnimStruct.hookA = NULL;
         }
     }
@@ -5424,7 +5427,7 @@ void drawScene3D(void) {
                         DRAW_OVERLAY_TABLE(overlay);
                     }
                     if (hugeAnimStruct.hookB != NULL) {
-                        ((void (*)(MtxPtr))hugeAnimStruct.hookB)(getDrawCamera(mode)->view);
+                        hugeAnimStruct.hookB(getDrawCamera(mode)->view);
                         hugeAnimStruct.hookB = NULL;
                     }
                 }

@@ -3,6 +3,12 @@
 #include <string.h>
 #include "main/graphics/graphic.h"
 
+#ifdef __MWERKS__
+#define FLUSH_CACHE_LINE(line) asm { dcbf 0, line }
+#else
+#define FLUSH_CACHE_LINE(line) DCFlushRange(line, 32);
+#endif
+
 u16 movieVolumeCurve[0x80] = {
     0, 2, 8, 18, 32, 50, 73, 99, 130, 164, 203, 245,
     292, 343, 398, 457, 520, 587, 658, 733, 812, 895, 983, 1074,
@@ -247,14 +253,14 @@ static inline void resumeMovie(MovieDecoder* movie, u8 mode) {
 GXTexObj movieTexObj;
 static u8 movieDecodeStack[0x2000];
 static u8 movieControlStack[0x1000] ATTRIBUTE_ALIGN(32);
-static OSMessageQueue movieMessageQueue;
+LATE_STATIC OSMessageQueue movieMessageQueue;
 static OSMessage movieMessageBuffer[8];
 static OSThread movieControlThreadObj;
-static OSThread movieDecodeThreadObj;
-static Mtx44 movieProjectionMtx;
-static u8 movieAudioDmaBuffers[2][0xF00] ATTRIBUTE_ALIGN(32);
+LATE_STATIC OSThread movieDecodeThreadObj;
+LATE_STATIC Mtx44 movieProjectionMtx;
+LATE_STATIC u8 movieAudioDmaBuffers[2][0xF00] ATTRIBUTE_ALIGN(32);
 static s16 movieQuadVerts0[12] ATTRIBUTE_ALIGN(32);
-static s16 movieQuadVerts1[12] ATTRIBUTE_ALIGN(32);
+LATE_STATIC s16 movieQuadVerts1[12] ATTRIBUTE_ALIGN(32);
 
 static inline void mixAudio(s16* out) {
     u8 volume = movieAudioVolume;
@@ -920,7 +926,7 @@ void YUV2RGB_(u8* y, u32* dst, s32 width, s32 height) {
                 bottom += 2;
                 if (offset == 4) {
                     register u32* line = dst;
-                    asm { dcbf 0, line }
+                    FLUSH_CACHE_LINE(line)
                 }
                 dst += 8;
             } while ((remaining -= 4) > 0);
@@ -1006,9 +1012,9 @@ void YUV2RGB(u8* y, u32* dst, s32 width, s32 height) {
                 bottom += 2;
                 if (offset == 4) {
                     register u32* line = dst;
-                    asm { dcbf 0, line }
+                    FLUSH_CACHE_LINE(line)
                     line = dst + 8;
-                    asm { dcbf 0, line }
+                    FLUSH_CACHE_LINE(line)
                 }
                 dst += 16;
             } while ((remaining -= 4) > 0);
@@ -1021,7 +1027,7 @@ void YUV2RGB(u8* y, u32* dst, s32 width, s32 height) {
     PPCSync();
 }
 
-void movie_draw(void) {
+void movie_draw(DrawCallbackNode* node) {
     static const GXColor white = { 255, 255, 255, 255 };
     f32 proj[7];
     Mtx mtx;

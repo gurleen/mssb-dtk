@@ -12,7 +12,7 @@ void freeAlignedMemoryBlock(void* block) {
 
 void* allocateAlignedMemoryBlock(int alignment, int size) {
     u8* hi = g_MemoryStack.hi;
-    u8* block = (u8*)((u32)(hi - ROUND_UP4(size)) & -alignment);
+    u8* block = (u8*)((uptr)(hi - ROUND_UP4(size)) & -alignment);
     u8* newHi = block - sizeof(MemoryStackHeader);
     s32 freeSize = newHi - g_MemoryStack.lo;
     MemoryStackHeader* header = HEADER(block);
@@ -43,7 +43,7 @@ void freeMemoryBlock(void* block) {
 }
 
 void* _OSAllocFromHeap(s32 alignment, s32 size) {
-    u32 rounded;
+    uptr rounded;
     u8* lo;
     u8* block;
     s32 used;
@@ -52,10 +52,10 @@ void* _OSAllocFromHeap(s32 alignment, s32 size) {
 
     rounded = ROUND_UP4(size);
     lo = g_MemoryStack.lo;
-    block = (u8*)(-alignment & ((u32)lo + alignment + (sizeof(MemoryStackHeader) - 1)));
+    block = (u8*)(-alignment & ((uptr)lo + alignment + (sizeof(MemoryStackHeader) - 1)));
     used = block - lo;
     used += rounded;
-    rounded += (u32)block;
+    rounded += (uptr)block;
     freeSize = g_MemoryStack.hi - (u8*)rounded;
     header = HEADER(block);
     header->prevEnd = lo;

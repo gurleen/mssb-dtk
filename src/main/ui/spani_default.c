@@ -350,7 +350,7 @@ void updateAndDrawUIRecords(void) {
                 part = getTableEntry(getTableEntry(ELEMENT_TABLE(rec->textureSlot), rec->elementIndex), j);
                 frame = part->frames;
                 setUIPartField(textureContainerSlots[rec->textureSlot].layout, (u8*)part, &rec->textureOverride[j],
-                            (u32)&frame->textureIndex - (u32)frame, sizeof(u16));
+                            (uptr)&frame->textureIndex - (uptr)frame, sizeof(u16));
             }
         }
 
@@ -705,7 +705,7 @@ void setUIPartTextureFromElement(DrawingSceneStruct* node, int slot, int handle,
     texture = getFrameTexture(textureSlot, elementBase, state);
     part = getTableEntry(getTableEntry(ELEMENT_TABLE(textureSlot), element), handle);
     frame = part->frames;
-    setUIPartField(textureContainerSlots[textureSlot].layout, (u8*)part, &texture, (u32)&frame->textureIndex - (u32)frame,
+    setUIPartField(textureContainerSlots[textureSlot].layout, (u8*)part, &texture, (uptr)&frame->textureIndex - (uptr)frame,
                 sizeof(texture));
 }
 
@@ -725,7 +725,7 @@ void setUIPartColorFromElement(DrawingSceneStruct* node, int slot, int handle, i
     color = getFrameColor(textureSlot, elementBase, state);
     part = getTableEntry(getTableEntry(ELEMENT_TABLE(textureSlot), element), handle);
     frame = part->frames;
-    setUIPartField(layout, (u8*)part, &color, (u32)&frame->color - (u32)frame, sizeof(color));
+    setUIPartField(layout, (u8*)part, &color, (uptr)&frame->color - (uptr)frame, sizeof(color));
 }
 
 void setUIPartTexture(int id, int handle, u16 value, s32 partSel) {

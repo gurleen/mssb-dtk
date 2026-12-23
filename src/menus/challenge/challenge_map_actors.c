@@ -46,9 +46,16 @@ MapActorFn mapActorWalkToNodeSteps[3] = {
     mapActor_walkToNode_start, mapActor_walkToNode_walk, mapActor_walkToNode_stop,
 };
 
+// mapActor_stand_idle moves on to step 2, past the end of this table.
+#ifdef __MWERKS__
 MapActorFn mapActorStandSteps[2] = {
     mapActor_stand_start, mapActor_stand_idle,
 };
+#else // the next table follows it on the console
+MapActorFn mapActorStandSteps[3] = {
+    mapActor_stand_start, mapActor_stand_idle, mapActor_standCheckContact_start,
+};
+#endif
 
 MapActorFn mapActorStandCheckContactSteps[2] = {
     mapActor_standCheckContact_start, mapActor_standCheckContact_update,
@@ -189,7 +196,7 @@ static inline void updateTalkFacing(MapActor *actor, s32 idx) {
 
 // Radians to turn this frame, given the angle still to go (absolute value).
 static inline f32 getTurnStep(f32 angle) {
-    f32 step;
+    f32 step UNSET(DEGREES(0.2f)); // not set for exactly one degree
     if (angle > DEGREES(130.0f)) {
         step = DEGREES(90.0f);
     } else if (angle > DEGREES(90.0f)) {

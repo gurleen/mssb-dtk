@@ -38,15 +38,21 @@ static void setDisplayCopyYScaleByRatio(void) {
 }
 #endif
 
-typedef void (*DrawCallback)(DrawCallbackNode* node);
 
+// The code also reads the two flags as bits 1 and 0 of the word.
 typedef struct DrawLink {
+#ifndef LITTLE_ENDIAN_CPU
     u32 next : 30;
     u32 phase : 1;
     u32 skip : 1;
+#else
+    u32 skip : 1;
+    u32 phase : 1;
+    u32 next : 30;
+#endif
 } DrawLink;
 
-void drawThreadMain(void) {
+void* drawThreadMain(void* arg) {
     GXRenderModeObj* rmode;
     DrawCallbackNode* node;
     u32 link;
@@ -70,7 +76,7 @@ void drawThreadMain(void) {
                 break;
             }
             if (!(link & 1) && (link & 2) == g_Graphic.drawPhase && node->func != NULL) {
-                ((DrawCallback)node->func)(node);
+                node->func(node);
             }
             node = (DrawCallbackNode*)(link & ~3);
         }
@@ -161,7 +167,7 @@ void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, s32 overscan) {
 
     g_Graphic.retraceInterval = 0;
     g_Graphic.retraceCountdown = 0;
-    OSCreateThread(&g_Graphic.drawThread, (OSThreadStartFunction)drawThreadMain, NULL, drawThreadStack + DRAW_THREAD_STACK_SIZE, DRAW_THREAD_STACK_SIZE, DEMO_VALUE(15, 12),
+    OSCreateThread(&g_Graphic.drawThread, drawThreadMain, NULL, drawThreadStack + DRAW_THREAD_STACK_SIZE, DRAW_THREAD_STACK_SIZE, DEMO_VALUE(15, 12),
                    OS_THREAD_ATTR_DETACH);
     OSInitThreadQueue(&g_Graphic.wakeQueue);
     OSInitSemaphore(&g_Graphic.doneSemaphore, 0);
@@ -176,8 +182,8 @@ void initRenderMode(GXRenderModeObj* rmode, u32 fifoSize, s32 overscan) {
     arenaLo = OSGetArenaLo();
     arenaHi = OSGetArenaHi();
     xfbSize = ((u16)(g_Graphic.renderMode->fbWidth + 15) & ~15) * g_Graphic.renderMode->xfbHeight * 2;
-    g_Graphic.xfb = (void*)(((u32)arenaLo + 0x1F) & ~0x1F);
-    heapLo = (u8*)(((u32)g_Graphic.xfb + xfbSize + 0x1F) & ~0x1F);
+    g_Graphic.xfb = (void*)(((uptr)arenaLo + 0x1F) & ~0x1F);
+    heapLo = (u8*)(((uptr)g_Graphic.xfb + xfbSize + 0x1F) & ~0x1F);
     g_Graphic.xfbEnd = heapLo;
     g_Graphic.fifo = GXInit(heapLo, fifoSize);
     heapLo += fifoSize;

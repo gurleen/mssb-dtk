@@ -193,7 +193,7 @@ typedef struct _DKJungleBarrelLauncher {
 // One entry of the drawBufferIndex-indexed function table.
 typedef struct _DKJungleDrawFuncEntry {
     /*0x00*/ u32 tag;
-    /*0x04*/ void (*func)(void);
+    /*0x04*/ void (*func)(void* node);
 } DKJungleDrawFuncEntry; // size: 0x8
 
 typedef struct _DKJungleDrawFuncTable {
@@ -210,17 +210,18 @@ void dkJungle_drawDistortionDispObj(struct DODisplayObj* dispObj, Mtx view);
 void dkJungle_setupDistortionWarp(Vec* pos);
 void dkJungle_updateNoiseTexture(void);
 void dkJungle_initNoiseTexture(void);
-void dkJungle_drawDistortion(void);
 #if VERSION >= VERSION_JP // the demos draw the distortion just before the lower water surface, not in a task of its own
+void dkJungle_drawDistortion(void* node);
 void dkJungle_distortionTask(void);
 void dkJungle_disableZWrite(StadiumObject* obj);
 #else
+void dkJungle_drawDistortion(void);
 void dkJungle_distortionTask(StadiumObject* obj);
 #endif
 // Takes void*: sta_c5.c passes entries that are not DrawCallbackNode, so graphic.h does not fit.
 void addDrawCallback(s32 arg0, void* arg1);
 void fn_3_EEFD0(void);
-void dkKlaptrapOnHitByBall(int idx);
+void dkKlaptrapOnHitByBall(int idx, int collisionType, void* hit);
 void fn_3_EF218(void);
 void dkKlaptrapSpawnSplash(DKJungleKlaptrap* obj);
 void dkKlaptrapSetAnimBank(StadiumObject* obj, u8 idx);
@@ -238,7 +239,7 @@ void dkKlaptrapUpdate(StadiumObject* o);
 void dkKlaptrapStopAnimation(StadiumObject* obj);
 void dkKlaptrapMoveHome(DKJungleKlaptrap* obj);
 void dkKlaptrapReset(DKJungleKlaptrap* obj);
-void dkBarrelOnHitByBall(void);
+void dkBarrelOnHitByBall(int idx, int collisionType, void* hit);
 void dkBarrelBreakUpdate(DKJungleBarrel* obj);
 void dkBarrelStartBreak(DKJungleBarrel* obj);
 void dkBarrelUpdate(DKJungleBarrel* barrel);

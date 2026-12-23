@@ -8,6 +8,8 @@
 
 #include "C3/actor.h"
 
+struct DrawCallbackNode;
+
 typedef struct DlVertex {
     Vec pos;
     u16 key;
@@ -122,9 +124,9 @@ void stadiumView_relocateStadium(StadiumFile *file);
 void stadiumView_queueDraw(void);
 void stadiumView_drawActors(void *node, u8 lightCount, ...);
 void stadiumView_drawStadium(StadiumDrawNode *node);
-void stadiumView_readPerfMetrics(void);
-void stadiumView_applyFog(void);
-void stadiumView_resetFog(void);
+void stadiumView_readPerfMetrics(struct DrawCallbackNode* node);
+void stadiumView_applyFog(struct DrawCallbackNode* node);
+void stadiumView_resetFog(struct DrawCallbackNode* node);
 void stadiumView_updateCamera(void);
 void stadiumView_setProjection(f32 zoom);
 void stadiumView_editPerfCounters(void);

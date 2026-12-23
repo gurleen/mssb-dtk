@@ -3040,7 +3040,11 @@ int minigameGetScoreRank(MinigameResultEntry* entry) {
     u32 i;
 
     if (g_Minigame.humanPlayerCount != 1) {
+#ifdef __MWERKS__
         return; // BUG: returns no value
+#else
+        return MINIGAME_SCORE_ROW_COUNT; // not in the table
+#endif
     }
     table = minigameGetScoreTable();
     i = 0;

@@ -184,8 +184,8 @@ typedef struct HugeAnimStruct {
         HugeAnimModelSource sources[HUGE_ANIM_MODEL_SOURCE_COUNT];
         u32 sourceWords[HUGE_ANIM_MODEL_SOURCE_COUNT * 3];
     };
-    /*0x3070*/ void (*hookA)(int);
-    /*0x3074*/ void (*hookB)(int);
+    /*0x3070*/ void (*hookA)(f32 (*view)[4]);
+    /*0x3074*/ void (*hookB)(f32 (*view)[4]);
     /*0x3078*/ u16 actorCount;
     /*0x307A*/ E(u8, HUGE_ANIM_DRAW_MODE) drawMode;
     /*0x307B*/ u8 ballModelsLoading;

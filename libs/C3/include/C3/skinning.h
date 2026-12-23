@@ -164,7 +164,7 @@ static inline void SKNLCAccTouchData(u8 buffer, s16 *src, u16 *indices, u8 *weig
 }
 
 static inline void SKNLC2Vecs16Norms16(Mtx34 m0, Mtx34 m1, u8 buffer, s16 *destination, u32 count, u8 offset, u32 size) {
-    SKN2Vecs16Norms16NoTouch(m0, m1, SKBuffers[buffer+1], (void*)((u32)SKBuffers[buffer] + offset), (void*)((u32)SKBuffers[buffer] + offset), count);
+    SKN2Vecs16Norms16NoTouch(m0, m1, SKBuffers[buffer+1], (void*)((uptr)SKBuffers[buffer] + offset), (void*)((uptr)SKBuffers[buffer] + offset), count);
     LCStoreBlocks(destination, SKBuffers[buffer], size);
 }
 
@@ -175,7 +175,7 @@ static inline u32 SKNLC2TouchData(u8 buffer, void *data, u32 size) {
 }
 
 static inline void SKNLC1Vecs16Norms16(Mtx34 m, s16 *destination, u32 count, u8 buffer, u8 offset, u32 size) {
-    SKN1Vecs16Norms16(m, (void*)((u32)SKBuffers[buffer] + offset), (void*)((u32)SKBuffers[buffer] + offset), count);
+    SKN1Vecs16Norms16(m, (void*)((uptr)SKBuffers[buffer] + offset), (void*)((uptr)SKBuffers[buffer] + offset), count);
     LCStoreData(destination, SKBuffers[buffer], size);
 }
 

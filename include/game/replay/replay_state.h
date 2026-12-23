@@ -62,7 +62,7 @@ typedef struct PlaySnapshot {
 } PlaySnapshot; // size: 0x45F4
 
 // The offset has to be one constant: with a pointer to the snapshot the compiler keeps the pointer in a register.
-#define PLAY_START(field) ((u8*)&g_Stats + (DEMO_VALUE(0x40, 0x44) + (u32)&((PlaySnapshot*)0)->field))
+#define PLAY_START(field) ((u8*)&g_Stats + (DEMO_VALUE(0x40, 0x44) + (uptr)&((PlaySnapshot*)0)->field))
 
 extern ReplayFrame g_ReplayLogic[REPLAY_MAX_FRAMES];
 

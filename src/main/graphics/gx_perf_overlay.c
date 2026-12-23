@@ -85,7 +85,7 @@ GXPerf1 gxPerf1Counters[GX_PERF1_COUNT] = {
 
 GXMetricStats g_GXMetricStats;
 s32 gxPerfResetTimer = 1;
-__declspec(section ".sdata") s32 gxPerfSelected[3] = { 0, 0, 0 };
+DECL_SECT(".sdata") s32 gxPerfSelected[3] = { 0, 0, 0 };
 volatile u32 gxPerfOverlayEnabled;
 
 void setGXPerfOverlayEnabled(s32 enable) {

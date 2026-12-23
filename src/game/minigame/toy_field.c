@@ -1621,14 +1621,14 @@ void processToyFieldBallState(void) {
             code -= 0x80;
         }
         if (code >= 0x70 && code < 0x79) {
-            g_Minigame.toyField_bouncePanelResult = (toyField_panelResults - 0x70)[code];
+            g_Minigame.toyField_bouncePanelResult = toyField_panelResults[code - 0x70];
         }
     }
 
     if (g_Ball.AtBat_ContactResult == BALL_RESULT_TYPE_FOUL) {
         g_Minigame.toyField_ballResult = TOY_FIELD_RESULT_FOUL;
     } else if (g_Minigame.toyField_firstPanelHitCode != 0) {
-        g_Minigame.toyField_ballResult = (toyField_panelResults - 0x70)[g_Minigame.toyField_firstPanelHitCode];
+        g_Minigame.toyField_ballResult = toyField_panelResults[g_Minigame.toyField_firstPanelHitCode - 0x70];
     } else if (g_Ball.deadBallReason != DEAD_BALL_REASON_NONE) {
         if (g_Ball.deadBallReason == DEAD_BALL_REASON_HOME_RUN) {
             g_Minigame.toyField_ballResult = TOY_FIELD_RESULT_HOMERUN;

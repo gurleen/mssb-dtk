@@ -41,10 +41,12 @@
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
+#ifdef __MWERKS__
 #undef fabs
 static inline f64 fabs(f64 x) {
     return __fabs(x);
 }
+#endif
 
 // A place CAM_CMD_WALK_TO sends a slot to (0x14 bytes).
 typedef struct CamWalkTarget {
@@ -2799,11 +2801,20 @@ static inline void camGetActorPosition(s32 slot, VecXYZ* pos) {
     }
 }
 
+// BUG: copies the pointer and what follows it on the stack, not *out. bonePos follows it, and a pointer
+// read as a float is nearly zero.
+#ifdef __MWERKS__
+#define SET_LAST_TARGET_POS() memcpy(&CTX->lastTargetPos, &out, sizeof(VecXYZ))
+#else
+#define SET_LAST_TARGET_POS() \
+    (CTX->lastTargetPos.x = 0.0f, CTX->lastTargetPos.y = bonePos.x, CTX->lastTargetPos.z = bonePos.y)
+#endif
+
 // .text:0x00106270 size:0x71C mapped:0x80745304
 void camScript_getTargetPosition(VecXYZ* out) {
     g_Stats_s* stats = &g_Stats;
     s16 targetId = CTX->targetId;
-    VecXYZ bonePos;
+    VecXYZ bonePos UNSET({ 0 });
     InMemRunnerType* runner;
 
     if (targetId < CAM_TARGET_BATTER_RUNNER && targetId >= 0) {
@@ -2852,8 +2863,7 @@ void camScript_getTargetPosition(VecXYZ* out) {
                 }
             }
         } else {
-            // BUG: copies the pointer and what follows it on the stack, not *out.
-            memcpy(&CTX->lastTargetPos, &out, sizeof(VecXYZ));
+            SET_LAST_TARGET_POS();
         }
         CTX->targetCharId = g_Fielders[targetId].CharID;
     } else if (targetId < CAM_TARGET_BALL && targetId >= 0) {
@@ -2890,8 +2900,7 @@ void camScript_getTargetPosition(VecXYZ* out) {
             }
             CTX->targetCharId = runner->charID;
         }
-        // BUG: the same as for the fielders.
-        memcpy(&CTX->lastTargetPos, &out, sizeof(VecXYZ));
+        SET_LAST_TARGET_POS();
     } else if (targetId == CAM_TARGET_BALL) {
         memcpy(out, &g_Ball, sizeof(VecXYZ));
         memcpy(&CTX->lastTargetPos, &g_Ball, sizeof(VecXYZ));
@@ -3092,9 +3101,12 @@ void camEval_reset(CamEval* eval) {
 
 // .text:0x00105ACC size:0x10C mapped:0x80744B60
 void camQuatToMtx(f32* quat, Mtx out) {
-    // BUG: writes a fourth row, past the end of m.
     f32 wx, wy, wz, xx, yy, yz, xy, xz, zz, x2, y2, z2;
-    Mtx m;
+#ifdef __MWERKS__
+    Mtx m; // BUG: the code below writes a fourth row, past its end.
+#else
+    Mtx44 m;
+#endif
 
     x2 = quat[0] + quat[0];
     y2 = quat[1] + quat[1];

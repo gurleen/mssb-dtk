@@ -4,6 +4,8 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 
+struct DrawCallbackNode;
+
 // Element of the saved-lineup style sort in sortEntriesByKey.
 typedef struct _SortEntry {
     /*0x0*/ s32 key;
@@ -71,9 +73,9 @@ struct ActorObjectTable;
 void updateMenuActorModels(struct ActorObjectTable *table);
 void updateMenuSceneActors(void);
 void updateMenuSceneCamera(void);
-void drawMenuActorTable(void);
+void drawMenuActorTable(struct DrawCallbackNode* node);
 void menuPreview_loadCharacterTask(void);
-void drawMenuDebugGrid(void);
+void drawMenuDebugGrid(struct DrawCallbackNode* node);
 void addMenuDebugGridDrawCallback(void);
 void menuPreview_moveWithStick(void);
 void menuPreview_updateFacing(void);

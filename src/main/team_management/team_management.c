@@ -38,9 +38,9 @@ u8 unused_swapStarted;
  * "Fifth pass"). */
 CharacterStats swapCharacterStats[TEAMS_PER_GAME];
 MatchInfo_s g_MatchInfo;
-LineUpInfo lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
-CharacterStats inMemRoster[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
-MessageBoxOwner cardCheck;
+COMMON LineUpInfo lineUpInfoStruct[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
+COMMON CharacterStats inMemRoster[TEAMS_PER_GAME][PLAYERS_PER_TEAM];
+COMMON MessageBoxOwner cardCheck;
 
 // The linker lays out a file's commons in first-use order, and swapCharacterStats
 // comes first. This unreferenced leaf uses it before any function uses
@@ -82,7 +82,7 @@ static inline void closeZMenu(s32 team) {
 }
 
 void teamManagement_takeInputs(s32 playerIndex) {
-    s32 team;
+    s32 team UNSET(0); // not set outside a game when the CPU plays team 0
     s32 i;
     s8 slot;
     controllerInputStruct input;

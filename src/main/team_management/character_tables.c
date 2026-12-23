@@ -150,34 +150,34 @@ MenuControl g_MenuControl = {
     0, 0, 0, 0, 0, { 0, 0 }, { 0, 0 }, 0, { 0, 0, 0, 0, 0, 0, 1, 1 },
 };
 
-__declspec(section ".rodata") const char marioStreamPath[] = "snd/my_snd_h/mario_01_h.adp";
+DECL_SECT(".rodata") const char marioStreamPath[] = "snd/my_snd_h/mario_01_h.adp";
 #if VERSION >= VERSION_JP // the demos have the music of Mario Stadium and Peach Garden only
-__declspec(section ".rodata") const char koopaStreamPath[] = "snd/my_snd_h/koopa_h.adp";
-__declspec(section ".rodata") const char warioStreamPath[] = "snd/my_snd_h/wario_h.adp";
-__declspec(section ".rodata") const char yoshiStreamPath[] = "snd/my_snd_h/yoshi_h.adp";
+DECL_SECT(".rodata") const char koopaStreamPath[] = "snd/my_snd_h/koopa_h.adp";
+DECL_SECT(".rodata") const char warioStreamPath[] = "snd/my_snd_h/wario_h.adp";
+DECL_SECT(".rodata") const char yoshiStreamPath[] = "snd/my_snd_h/yoshi_h.adp";
 #endif
-__declspec(section ".rodata") const char peachStreamPath[] = "snd/my_snd_h/peach_h.adp";
+DECL_SECT(".rodata") const char peachStreamPath[] = "snd/my_snd_h/peach_h.adp";
 #if VERSION >= VERSION_JP // the demos have only two stadiums
-__declspec(section ".rodata") const char donkeyStreamPath[] = "snd/my_snd_h/donkey_h.adp";
+DECL_SECT(".rodata") const char donkeyStreamPath[] = "snd/my_snd_h/donkey_h.adp";
 #endif
-__declspec(section ".rodata") const char replayStreamPath[] = "snd/my_snd_h/replay_h.adp";
-__declspec(section ".rodata") const char resultStreamPath[] = "snd/my_snd_h/result_h.adp";
-__declspec(section ".rodata") const char challengeVictoryStreamPath[] = "snd/my_snd_h/cha_victry_h.adp";
+DECL_SECT(".rodata") const char replayStreamPath[] = "snd/my_snd_h/replay_h.adp";
+DECL_SECT(".rodata") const char resultStreamPath[] = "snd/my_snd_h/result_h.adp";
+DECL_SECT(".rodata") const char challengeVictoryStreamPath[] = "snd/my_snd_h/cha_victry_h.adp";
 #if VERSION >= VERSION_JP // the demos have no music of their own for these
-__declspec(section ".rodata") const char toyStreamPath[] = "snd/my_snd_h/toy_h.adp";
-__declspec(section ".rodata") const char challengeMapStreamPath[] = "snd/my_snd_h/cha_map_h.adp";
-__declspec(section ".rodata") const char challengeDemoStreamPath[] = "snd/my_snd_h/cha_demo_h.adp";
-__declspec(section ".rodata") const char challengeEndStreamPath[] = "snd/my_snd_h/cha_end_jin_h.adp";
-__declspec(section ".rodata") const char challengeStaffRollStreamPath[] = "snd/my_snd_h/cha_s_roll_h.adp";
+DECL_SECT(".rodata") const char toyStreamPath[] = "snd/my_snd_h/toy_h.adp";
+DECL_SECT(".rodata") const char challengeMapStreamPath[] = "snd/my_snd_h/cha_map_h.adp";
+DECL_SECT(".rodata") const char challengeDemoStreamPath[] = "snd/my_snd_h/cha_demo_h.adp";
+DECL_SECT(".rodata") const char challengeEndStreamPath[] = "snd/my_snd_h/cha_end_jin_h.adp";
+DECL_SECT(".rodata") const char challengeStaffRollStreamPath[] = "snd/my_snd_h/cha_s_roll_h.adp";
 #endif
-__declspec(section ".rodata") const char homeInStreamPath[] = "snd/my_snd_h/home_in_h.adp";
+DECL_SECT(".rodata") const char homeInStreamPath[] = "snd/my_snd_h/home_in_h.adp";
 #if VERSION <= VERSION_JP
 // main() in main/system/main.c reports these.
-__declspec(section ".rodata") const char gotoIplMessage[] = "########< Goto IPL!! >########\n";
-__declspec(section ".rodata") const char restartMessage[] = "########< Restart!! >########\n";
+DECL_SECT(".rodata") const char gotoIplMessage[] = "########< Goto IPL!! >########\n";
+DECL_SECT(".rodata") const char restartMessage[] = "########< Restart!! >########\n";
 #elif VERSION >= VERSION_EU
 // main() in main/system/main.c reports this. It is Japanese (Shift JIS) for "controller vibration OFF".
-__declspec(section ".rodata") const char motorsOffMessage[] = "\x83\x52\x83\x93\x83\x67\x83\x8D\x81\x5B\x83\x89\x82\xCC\x90\x55\x93\xAEOFF\n";
+DECL_SECT(".rodata") const char motorsOffMessage[] = "\x83\x52\x83\x93\x83\x67\x83\x8D\x81\x5B\x83\x89\x82\xCC\x90\x55\x93\xAEOFF\n";
 #endif
 
 StreamDescriptor streamDescriptors[] = {

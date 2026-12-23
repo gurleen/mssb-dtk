@@ -245,6 +245,16 @@ static inline ActorObjectEntry* getJungleActor(u8 idx) {
     return &hugeAnimStruct.actorTables[3]->entries[idx];
 }
 
+// onHit passes three arguments, which dkCannonOnHitByBall does not take.
+#ifdef __MWERKS__
+#define CANNON_ON_HIT ((void (*)(int, int, void*))dkCannonOnHitByBall)
+#else
+static void dkCannonOnHit(int idx, int collisionType, void* hit) {
+    dkCannonOnHitByBall();
+}
+#define CANNON_ON_HIT dkCannonOnHit
+#endif
+
 // .text:0x000F6FDC size:0x1468 mapped:0x80736070
 void loadDKJungle(void** files) {
     u8 barrelTotal;
@@ -369,8 +379,7 @@ void loadDKJungle(void** files) {
             barrel->actorIndices[1] = breakingBarrelActor;
             obj->triangles = files[ids[9]];
             obj->update = NULL;
-            // Cast: onHit returns int; dkBarrelOnHitByBall returns void.
-            obj->onHit = (int (*)(int, int, void*))dkBarrelOnHitByBall;
+            obj->onHit = dkBarrelOnHitByBall;
             obj->hasCollision = obj->isVisible && obj->triangles != NULL;
             barrel->index = i;
             barrel->objectIndex = objIdx;
@@ -415,8 +424,7 @@ void loadDKJungle(void** files) {
         obj->model = getJungleActor(cannonActor);
         obj->triangles = files[ids[10]];
         obj->update = dkJungleBarrelCannonUpdate;
-        // Cast: onHit returns int; dkCannonOnHitByBall returns void.
-        obj->onHit = (int (*)(int, int, void*))dkCannonOnHitByBall;
+        obj->onHit = CANNON_ON_HIT;
         obj->isVisible = 1;
         obj->hasCollision = obj->isVisible && obj->triangles != NULL;
         dkCannonReset(cannon);
@@ -450,8 +458,7 @@ void loadDKJungle(void** files) {
             obj->model = &hugeAnimStruct.actorTables[3]->entries[firstKlaptrapActor + i];
             obj->triangles = files[ids[11]];
             obj->update = dkKlaptrapUpdate;
-            // Cast: onHit returns int; dkKlaptrapOnHitByBall returns void.
-            obj->onHit = (int (*)(int, int, void*))dkKlaptrapOnHitByBall;
+            obj->onHit = dkKlaptrapOnHitByBall;
             obj->isVisible = 1;
             obj->hasCollision = obj->isVisible && obj->triangles != NULL;
             klaptrap->index = i;
@@ -671,7 +678,7 @@ void dkJungle_buildCannonBoundingBoxes(s32* box) {
 
 // .text:0x000F66C8 size:0x270 mapped:0x8073575C
 void dkJungle_buildKlaptrapBoundingBoxes(s32* box) {
-    Control ctrl; // BUG: type is never cleared, so leftover stack data can add a rotation or scale.
+    Control ctrl UNSET({ 0 }); // BUG: type is never cleared, so leftover stack data can add a rotation or scale.
     Mtx m;
     int i;
 
@@ -771,7 +778,7 @@ void dkJungle_sortObjects(Mtx view, StadiumDrawOrder* entries) {
     StadiumDrawOrder swap;
     // BUG: the first test for the lower surface reads its kind from the view matrix instead of the last
     // object. The later ones use the current object.
-    u32 shadowBase = (u32)view;
+    uptr shadowBase = (uptr)view;
     StadiumObject* obj;
     DKJungleCannon* cannon;
     void* scratch;
@@ -814,7 +821,7 @@ void dkJungle_sortObjects(Mtx view, StadiumDrawOrder* entries) {
                 }
             }
             obj--;
-            shadowBase = (u32)obj;
+            shadowBase = (uptr)obj;
         } while (i-- != 0);
         scratch = allocateAlignedMemoryBlock(32, (stadiumObjectCollision.objectCount - back) * sizeof(StadiumDrawOrder));
         mergeSort(&entries[back], scratch, stadiumObjectCollision.objectCount - back, sizeof(StadiumDrawOrder),
@@ -1777,7 +1784,7 @@ void dkBarrelBreakUpdate(DKJungleBarrel* obj) {
 }
 
 // .text:0x000F1674 size:0xDC mapped:0x80730708
-void dkBarrelOnHitByBall(void) {
+void dkBarrelOnHitByBall(int idx, int collisionType, void* hit) {
     playStadiumHazardSound(DK_SOUND_BARREL_HIT_BY_BALL);
     ballState_thrown_to_holding();
     processFielderAutoCatch();
@@ -2380,7 +2387,7 @@ void fn_3_EF218(void) {
 }
 
 // .text:0x000EEFD4 size:0x244 mapped:0x8072E068
-void dkKlaptrapOnHitByBall(int idx) {
+void dkKlaptrapOnHitByBall(int idx, int collisionType, void* hit) {
     DKJungleKlaptrap* obj = (DKJungleKlaptrap*)(stadiumObjectCollision.objects + idx);
     Vec dir;
     Vec fwd = {1.0f, 0.0f, 0.0f};
@@ -2446,7 +2453,11 @@ void dkJungle_distortionTask(void) {
 #endif
 
 // .text:0x000EEE3C size:0xE8 mapped:0x8072DED0
+#if VERSION >= VERSION_JP
+void dkJungle_drawDistortion(void* node) {
+#else
 void dkJungle_drawDistortion(void) {
+#endif
     Actor* actor = distortionActor->actor;
     sBone* bone;
     Vec pos;

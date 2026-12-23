@@ -268,7 +268,7 @@ void loadYoshiPark(void** files) {
             o->model = &hugeAnimStruct.actorTables[3]->entries[actorIndex];
             o->triangles = files[ids[3]];
             o->update = (StadiumObjectCallback)parkPlant_update;
-            o->onHit = (StadiumBallHitCallback)parkPlant_ballHit;
+            o->onHit = parkPlant_ballHit;
             o->isVisible = TRUE;
             o->hasCollision = o->isVisible && o->triangles != NULL;
             o->shadowEnabled = TRUE;
@@ -964,7 +964,7 @@ void parkPlant_setTexture(YoshiPlantObj* plant) {
 }
 
 // .text:0x000E2118 size:0x18C mapped:0x807211AC
-void parkPlant_ballHit(int idx) {
+void parkPlant_ballHit(int idx, int collisionType, void* hit) {
     YoshiPlantObj* plant = (YoshiPlantObj*)&stadiumObjectCollision.objects[idx];
 
     if (plant->state == PLANT_IDLE || plant->state == PLANT_SHRINK) {

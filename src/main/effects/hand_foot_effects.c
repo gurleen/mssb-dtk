@@ -198,7 +198,7 @@ ParticleBurstParams knockbackDustParamsData = {
 BOOL animEffectsEnabled = TRUE;
 #endif
 ParticleBurstParams* knockbackDustParams = &knockbackDustParamsData;
-__declspec(section ".sdata") s32 lbl_803CB850[] = {
+DECL_SECT(".sdata") s32 lbl_803CB850[] = {
     45,
     0,
 #if VERSION >= VERSION_JP // the demos have no switch for these effects
@@ -451,10 +451,9 @@ void setEffectTexture(void* texture) {
     effectTexture = texture;
 }
 
-void runAnimEffectOfType(s32 type, CharacterModel* obj, s32 b, s32 c) {
+void runAnimEffectOfType(s32 type, CharacterModel* obj, s32 b, s32 c, f32 frame) {
     if (type != ANIM_EFFECT_NONE) {
-        // Cast: the table entries take a frame argument (HandEffectFn); this call passes only three values.
-        ((void (*)(CharacterModel*, s32, s32))animEffectHandlers[type])(obj, b, c);
+        animEffectHandlers[type](obj, b, c, frame);
     }
 }
 

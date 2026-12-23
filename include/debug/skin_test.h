@@ -11,6 +11,8 @@
 #include "C3/geoPalette.h"
 #include "main/ui/ui_records.h"
 
+struct DrawCallbackNode;
+
 typedef struct Particle {
     /*0x00*/ struct Particle *next;
     /*0x04*/ Vec pos;
@@ -121,9 +123,9 @@ void skinTest_drawDisplayObject(struct DODisplayObj *obj, Mtx cam);
 void skinTest_drawActor(ActorObjectEntry *entry, Mtx cam);
 void skinTest_drawActorTable(ActorObjectTable *table, Mtx cam);
 void skinTest_drawTextures(void);
-void skinTest_drawBones(void);
+void skinTest_drawBones(struct DrawCallbackNode* node);
 void skinTest_drawBoneMarker(Mtx obj, Mtx cam, u8 r, u8 g, u8 b, u8 a);
-void skinTest_drawFloorGrid(void);
+void skinTest_drawFloorGrid(struct DrawCallbackNode* node);
 void skinTest_updateLights(void);
 void skinTest_initLights(void);
 void skinTest_moveModel(void);

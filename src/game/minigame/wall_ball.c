@@ -959,7 +959,7 @@ void wallBallCalc_WallsBroken(void) {
         u8* cursor = (u8*)&g_Minigame;
         i = 0;
         do {
-            u8 index = cursor[(u32)&((MiniGameStruct*)0)->wallIndexTracker];
+            u8 index = cursor[(uptr)&((MiniGameStruct*)0)->wallIndexTracker];
             total += g_Minigame.wallBallWalls[index].strength;
             if (g_Minigame.wallBallWalls[index].kind == WALL_BALL_WALL_KIND_NOTE_BLOCK) {
                 i++;

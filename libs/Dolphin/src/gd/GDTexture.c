@@ -7,7 +7,7 @@
 // (docs/splits.md, 2026-11-21). The functions and data use the SDK names.
 
 /* GX filter / wrap to hardware encoding, and the BP register ids of each texture map. */
-__declspec(section ".data") u8 GD2HWFiltConv[8] = {0, 4, 1, 5, 2, 6, 0, 0};
+DECL_SECT(".data") u8 GD2HWFiltConv[8] = {0, 4, 1, 5, 2, 6, 0, 0};
 u8 GDTexMode0Ids[8] = {0x80, 0x81, 0x82, 0x83, 0xA0, 0xA1, 0xA2, 0xA3};
 u8 GDTexMode1Ids[8] = {0x84, 0x85, 0x86, 0x87, 0xA4, 0xA5, 0xA6, 0xA7};
 u8 GDTexImage0Ids[8] = {0x88, 0x89, 0x8A, 0x8B, 0xA8, 0xA9, 0xAA, 0xAB};

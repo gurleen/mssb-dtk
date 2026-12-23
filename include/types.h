@@ -11,11 +11,17 @@ typedef unsigned int uint;
 
 typedef signed char s8;
 typedef signed short s16;
+#ifdef __MWERKS__
 typedef signed long s32;
+typedef unsigned long u32;
+#else
+// long has 64 bits on most 64-bit targets.
+typedef signed int s32;
+typedef unsigned int u32;
+#endif
 typedef signed long long s64;
 typedef unsigned char u8;
 typedef unsigned short u16;
-typedef unsigned long u32;
 typedef unsigned long long u64;
 
 typedef volatile u8 vu8;
@@ -34,13 +40,24 @@ typedef volatile f32 vf32;
 typedef volatile f64 vf64;
 typedef volatile f128 vf128;
 
+#ifdef __MWERKS__
 typedef u32 size_t;
+#else
+typedef __SIZE_TYPE__ size_t;
+#endif
 typedef u32 unknown;
 
 typedef char* Ptr;
 
 #ifndef __cplusplus
 typedef u16 wchar_t;
+#endif
+
+// An integer that holds a pointer, for address arithmetic. The same as u32 on the console.
+#ifdef __MWERKS__
+typedef u32 uptr;
+#else
+typedef __UINTPTR_TYPE__ uptr;
 #endif
 
 // Basic defines to allow newer-like C++ code to be written
@@ -107,10 +124,48 @@ typedef u16 wchar_t;
 #define WEAKFUNC        __declspec(weak)
 #define DECL_SECT(name) __declspec(section name)
 #define ASM             asm
+// A return the original function lacks. MWCC leaves whatever is in r3.
+#define MISSING_RETURN(value)
+// A local the original function can read before it sets it. MWCC leaves whatever is in its register or stack slot.
+#define UNSET(value)
+// Declared extern before its users and defined static after them, which only MWCC accepts.
+#define LATE_STATIC static
+// Several units define this variable and the linker keeps one. MWCC needs -common on (docs/common_bss.md).
+#define COMMON
+// A word or halfword whose bytes are also read one by one: the value that puts the first byte at the top.
+#define BE16(value) (value)
+#define BE32(value) (value)
+// The byte of an RGBA word that holds a channel (0 red to 3 alpha).
+#define RGBA_CHANNEL(channel) (channel)
+// a * b + c and a * b - c in one step, rounded once, where a result depends on it. MWCC emits fmadds and fmsubs.
+#define MUL_ADD(a, b, c) ((a) * (b) + (c))
+#define MUL_SUB(a, b, c) ((a) * (b) - (c))
 #else
 #define WEAKFUNC
 #define DECL_SECT(name)
 #define ASM
+#define MISSING_RETURN(value) return value
+#define UNSET(value) = value
+#define LATE_STATIC
+#define COMMON __attribute__((weak))
+// Set where the first bitfield or byte of a word is its lowest one. MWCC and the console are the other way round.
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+#define LITTLE_ENDIAN_CPU
+#define BE16(value) __builtin_bswap16(value)
+#define BE32(value) __builtin_bswap32(value)
+#define RGBA_CHANNEL(channel) (3 - (channel))
+#else
+#define BE16(value) (value)
+#define BE32(value) (value)
+#define RGBA_CHANNEL(channel) (channel)
+#endif
+#define MUL_ADD(a, b, c) ((f32)((f64)(a) * (b) + (f32)(c)))
+#define MUL_SUB(a, b, c) ((f32)((f64)(a) * (b) - (f32)(c)))
+// MWCC intrinsics
+#define __memcpy __builtin_memcpy
+static inline int __abs(int n) {
+    return n < 0 ? -n : n;
+}
 #endif
 
 #endif // _TYPES_H

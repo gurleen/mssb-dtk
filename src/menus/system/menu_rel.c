@@ -11,7 +11,7 @@
 void _prolog(void);
 void _epilog(void);
 void menuRel_addDrawCallback(void);
-void menuRel_setDrawZCompare(void);
+void menuRel_setDrawZCompare(DrawCallbackNode* node);
 
 const f32 lbl_2_rodata_0[] = {1.75f, 0.0f, 2.125f, 0.0f};
 
@@ -52,7 +52,7 @@ void menuRel_addDrawCallback(void) {
 }
 
 // .text:0x00000000 size:0x3C
-void menuRel_setDrawZCompare(void) {
+void menuRel_setDrawZCompare(DrawCallbackNode* node) {
     GXSetZCompLoc(GX_FALSE);
     GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0);
 }

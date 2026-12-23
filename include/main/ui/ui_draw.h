@@ -7,6 +7,8 @@
 #include "main/ui/bezier.h"
 #include "main/graphics/sprt.h"
 
+struct UIKeyframe;
+
 /* A layout's element table lists its elements, and each element lists its parts, in the same form.
  * relocateUILayout turns the entries from offsets into pointers. */
 typedef struct UIPointerTable {

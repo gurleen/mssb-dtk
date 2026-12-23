@@ -56,7 +56,11 @@
 
 // The calls here use the s16 result as an int, without extending it again.
 // Cast: challenge_getStartNode returns s16; this macro is typed as returning int.
+#ifdef __MWERKS__
 #define START_NODE_OF ((int (*)(s32))challenge_getStartNode)
+#else
+#define START_NODE_OF challenge_getStartNode
+#endif
 
 // Task that draws one menu table. The small table's tasks use the second state.
 typedef struct MenuUITask {

@@ -250,7 +250,7 @@ static u8 gPerfOverlayEnabled = 1;
 static void (*gStadiumViewTools[7])(void) = {stadiumView_selectActor, stadiumView_editCollisionRay, stadiumView_editFog, stadiumView_selectActor, NULL, stadiumView_editPerfCounters, NULL};
 static f32 gStadiumCamUp[4] = {0.0f, 1.0f, 0.0f, 0.0f};
 // Cast: the third entry is a raw address, not a function.
-static DrawCallbackNode gStadiumFogResetDraw[3] = {{0, stadiumView_resetFog}, {0, stadiumView_resetFog}, {0, (void (*)(void))0xFFFFFF0A}};
+static DrawCallbackNode gStadiumFogResetDraw[3] = {{0, stadiumView_resetFog}, {0, stadiumView_resetFog}, {0, (void (*)(DrawCallbackNode*))0xFFFFFF0A}};
 static DrawCallbackNode gStadiumFogDraw[2] = {{0, stadiumView_applyFog}, {0, stadiumView_applyFog}};
 static DrawCallbackNode gPerfMetricsDraw[2] = {{0, stadiumView_readPerfMetrics}, {0, stadiumView_readPerfMetrics}};
 static GXCullMode gStadiumCullMode = GX_CULL_BACK;
@@ -542,7 +542,7 @@ void stadiumView_updateCamera(void) {
 }
 
 // .text:0x000078E4 size:0x7C
-void stadiumView_resetFog(void) {
+void stadiumView_resetFog(DrawCallbackNode* node) {
     GXSetCopyClear(gStadiumViewClearColor, 0xffffff);
     if (gStadiumCullNone) {
         GXSetCullMode(GX_CULL_NONE);
@@ -554,14 +554,14 @@ void stadiumView_resetFog(void) {
 }
 
 // .text:0x0000786C size:0x78
-void stadiumView_applyFog(void) {
+void stadiumView_applyFog(DrawCallbackNode* node) {
     selectGXPerfCounters();
     GXSetCopyClear(gStadiumViewClearColor, 0xffffff);
     SetFog(gStadiumFog->color.a, gStadiumFog->nearZ, gStadiumFog->farZ, 1.0f, 512.0f, gStadiumFog->color);
 }
 
 // .text:0x00007848 size:0x24
-void stadiumView_readPerfMetrics(void) {
+void stadiumView_readPerfMetrics(DrawCallbackNode* node) {
     readGXPerfMetrics();
     drawGXPerfOverlay();
 }

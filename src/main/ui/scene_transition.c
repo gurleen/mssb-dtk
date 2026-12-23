@@ -12,6 +12,7 @@
 #include "main/file/assets.h"
 #include "main/ui/transition_portrait_draw.h"
 #include "PowerPC_EABI_Support/MSL_C/MSL_Common/rand.h"
+#include "musyx/musyx.h"
 
 // 0x80020278-0x80021188: one translation unit by its .sdata and .data order
 // (docs/splits.md, 2026-11-21).
@@ -119,7 +120,7 @@ UIRecordDescriptor transitionOverlayRecordDescs[2] = {
 u32 portraitFrameByCaptain[6] = {0, 1, 2, 3, 4, 5};
 
 u16 randomTransitionElements[2] = {0x15, 0x09};
-__declspec(section ".sdata") u8 stadiumUIFileIndex[12] = {0, 1, 2, 3, 4, 5, 6};
+DECL_SECT(".sdata") u8 stadiumUIFileIndex[12] = {0, 1, 2, 3, 4, 5, 6};
 
 void startTransitionOverlayTask(void);
 

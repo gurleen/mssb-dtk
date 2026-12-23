@@ -101,7 +101,7 @@ typedef enum _RIBBON_BONE {
 
 typedef struct _RibbonDrawEntry {
     /*0x00*/ u32 _00;
-    /*0x04*/ void (*draw)(void);
+    /*0x04*/ void (*draw)(void* node);
 } RibbonDrawEntry;
 
 static RibbonState ribbonState = {0};
@@ -455,7 +455,7 @@ void kinoko_queueRibbonQuads(Ribbon* ribbon, u32* count) {
 }
 
 // .text:0x00169984 size:0x37C mapped:0x807A8A18
-void kinoko_drawRibbons(void) {
+void kinoko_drawRibbons(void* node) {
 #if VERSION >= VERSION_US
     RibbonDepth tmp;
 #else
@@ -508,7 +508,7 @@ void kinoko_drawRibbons(void) {
             GXBegin(GX_QUADS, GX_VTXFMT0, 4);
             for (k = 0; k < 4; k++) {
                 GXPosition3f32(quad->vertices[k].pos->x, quad->vertices[k].pos->y, quad->vertices[k].pos->z);
-                GXColor1u32(*(u32*)quad->vertices[k].color);
+                GXColor1u32(BE32(*(u32*)quad->vertices[k].color));
             }
             GXEnd();
         }
@@ -630,7 +630,7 @@ void kinoko_updatePulseTexture(void) {
 }
 
 // .text:0x0016917C size:0x2C0 mapped:0x807A8210
-void kinoko_pulseTevCallback(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords) {
+void kinoko_pulseTevCallback(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords, Mtx camera) {
     kinoko_updatePulseTexture();
     GXLoadTexObj(curTexObj, *map);
     GXSetTexCoordGen2(*coord, GX_TG_MTX2X4, GX_TG_TEX0, GX_IDENTITY, GX_DISABLE, GX_PTIDENTITY);

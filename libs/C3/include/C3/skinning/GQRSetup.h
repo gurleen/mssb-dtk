@@ -3,6 +3,10 @@
 
 #include "mssbTypes.h"
 
+#ifndef __MWERKS__
+extern u32 gGQR[8]; // Quantization registers, which SKNAsm.c reads
+#endif
+
 void __MTGQR5(register u32 val);
 void __MTGQR6(register u32 val);
 void __MTGQR7(register u32 val);

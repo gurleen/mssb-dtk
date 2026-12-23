@@ -2268,6 +2268,9 @@ void ballCollisionLogic(void) {
     if (probe.src.y >= -0.1f) {
         probe.src.y = -0.1f;
     }
+#ifndef __MWERKS__
+    hit.position.y = 0.0f; // read below even when nothing was hit; the original finds old stack data there
+#endif
     if (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) {
         probe.src.y -= 1.0f;
         collType = checkCollision(&probe, &hit, 1, FALSE);

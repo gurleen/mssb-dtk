@@ -435,7 +435,7 @@ void collisionView_drawBox(StadiumPartBox *boxes, s32 idx) {
 }
 
 // .text:0x000019AC size:0x24C
-void collisionView_draw(void) {
+void collisionView_draw(DrawCallbackNode* node) {
     u32 size;
     u32 i;
     DlPrim **item;

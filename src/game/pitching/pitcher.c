@@ -1405,6 +1405,9 @@ void pitchInAirFunction(void) {
     probe.dst.x = g_Ball.ballPosition.x;
     probe.dst.y = 10.0f;
     probe.dst.z = g_Ball.ballPosition.z;
+#ifndef __MWERKS__
+    hit.position.y = 0.0f; // read below even when nothing was hit; the original finds old stack data there
+#endif
     collType = checkCollision(&probe, &hit, 0, FALSE);
     g_Ball.prevCollisionCode = g_Ball.collisionCode;
     g_Ball.physicsSubstruct.twoFrameLookback[1] = -hit.position.y;

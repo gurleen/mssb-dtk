@@ -677,8 +677,7 @@ void toyField_setObjectCallbacks(StadiumObject* obj) {
     case 13:
     case 14:
     case 15:
-        // Cast: onHit returns int and takes three arguments; toyField_onPanelTouched returns void and takes only the panel index.
-        obj->onHit = (int (*)(int, int, void*))toyField_onPanelTouched;
+        obj->onHit = toyField_onPanelTouched;
         obj->preDraw = toyField_drawPanel;
         placedPropCount++;
         break;
@@ -715,7 +714,7 @@ void toyField_buildBoundingBoxes(void) {
     Mtx m;
     StadiumObject* obj;
     int slot;
-    int j;
+    int j UNSET(0);
     int group;
     s32 count;
     u32 objectCount = stadiumObjectCollision.objectCount;
@@ -869,7 +868,7 @@ void toyField_orderObjects(Mtx view, StadiumDrawOrder* order) {
 }
 
 // .text:0x000E7364 size:0x24 mapped:0x807263F8
-void toyField_onPanelTouched(int idx) {
+void toyField_onPanelTouched(int idx, int collisionType, void* hit) {
     touchedPanel = ((ToyFieldObj*)&stadiumObjectCollision.objects[idx])->slot;
 }
 

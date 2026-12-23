@@ -1371,7 +1371,12 @@ void fn_800E3860(HVQM4Work* w, u8* dst, u8* ref, s32 stride, s32 count, u8* base
     reader = &w->dcReader[k];
     shift = w->shift;
     dc = ((readEscaped(w, reader) >> w->shift2) << shift) - weighted;
+#ifdef __MWERKS__
     contrast = ((s32*)(tbl + 0x240))[max - min] * (readEscaped(w, reader) >> w->shift2);
+#else
+    // The original reaches lbl_80328FE0 from lbl_80328DA0, which lies 0x240 bytes below it.
+    contrast = lbl_80328FE0[max - min] * (readEscaped(w, reader) >> w->shift2);
+#endif
     for (i = 0; i < 16; i++) {
         acc[i] = dc + contrast * diff[i] + acc[i];
     }

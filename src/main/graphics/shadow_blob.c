@@ -12,7 +12,7 @@
 // (appendShadowCaptureStage/captureShadowTexture/queueShadowBlob/getShadowGreyLevel/setShadowGreyLevel) and the display-object
 // state setup (getShadowMapSuppressed onwards).
 
-static TexSlotTable g_ShadowBlobTable;
+LATE_STATIC TexSlotTable g_ShadowBlobTable;
 
 u8 shadowBlobColor[3] = {0, 0, 0};
 f32 shadowBlobYOffset = -0.001f;

@@ -51,6 +51,7 @@ typedef enum _DEBUG_ITEM {
     DEBUG_ITEM_REPEAT = 8,
 } DEBUG_ITEM;
 
+struct DebugMenu;
 typedef struct DebugMenuItem {
     /* 0x00 */ s32 kind; // DEBUG_ITEM
     /* 0x04 */ const char* name;

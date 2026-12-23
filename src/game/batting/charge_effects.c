@@ -89,7 +89,7 @@ typedef struct _ChargeFadeNode {
 #define CHARGE_FADE_FRAMES 10
 
 
-void chargeTex_addTevStage(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords);
+void chargeTex_addTevStage(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords, Mtx camera);
 
 static u8 chargeAlpha[CHARGE_SLOT_COUNT] = {0x50, 0x50};
 static f32 chargeWaveFreq[3] = {18.849556f, 18.849556f, 37.699112f};
@@ -313,7 +313,7 @@ void chargeTex_init(void) {
 }
 
 // .text:0x000C0DD8 size:0x1B4 mapped:0x806FFE6C
-void chargeTex_addTevStage(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords) {
+void chargeTex_addTevStage(void* model, GXTevStageID* stage, GXTexCoordID* coord, GXTexMapID* map, s8* nStages, s8* nCoords, Mtx camera) {
     Mtx texMtx;
     int slot = findChargeSlot(((CharacterModel*)getDrawingActorObject(model))->objIndex);
 

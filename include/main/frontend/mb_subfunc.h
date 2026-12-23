@@ -4,6 +4,8 @@
 #include "mssbTypes.h"
 #include "main/frontend/css_variants.h"
 
+struct AudioGroupRequest;
+
 /* ---- cursorPositions (0x803C6724, 0x5C bytes) ------------------------------
  * Two per-port cursor bytes, then the drafted rosters. */
 typedef struct {
@@ -56,7 +58,7 @@ void setupChallengeTeams(void);
 BOOL loadTestTextFile(void);
 void setCaptainLocInRoster(void);
 int findCharacterID(int charID);
-void pushTitleSoundGroup(void);
+void pushTitleSoundGroup(struct AudioGroupRequest* request);
 extern E(s16, CHAR_ID) variantPairs[CSS_VARIANT_GROUPS][CSS_VARIANTS_PER_GROUP];
 extern E(s8, CHAR_ID) recruitVariantGroups[10][5];
 extern u16 characterSelectedSounds[]; // [NUM_BASE_CHARACTERS + 1], the last row is the Birdo alt voice
@@ -80,7 +82,12 @@ typedef struct {
 } MbSubfuncWork; // size: 0x8
 
 extern MbSubfuncWork mbSubfuncWork;
-extern u8 aiDifficultyOptions[3];
+#ifdef __MWERKS__
+#define AI_DIFFICULTY_OPTION_COUNT 3
+#else
+#define AI_DIFFICULTY_OPTION_COUNT 4 // the last one is 0
+#endif
+extern u8 aiDifficultyOptions[AI_DIFFICULTY_OPTION_COUNT];
 extern u8 mainCharArray[]; // [NUM_BASE_CHARACTERS + 1]
 extern u8 captainIDOrderedOnCapSS[]; // [NUM_CAPTAINS]
 extern u8 captainIDMappings[]; // [NUM_CAPTAINS]

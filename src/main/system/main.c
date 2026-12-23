@@ -72,7 +72,7 @@ u8 drawBufferIndex;
 #if VERSION >= VERSION_JP // the demos have no active decoder
 void* activeDecoder;
 #endif
-void (*blackScreenCallback)(void);
+void (*blackScreenCallback)(s32);
 #if VERSION >= VERSION_JP // the demos keep three other counters here
 u8 resetComboReleasedFrames;
 #endif
@@ -91,9 +91,9 @@ u8 discErrorActive;
 s32 discErrorStatus;
 
 /* All-zero clear colour (black) used when shadows are drawn. */
-__declspec(section ".sdata2") const u32 shadowClearColor;
+DECL_SECT(".sdata2") const u32 shadowClearColor;
 
-void setBlackScreenCallback(void (*callback)(void)) {
+void setBlackScreenCallback(void (*callback)(s32)) {
     blackScreenCallback = callback;
 }
 
@@ -450,11 +450,9 @@ void main(void) {
             VIFlush();
             VIWaitForRetrace();
 #if VERSION >= VERSION_EU
-            // Cast: blackScreenCallback is declared void(void), but the code passes an s32 flag to it.
-            ((void (*)(s32))blackScreenCallback)(videoIs50Hz != 1);
+            blackScreenCallback(videoIs50Hz != 1);
 #else
-            getProgressiveMode();
-            blackScreenCallback();
+            blackScreenCallback(getProgressiveMode());
 #endif
             VISetBlack(FALSE);
             VIFlush();

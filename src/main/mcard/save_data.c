@@ -23,7 +23,7 @@ u16 memoryCardTimer;
 // shadow_blob.c's and its slot is its own size, so it is the only common of
 // its object. mcard_scene.c reads it more, but -common on there would also
 // make g_SaveImage, which this file reads, common.
-MessageBoxOwner cardCheck;
+COMMON MessageBoxOwner cardCheck;
 
 #if VERSION >= VERSION_JP // the demos write no CRC
 // Memory card write callback: stamps the CRC of the options block and of every
@@ -317,7 +317,7 @@ void fillChallengeOpponentRoster(void) {
     s16 col = 0;
     s16 charID;
     u8 count;
-    u8 hasEmpty;
+    u8 hasEmpty UNSET(FALSE);
     u8 start;
 
     start = 0;

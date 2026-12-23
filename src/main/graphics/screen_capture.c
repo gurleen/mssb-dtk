@@ -57,10 +57,8 @@ struct {
     u8 _50[0x10];
 } captureCallbackNodes = {
     {
-        // Cast: DrawCallbackNode.func is void(void); captureFrameCallback takes the node pointer.
-        {{0, (void (*)(void))captureFrameCallback}},
-        // Cast: DrawCallbackNode.func is void(void); captureFrameCallback takes the node pointer.
-        {{0, (void (*)(void))captureFrameCallback}},
+        {{0, captureFrameCallback}},
+        {{0, captureFrameCallback}},
     },
 };
 
@@ -96,7 +94,7 @@ void drawBlurOverlay(void) {
     u16 y1;
 
     if (screenBlurState.flags & UI_BLUR_TINT) {
-        color = (*(u32*)&screenBlurState.red & 0xFFFFFF00) | screenBlurState.alpha;
+        color = (BE32(*(u32*)&screenBlurState.red) & 0xFFFFFF00) | screenBlurState.alpha;
     } else {
         color = 0xFFFFFF00;
     }

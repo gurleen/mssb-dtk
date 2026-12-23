@@ -37,7 +37,7 @@ char unusedBallparkNames[12][22] = {
     "Sapporo Dome        ",
 };
 
-u32 uiPassSizes[0x2E] = {
+s32 uiPassSizes[0x2E] = {
     0x00001040, 0x00000000, 0x00000000, 0x00001880,
     0x00001C40, 0x000065A0, 0x00006B20, 0x00002E40,
     0x00000000, 0x00000FA0, 0x00000000, 0x00000000,

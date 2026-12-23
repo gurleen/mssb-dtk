@@ -40,10 +40,12 @@
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
+#ifdef __MWERKS__
 #undef fabs
 static inline f64 fabs(f64 x) {
     return __fabs(x);
 }
+#endif
 
 
 #define DBG_SCENE() ((SkinTestScene *)currentDrawingItem)
@@ -619,7 +621,7 @@ void skinTest_updateLights(void) {
 }
 
 // .text:0x0001ADA4 size:0x294
-void skinTest_drawFloorGrid(void) {
+void skinTest_drawFloorGrid(DrawCallbackNode* node) {
     Mtx44 proj;
     int i;
     f32 f;
@@ -732,7 +734,7 @@ void skinTest_drawBoneMarker(Mtx obj, Mtx cam, u8 r, u8 g, u8 b, u8 a) {
 }
 
 // .text:0x0001A774 size:0xDC
-void skinTest_drawBones(void) {
+void skinTest_drawBones(DrawCallbackNode* node) {
     int i;
     Mtx m;
     u8 r;

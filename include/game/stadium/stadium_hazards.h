@@ -19,7 +19,6 @@
 #include "game/sound/m_sound.h"
 
 typedef void (*StadiumObjectCallback)(StadiumObject* obj);
-typedef int (*StadiumBallHitCallback)(int idx, int arg2, void* arg3);
 
 // A ParticleNode as the stadium hazards use it: everything the shared drawing code does not read
 // (0x1C to 0x37 and 0x4F on) holds the hazard's own values.

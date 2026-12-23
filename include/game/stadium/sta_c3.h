@@ -6,10 +6,12 @@
 #include "game/ball/collision_primitives.h"
 #include "game/stadium/stadium_framework.h"
 
+struct _YoshiPlantObj;
+
 void yoshiPark_updateAmbientSounds(void);
 void yoshiPark_updatePropAnim(StadiumObject* obj);
 void parkPlant_faceBall(struct _YoshiPlantObj* plant);
-void parkPlant_ballHit(int idx);
+void parkPlant_ballHit(int idx, int collisionType, void* hit);
 void parkPlant_setTexture(struct _YoshiPlantObj* plant);
 void parkPlant_knockOutFielders(struct _YoshiPlantObj* plant);
 void parkPlant_setAnim(struct _YoshiPlantObj* plant, u32 anim);

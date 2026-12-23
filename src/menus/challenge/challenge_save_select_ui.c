@@ -229,11 +229,13 @@ void fn_2_8ACB0(s32 slot, s32 flag) {
     if ((*(MenuActorEntry**)&hugeAnimStructPtr->actorEntries) != NULL) {
         return;
     }
+#ifdef __MWERKS__ // the write goes to low memory, which only the console allows
     rec = &(*(MenuActorEntry**)&hugeAnimStructPtr->actorEntries)[slot];
     if (rec == NULL) {
         return;
     }
     rec->unk26 = flag;
+#endif
 }
 
 void mapObject_setVisible(s32 slot, s32 flag) {

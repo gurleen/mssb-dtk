@@ -23,7 +23,7 @@ typedef struct ScrollList {
     /*0x10*/ s32 total;
 } ScrollList; // size 0x14
 
-void sndTestStartAudioLoad(s32 fileIndex, s32 (*pushCallback)());
+void sndTestStartAudioLoad(s32 fileIndex, s32 (*pushCallback)(u8 *step));
 void sndTestAudioLoaderTask(void);
 void scrollListScroll(ScrollList *list, ScrollDir dir);
 void scrollListDraw(ScrollList *list);
@@ -37,13 +37,13 @@ void sndTestTrainingSeScreen(void);
 void sndTestLoadTrainingSe(void);
 void fn_1_A714(void);
 s32 sndTestPopGroups(void);
-s32 sndTestPushChallengeGroup(void);
-s32 sndTestPushMinigameGroup(void);
-s32 sndTestPushSurroundGroup(void);
-s32 sndTestPushTrainingSeGroups(void);
-s32 sndTestPushSeGroup(void);
-s32 sndTestPushVoice2Group(void);
-s32 sndTestPushVoiceGroup(void);
+s32 sndTestPushChallengeGroup(u8 *step);
+s32 sndTestPushMinigameGroup(u8 *step);
+s32 sndTestPushSurroundGroup(u8 *step);
+s32 sndTestPushTrainingSeGroups(u8 *step);
+s32 sndTestPushSeGroup(u8 *step);
+s32 sndTestPushVoice2Group(u8 *step);
+s32 sndTestPushVoiceGroup(u8 *step);
 void sndTestSurroundScreen(void);
 void sndTestLoadSurround(void);
 void sndTestSeScreen(void);

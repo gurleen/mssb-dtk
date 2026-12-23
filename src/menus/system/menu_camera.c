@@ -129,7 +129,13 @@ static inline void clampTarget(Vec *lookAt) {
 }
 
 // .text:0x00093C64 size:0x9A0 mapped:0x806D2CF8
+// The callers pass nothing, so view holds whatever was in the register. The springs ignore it.
+#ifdef __MWERKS__
 void menuCamera_snapToPreset(Mtx view) {
+#else
+void menuCamera_snapToPreset(void) {
+    void *view = NULL;
+#endif
     MenuCamera *camera = &menuCamera;
     Mtx44 proj;
     Vec eye;

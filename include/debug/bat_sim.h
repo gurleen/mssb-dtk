@@ -11,7 +11,7 @@ struct BatSimScene;
 void batSim_controlCamera(DbgCam *cam, u32 hold, u32 trg, s32 unused, DbgCamInput *input);
 void batSim_resetCamera(DbgCam *cam);
 s32 batSim_toggleSimMode(DebugMenu *menu, u16 buttons);
-s32 batSim_menuSelect(DebugMenu *menu);
+s32 batSim_menuSelect(DebugMenu *menu, u16 buttons);
 void batSim_openMenu(DebugMenu *menu, s32 level, const char *title);
 void batSim_drawBat(struct BatSimScene *unused);
 void batSim_step(void);

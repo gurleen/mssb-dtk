@@ -1,6 +1,8 @@
 #include "C3/actor/boneAnim.h"
 #include "C3/skinning.h"
 
+void* _OSAllocFromHeap(s32 alignment, s32 size);
+
 void ACTSetBoneTrack(sBone* bone, struct ANIMAnimTrack* track, f32 time, BOOL blend) {
     Quaternion q;
     u8 flags;

@@ -107,7 +107,7 @@ typedef struct _StadiumObject {
     /*0x74*/ ActorObjectEntry* model;
     /*0x78*/ TriangleGroup* triangles;
     /*0x7C*/ void (*update)(struct _StadiumObject* obj);
-    /*0x80*/ int (*onHit)(int objIdx, int collisionType, void* hit);
+    /*0x80*/ void (*onHit)(int objIdx, int collisionType, void* hit);
     /*0x84*/ void (*preDraw)(struct _StadiumObject* obj);
     /*0x88*/ void (*postDraw)(struct _StadiumObject* obj);
     /*0x8C*/ MorphEffect* effect;

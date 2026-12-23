@@ -13,7 +13,8 @@ extern "C" {
 #ifdef __MWERKS__
 #define AT_ADDRESS(addr) : (addr)
 #else
-#define AT_ADDRESS(addr)
+// Headers define these variables, so every unit has a copy. The linker keeps one.
+#define AT_ADDRESS(addr) __attribute__((weak))
 #endif
 
 // Defines for cached and uncached memory.

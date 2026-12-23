@@ -2172,7 +2172,7 @@ void queueHandItemSecondPart(void* src, void* dest, u32 key) {
     u32 idx = key & 0xFFFF;
 
     ((u32*)dest)[3] = size;
-    dest = (void*)(size + (u32)dest);
+    dest = (void*)(size + (uptr)dest);
     queueHandItemLoad(&AramCharacterFiles[idx + NUM_CHOOSABLE_CHARACTERS], dest, DISK_LOAD_ARAM_DECOMPRESS, g_FileLoader.tables[1][idx], clearFileLoadBusy, 0);
 }
 

@@ -31,3 +31,22 @@ jobs:
 
     - name: Compile all sources
       run: python3 tools/compile_check.py --version GYQE01 -- -k 0
+
+  # tools/check_portable.py: the game's own code must not depend on MWCC or
+  # PowerPC. Needs no game files either.
+  portable:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+
+    - name: Install Clang and the WebAssembly linker
+      run: sudo apt-get update && sudo apt-get install -y clang lld
+
+    - name: Compile and link with Clang
+      run: python3 tools/check_portable.py --link
+
+    - name: Check that a port sees the console's structure layouts
+      run: python3 tools/check_layouts.py

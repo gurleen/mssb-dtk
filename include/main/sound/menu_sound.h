@@ -10,9 +10,9 @@ SND_VOICEID playPlayerSelectedSound(int charID);
 SND_VOICEID playChallengeSound(int index);
 BOOL isSoundPlaying(SND_VOICEID voice);
 void requestMenuSoundGroupLoad(void* item);
-int pushCharacterSelectSoundGroup(void);
-int pushChallengeSoundGroup(void);
-int pushDictionaryAudioGroup(void);
+int pushCharacterSelectSoundGroup(u8* step);
+int pushChallengeSoundGroup(u8* step);
+int pushDictionaryAudioGroup(u8* step);
 void stopMenuVoice2(void);
 
 #endif // !__SOUND_MENU_SOUND_H_

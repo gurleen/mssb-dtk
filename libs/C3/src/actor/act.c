@@ -891,30 +891,30 @@ void LoadActorLayout(void* data) {
     u32 i;
 
     if (layout->header.userDataSize && layout->header.userData) {
-        layout->header.userData = (char*)((u32)layout->header.userData + (u32)layout);
+        layout->header.userData = (char*)((uptr)layout->header.userData + (uptr)layout);
     }
     if (layout->header.hierarchy.Root) {
-        layout->header.hierarchy.Root = (Ptr)((u32)layout->header.hierarchy.Root + (u32)layout);
+        layout->header.hierarchy.Root = (Ptr)((uptr)layout->header.hierarchy.Root + (uptr)layout);
     }
     if (layout->header.geoPaletteName) {
-        layout->header.geoPaletteName = (char*)((u32)layout->header.geoPaletteName + (u32)layout);
+        layout->header.geoPaletteName = (char*)((uptr)layout->header.geoPaletteName + (uptr)layout);
     }
-    bones = (ActorBone*)((u32)layout + sizeof(ActorLayout));
+    bones = (ActorBone*)((uptr)layout + sizeof(ActorLayout));
     for (i = 0; i < layout->header.totalBones; i++) {
         if (bones[i].orientationCtrl) {
-            bones[i].orientationCtrl = (Control*)((u32)layout + (u32)bones[i].orientationCtrl);
+            bones[i].orientationCtrl = (Control*)((uptr)layout + (uptr)bones[i].orientationCtrl);
         }
         if (bones[i].branch.Prev) {
-            bones[i].branch.Prev = (Ptr)((u32)layout + (u32)bones[i].branch.Prev);
+            bones[i].branch.Prev = (Ptr)((uptr)layout + (uptr)bones[i].branch.Prev);
         }
         if (bones[i].branch.Next) {
-            bones[i].branch.Next = (Ptr)((u32)layout + (u32)bones[i].branch.Next);
+            bones[i].branch.Next = (Ptr)((uptr)layout + (uptr)bones[i].branch.Next);
         }
         if (bones[i].branch.Parent) {
-            bones[i].branch.Parent = (Ptr)((u32)layout + (u32)bones[i].branch.Parent);
+            bones[i].branch.Parent = (Ptr)((uptr)layout + (uptr)bones[i].branch.Parent);
         }
         if (bones[i].branch.Children) {
-            bones[i].branch.Children = (Ptr)((u32)layout + (u32)bones[i].branch.Children);
+            bones[i].branch.Children = (Ptr)((uptr)layout + (uptr)bones[i].branch.Children);
         }
     }
 }
@@ -924,10 +924,10 @@ void AdjustActorPointers(void* data) {
     int i;
 
     layout->header.hierarchy.Offset = (u32)layout + layout->header.hierarchy.Offset;
-    layout->header.hierarchy.Root = (Ptr)((u32)layout + (u32)layout->header.hierarchy.Root);
-    layout->header.geoPaletteName = (char*)((u32)layout + (u32)layout->header.geoPaletteName);
-    layout->header.userData = (char*)((u32)layout + (u32)layout->header.userData);
+    layout->header.hierarchy.Root = (Ptr)((uptr)layout + (uptr)layout->header.hierarchy.Root);
+    layout->header.geoPaletteName = (char*)((uptr)layout + (uptr)layout->header.geoPaletteName);
+    layout->header.userData = (char*)((uptr)layout + (uptr)layout->header.userData);
     for (i = 0; i < layout->header.totalBones; i++) {
-        layout->bones[i].orientationCtrl = (Control*)((u32)layout + (u32)layout->bones[i].orientationCtrl);
+        layout->bones[i].orientationCtrl = (Control*)((uptr)layout + (uptr)layout->bones[i].orientationCtrl);
     }
 }

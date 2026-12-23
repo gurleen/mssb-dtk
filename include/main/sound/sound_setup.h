@@ -27,10 +27,10 @@ typedef struct AudioGroupRequest {
 } AudioGroupRequest;
 
 BOOL pushSoundGroup(u16 groupId, AudioGroupHeader* header);
-BOOL pushCommonSoundGroup(void);
+BOOL pushCommonSoundGroup(u8* step);
 BOOL popSoundGroupChecked(void);
 void requestAudioGroupLoad(AudioGroupRequest* request);
-void startAudioFileLoaderTask(u8 fileIndex, void* callback);
+void startAudioFileLoaderTask(u8 fileIndex, int (*callback)(u8* step));
 void freeAudioFile(s32 index);
 void trimAudioGroupToSamples(AudioGroupHeader** slot);
 void relocateAudioGroupHeader(AudioGroupHeader* header);

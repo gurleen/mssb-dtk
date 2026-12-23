@@ -1109,23 +1109,23 @@ static void UnpackTexPalette(TEXPalettePtr pal) {
     if (pal->versionNumber != 2142000) {
         OSPanic("mcard.c", DEMO_VALUE(0x520, 0x52F), "invalid version number for texture palette");
     }
-    pal->descriptorArray = (TEXDescriptorPtr)((u32)pal->descriptorArray + (u32)pal);
+    pal->descriptorArray = (TEXDescriptorPtr)((uptr)pal->descriptorArray + (uptr)pal);
     for (i = 0; i < pal->numDescriptors; i++) {
         if (pal->descriptorArray[i].textureHeader) {
             pal->descriptorArray[i].textureHeader =
-                (TEXHeaderPtr)((u32)pal->descriptorArray[i].textureHeader + (u32)pal);
+                (TEXHeaderPtr)((uptr)pal->descriptorArray[i].textureHeader + (uptr)pal);
             if (!pal->descriptorArray[i].textureHeader->unpacked) {
                 pal->descriptorArray[i].textureHeader->data =
-                    (Ptr)((u32)pal->descriptorArray[i].textureHeader->data + (u32)pal);
+                    (Ptr)((uptr)pal->descriptorArray[i].textureHeader->data + (uptr)pal);
                 pal->descriptorArray[i].textureHeader->unpacked = TRUE;
             }
         }
         if (pal->descriptorArray[i].CLUTHeader) {
             pal->descriptorArray[i].CLUTHeader =
-                (CLUTHeaderPtr)((u32)pal->descriptorArray[i].CLUTHeader + (u32)pal);
+                (CLUTHeaderPtr)((uptr)pal->descriptorArray[i].CLUTHeader + (uptr)pal);
             if (!pal->descriptorArray[i].CLUTHeader->unpacked) {
                 pal->descriptorArray[i].CLUTHeader->data =
-                    (Ptr)((u32)pal->descriptorArray[i].CLUTHeader->data + (u32)pal);
+                    (Ptr)((uptr)pal->descriptorArray[i].CLUTHeader->data + (uptr)pal);
                 pal->descriptorArray[i].CLUTHeader->unpacked = TRUE;
             }
         }
@@ -1966,8 +1966,8 @@ void mcardSetResult(s32 result) {
 // common, and MWCC gives this reverse definition order only to objects
 // defined after their users (statics defined at the top come out in
 // first-use order). MWCC accepts the extern-then-static pair.
-static u8 mcardWorkArea[CARD_WORKAREA_SIZE] ATTRIBUTE_ALIGN(32);
-static CARDStat mcardStat;
-static u8 mcardComment[0x40];
-static char mcardFileName[CARD_FILENAME_MAX];
-static u64 mcardSerialNo[2];
+LATE_STATIC u8 mcardWorkArea[CARD_WORKAREA_SIZE] ATTRIBUTE_ALIGN(32);
+LATE_STATIC CARDStat mcardStat;
+LATE_STATIC u8 mcardComment[0x40];
+LATE_STATIC char mcardFileName[CARD_FILENAME_MAX];
+LATE_STATIC u64 mcardSerialNo[2];

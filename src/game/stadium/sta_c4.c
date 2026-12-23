@@ -191,7 +191,11 @@ static GardenHitFn blockHitFuncs[4] = { peachGarden_onHitBrickBlock, peachGarden
 // is zero. Both the loader and the collision builder walk all
 // GARDEN_BLOCK_COUNT objects, so their last two reads go past the end into
 // gardenFileTypes and the first camera slot.
+#ifdef __MWERKS__
 static GardenBlockPlacement gardenBlockPlacements[50] = {
+#else // those reads find type BRICK, not shown, in group 0: the same as two more zero entries
+static GardenBlockPlacement gardenBlockPlacements[GARDEN_BLOCK_COUNT] = {
+#endif
     { -12.0f, -12.0f, 55.0f, 350.0f, GARDEN_BLOCK_MYSTERY, 1, 1, GARDEN_BLOCK_RANDOM },
     { 12.0f, -12.0f, 55.0f, 10.0f, GARDEN_BLOCK_MYSTERY, 1, 1, GARDEN_BLOCK_RANDOM },
     { -20.0f, -9.0f, 73.0f, 350.0f, GARDEN_BLOCK_MYSTERY, 1, 1, GARDEN_BLOCK_RANDOM },
@@ -626,7 +630,7 @@ void loadPeachGarden(void** files) {
                 obj->model = &hugeAnimStruct.actorTables[3]->entries[block->type];
                 obj->triangles = files[ids[block->variant + 9]];
                 obj->update = NULL;
-                obj->onHit = (int (*)(int, int, void*))blockHitFuncs[block->type];
+                obj->onHit = blockHitFuncs[block->type];
                 obj->isVisible = placement->shown;
                 obj->hasCollision = obj->isVisible && obj->triangles != NULL;
                 ((Control*)obj)->type = 0;
@@ -660,7 +664,7 @@ void loadPeachGarden(void** files) {
     CTRLSetRotation((Control*)fountain, 0.0f, 0.0f, 0.0f);
     fountain->fadeByDepth = 1;
     fountain->alpha = 0xFF;
-    fountain->preDraw = (void (*)(StadiumObject*))peachGarden_setupFountainWarp;
+    fountain->preDraw = peachGarden_setupFountainWarp;
     fountain->effect = NULL;
     fountain->facesCamera = 0;
     fountain->cameraBone = -1;
@@ -879,7 +883,7 @@ void peachGarden_onHitBrickBlock(int idx, int collisionType, void* hit) {
             peachGarden_startBlockKnock(idx, hit);
         }
         obj->model = &hugeAnimStruct.actorTables[3]->entries[((GardenBlockObj*)obj)->variant];
-        obj->onHit = (int (*)(int, int, void*))blockHitFuncs[((GardenBlockObj*)obj)->variant];
+        obj->onHit = blockHitFuncs[((GardenBlockObj*)obj)->variant];
         collides = 0;
         if (obj->isVisible && obj->triangles != NULL) {
             collides = 1;
@@ -952,7 +956,7 @@ void peachGarden_onHitMysteryBlock(int idx, int collisionType, void* hit) {
             peachGarden_startBlockKnock(idx, hit);
         }
         obj->model = &hugeAnimStruct.actorTables[3]->entries[((GardenBlockObj*)obj)->variant];
-        obj->onHit = (int (*)(int, int, void*))blockHitFuncs[((GardenBlockObj*)obj)->variant];
+        obj->onHit = blockHitFuncs[((GardenBlockObj*)obj)->variant];
         collides = 0;
         if (obj->isVisible && obj->triangles != NULL) {
             collides = 1;
@@ -1199,7 +1203,7 @@ void peachGarden_updateFountain(GardenBlockObj* obj) {
 }
 
 // .text:0x000F8B34 size:0x74 mapped:0x80737BC8
-void peachGarden_setupFountainWarp(void) {
+void peachGarden_setupFountainWarp(StadiumObject* obj) {
     markIndirectTevStage(0);
     GXLoadTexObj(&noiseTexObj, GX_TEXMAP7);
     GXSetIndTexOrder(GX_IND_TEX_STAGE_0, GX_TEXCOORD0, GX_TEXMAP7);

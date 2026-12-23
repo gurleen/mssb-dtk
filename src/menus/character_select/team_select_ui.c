@@ -3098,7 +3098,11 @@ void css_setFieldingAbilityIcons(MenuScene *scene, u8 channel, u32 abilities) {
 
     // BUG: fills two bytes of the pair of s32 icon indices, so the second is
     // stack garbage when the character has only one ability.
+#ifdef __MWERKS__
     memset(icons, -1, 2);
+#else
+    memset(icons, -1, sizeof(icons));
+#endif
     for (i = 0, iconCount = 0; i < 14; i++) {
         if (abilities & (1 << i)) {
             switch (i) {
@@ -3777,6 +3781,7 @@ s32 mainMenu_getCursorEndFrame(s32 cursor) {
     if (mainMenuCursorShown > cursor) {
         return 44;
     }
+    MISSING_RETURN(44);
 }
 
 // .text:0x00073B54 size:0x40

@@ -82,7 +82,7 @@ static inline void applyLayoutSpans(u8* rec, u8* base) {
 
     n = ((UILayoutDelta*)rec)->count;
     span = (UILayoutSpan*)(rec + sizeof(UILayoutDelta));
-    val = (u8*)((n << 2) + (u32)rec);
+    val = (u8*)((n << 2) + (uptr)rec);
     val += sizeof(UILayoutDelta);
     while (n-- != 0) {
         memcpy(base + span->offset, val, span->length);
@@ -166,7 +166,12 @@ static inline void loadUIRecord(u8* out, UILayout* layout, u8* part, u8* rec) {
 /* Bit 15 of a record's type word: the records after it, up to the next record without the bit,
  * belong to the same frame. */
 typedef struct UIRecordFlags {
+#ifndef LITTLE_ENDIAN_CPU
     u8 chained : 1;
+#else
+    u16 type : 15;
+    u16 chained : 1;
+#endif
 } UIRecordFlags;
 
 int runUIElementAttachCallbacks(u32* frame, struct UILayout* layout, int elementIndex, Mtx mtx, u32 flagBits, u32 tint,
@@ -288,7 +293,7 @@ int runUIElementAttachCallbacks(u32* frame, struct UILayout* layout, int element
                         memcpy(&frames[i], sel[i], 4);
                         n = ((UILayoutDelta*)sel[i])->count;
                         span = (UILayoutSpan*)(sel[i] + sizeof(UILayoutDelta));
-                        val = (u8*)((n << 2) + (u32)sel[i]);
+                        val = (u8*)((n << 2) + (uptr)sel[i]);
                         val += sizeof(UILayoutDelta);
                         while (n-- != 0) {
                             memcpy((u8*)keys + span->offset, val, span->length);
@@ -483,7 +488,7 @@ s32 drawUIKeyframeElement(u32* frame, UILayout* layout, int elementIndex, Mtx mt
                         memcpy(&frames[i], sel[i], 4);
                         n = ((UILayoutDelta*)sel[i])->count;
                         span = (UILayoutSpan*)(sel[i] + sizeof(UILayoutDelta));
-                        val = (u8*)((n << 2) + (u32)sel[i]);
+                        val = (u8*)((n << 2) + (uptr)sel[i]);
                         val += sizeof(UILayoutDelta);
                         while (n-- != 0) {
                             memcpy((u8*)keys + span->offset, val, span->length);
@@ -1308,9 +1313,9 @@ typedef struct Vec3i {
 /* Transforms a point by a matrix and rounds each result toward zero. src->z scales the
  * translation column. */
 static inline void MultVecRound(Mtx m, Vec* src, Vec3i* dst) {
-    dst->x = m[0][0] * src->x + m[0][1] * src->y + m[0][3] * src->z;
-    dst->y = m[1][0] * src->x + m[1][1] * src->y + m[1][3] * src->z;
-    dst->z = m[2][0] * src->x + m[2][1] * src->y + m[2][3] * src->z;
+    dst->x = MUL_ADD(m[0][3], src->z, MUL_ADD(m[0][0], src->x, m[0][1] * src->y));
+    dst->y = MUL_ADD(m[1][3], src->z, MUL_ADD(m[1][0], src->x, m[1][1] * src->y));
+    dst->z = MUL_ADD(m[2][3], src->z, MUL_ADD(m[2][0], src->x, m[2][1] * src->y));
 }
 
 void drawUIAnimDisc(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
@@ -1345,6 +1350,11 @@ void drawUIAnimDisc(UIAnimRecord* rec, Mtx mtx, UIDrawBlock* block) {
     center.x = 128 - rec->pivot.x;
     center.y = 128 - rec->pivot.y;
     // BUG: center.z and pt.z are never set, and MultVecRound scales the translation by them.
+    // MWCC keeps them in f26 and f27, so they hold values of the callers.
+#ifndef __MWERKS__ // a guess: 1 applies the translation, as the quads do
+    center.z = 1.0f;
+    pt.z = 1.0f;
+#endif
     MultVecRound(mtx, &center, &r);
     verts[0].x = r.x;
     verts[0].y = r.y;

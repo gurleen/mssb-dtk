@@ -204,7 +204,7 @@ void actorFx_updateOneShot(void) {
 }
 
 // .text:0x00168CD8 size:0x124 mapped:0x807A7D6C
-void actorFx_onAnimEventOneShot(AnimObject* actor, f32 value) {
+void actorFx_onAnimEventOneShot(AnimObject* actor, s32 anim, s32 surface, f32 value) {
     ActorTransformNode* node;
     int objIndex = actor->objIndex;
 
@@ -262,7 +262,7 @@ void actorFx_drawOneShot(ActorTransformEntry* entry) {
 }
 
 // .text:0x0016892C size:0x140 mapped:0x807A79C0
-void actorFx_onAnimEventLoop(AnimObject* actor, f32 value, s16 arg) {
+void actorFx_onAnimEventLoop(AnimObject* actor, s32 arg, s32 surface, f32 value) {
     ActorTransformNode* node;
     int objIndex = actor->objIndex;
 

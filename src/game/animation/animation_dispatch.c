@@ -35,9 +35,15 @@
 #include "C3/actor/actorAnim.h"
 
 // The calls here use the s16 results of game_math.c as ints, without extending them again.
+#ifdef __MWERKS__
 #define ANGLE_FROM_COORDINATES ((int (*)(f32, f32))calculateAngleFromCoordinates)
 #define ANGLE_DIFFERENCE ((int (*)(s16, s16))angleDifferenceNormalized)
 #define SHORT_ANGLE ((int (*)(f32))radToShortAngle)
+#else
+#define ANGLE_FROM_COORDINATES calculateAngleFromCoordinates
+#define ANGLE_DIFFERENCE       angleDifferenceNormalized
+#define SHORT_ANGLE            radToShortAngle
+#endif
 
 
 // Reset block used by resetAnimTracks: four tracks, 0x90 bytes apart from +0x38.
@@ -65,8 +71,7 @@ typedef struct AnimTrackBlock {
 #define ANIM_POOL(i) ((AnimObject*)hugeAnimStruct.pool[i])
 #define ANIM_TRACK_BLOCK ((AnimTrackBlock*)hugeAnimStruct.actorTables[0])
 
-// Not in a header: the only call leaves out the second argument, BOOL apply.
-extern void applyRootBoneOffset(int idx);
+extern void applyRootBoneOffset(int idx, BOOL apply);
 
 
 // g_PlayAnimState[2..5]: the result pose of each minigame player (or the one player's result).
@@ -1028,6 +1033,9 @@ void pitcherAnimation(void) {
                 probe.dst.x = g_Fielders[FIELDING_POSITION_PITCHER].pos.x;
                 probe.dst.y = 1.0f;
                 probe.dst.z = g_Fielders[FIELDING_POSITION_PITCHER].pos.z;
+#ifndef __MWERKS__
+                hit.position.y = 0.0f; // read below even when nothing was hit; the original finds old stack data there
+#endif
                 checkCollision(&probe, &hit, 0, FALSE);
                 g_Fielders[FIELDING_POSITION_PITCHER].actionYOffset = -hit.position.y;
                 g_Fielders[FIELDING_POSITION_PITCHER].storedPosY = g_Fielders[FIELDING_POSITION_PITCHER].actionYOffset;
@@ -2445,7 +2453,12 @@ void stopRootMotionAtWall(int fielderIdx, AnimObject* obj) {
     AnimSlot* slot = &g_FielderAnimSlots[fielderIdx];
     InMemFielder* fielder = &g_Fielders[fielderIdx];
     int idx = fielderIdx;
-    s16 animId = obj->animId; // BUG: read before the NULL check below
+    // BUG: read before the NULL check below
+#ifdef __MWERKS__
+    s16 animId = obj->animId;
+#else // another compiler would drop the check
+    s16 animId = obj != NULL ? obj->animId : 0;
+#endif
     f32 nx, nz, dist, dx, dz, scale;
 
     if (obj != NULL) {
@@ -2521,7 +2534,7 @@ void setFielderRootMotion(int fielderIdx, int reset) {
             slot->targetValid = 1;
         }
     } else if (slot->rootMotionActive == 0) {
-        applyRootBoneOffset(idx);
+        applyRootBoneOffset(idx, reset);
         if (slot->targetValid == 1) {
             slot->pos.x = slot->target.x;
             slot->pos.z = slot->target.z;

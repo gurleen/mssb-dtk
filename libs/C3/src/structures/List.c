@@ -4,7 +4,7 @@
 void DSInitList(DSListPtr list, Ptr obj, DSLinkPtr link) {
     list->Head = NULL;
     list->Tail = NULL;
-    list->Offset = (u32)link - (u32)obj;
+    list->Offset = (uptr)link - (uptr)obj;
 }
 
 void DSInsertListObject(DSListPtr list, Ptr cursor, Ptr obj) {

@@ -7,6 +7,11 @@
 #include "game/stadium/stadium_framework.h"
 #include "main/graphics/camera_projection.h"
 
+struct _CastleLightningDraw;
+struct _CastleObj;
+struct _HazardParticle;
+struct _HazardParticleGroup;
+
 void castleLightning_stop(void);
 void castleLightning_start(int textures);
 void castleLightning_strike(void);
@@ -30,7 +35,7 @@ void castleHitMarker_setScreenPos(Vec* p, int idx);
 void bowserCastle_animateMorphingLava(StadiumObject* obj);
 void bowserCastle_animateLava(StadiumObject* obj);
 void castleStarPad_setTexture(StadiumObject* obj);
-void castleStarPad_ballHit(int offset);
+void castleStarPad_ballHit(int offset, int collisionType, void* hit);
 void bowserCastle_buildStarPadBoundingBoxes(s32* idx, s32* count);
 void castleFireball_initExplosion(struct _HazardParticleGroup* handle, StadiumObject* obj);
 BOOL castleFireball_updateExplosion(struct _HazardParticleGroup* emitter);
@@ -48,7 +53,7 @@ E(u8, BOOL) castleFireball_checkBallHit(StadiumObject* obj);
 void castleFireball_update(struct _CastleObj* fire);
 void bowserCastle_buildFireballBoundingBoxes(s32* idx, s32* count);
 void thwomp_setFaceTexture(StadiumObject* obj);
-void thwomp_ballHit(void);
+void thwomp_ballHit(int idx, int collisionType, void* hit);
 BOOL thwomp_updateSmoke(struct _HazardParticleGroup* smoke);
 void thwomp_initSmoke(struct _HazardParticleGroup* handle, StadiumObject* obj);
 void thwomp_slamControl(struct _CastleObj* thwomp);

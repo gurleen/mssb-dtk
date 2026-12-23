@@ -1452,7 +1452,7 @@ void dictionary_loadTask(void) {
         break;
     case DICTIONARY_LOAD_LOAD_VOICES:
         item->childState = 0;
-        startAudioFileLoaderTask(SOUND_FILE_DICTIONARY, (void*)pushDictionaryAudioGroup);
+        startAudioFileLoaderTask(SOUND_FILE_DICTIONARY, pushDictionaryAudioGroup);
         item->phase = DICTIONARY_LOAD_WAIT_VOICES;
         break;
     case DICTIONARY_LOAD_WAIT_VOICES:

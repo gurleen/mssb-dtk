@@ -31,7 +31,7 @@ void toyField_updateProp(struct _StadiumObject* obj);
 void toyField_drawPanel_unused(struct _StadiumObject* object);
 void toyField_drawPanel(struct _StadiumObject* object);
 void toyField_confirmTouchedPanel(void);
-void toyField_onPanelTouched(int idx);
+void toyField_onPanelTouched(int idx, int collisionType, void* hit);
 struct _StadiumDrawOrder;
 void toyField_orderObjects(Mtx view, struct _StadiumDrawOrder* order);
 void toyField_preUpdate(void);

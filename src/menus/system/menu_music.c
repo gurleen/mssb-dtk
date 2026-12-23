@@ -23,8 +23,8 @@ s16 menuMusicCurrentSong[MENU_MUSIC_SLOT_COUNT];
 
 // .text:0x000010AC size:0x50 mapped:0x80640140
 void initMenuMusic(void **arg0) {
-    arg0[0] = (void *)((u32)arg0[0] + (u32)arg0);
-    arg0[1] = (void *)((u32)arg0[1] + (u32)arg0);
+    arg0[0] = (void *)((uptr)arg0[0] + (uptr)arg0);
+    arg0[1] = (void *)((uptr)arg0[1] + (uptr)arg0);
     menuMusicSequenceIds[0] = SND_SEQ_ERROR_ID;
     menuMusicCurrentSong[0] = -1;
     menuMusicSequenceIds[1] = SND_SEQ_ERROR_ID;

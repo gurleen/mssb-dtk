@@ -66,7 +66,11 @@
 
 /* It takes no arguments and does nothing, but the viewer still passes some. */
 // Cast: fn_80026130 is declared with no arguments; this call passes three.
+#ifdef __MWERKS__
 #define CALL_80026130(a, p, f) ((void (*)(s32, void *, f32))fn_80026130)(a, p, f)
+#else
+#define CALL_80026130(a, p, f) fn_80026130()
+#endif
 
 
 static u8 gap_69EC[4];
@@ -1532,9 +1536,18 @@ static char gCameraPageTitle[0x40] = "CAMERA";
 
 static char gModelPageTitle[0x40] = "MODEL";
 
+// The draw list passes the node, which charView_setNearProjection does not take.
+#ifdef __MWERKS__
+#define NEAR_PROJECTION_DRAW ((void (*)(DrawCallbackNode*))charView_setNearProjection)
+#else
+static void charView_nearProjectionDraw(DrawCallbackNode* node) {
+    charView_setNearProjection();
+}
+#define NEAR_PROJECTION_DRAW charView_nearProjectionDraw
+#endif
 static DrawCallbackNode gNearProjectionDraw[2] = {
-    {2, charView_setNearProjection},
-    {2, charView_setNearProjection},
+    {2, NEAR_PROJECTION_DRAW},
+    {2, NEAR_PROJECTION_DRAW},
 };
 
 static f32 lbl_1_data_AC8C = -2.0f;

@@ -497,8 +497,10 @@ typedef struct _VS {
 
 extern VS vs;
 
+#ifdef __MWERKS__ // other compilers take the pragmas below differently and would leave the packing on
 #pragma push
 #pragma pack(4)
+#endif
 typedef struct SYNTH_VOICE {
   // total size: 0x458 (MSSB / MusyX 2.0.3; the DOL indexes synthVoice[] with mulli 0x458)
   // Offsets below are the 2.0.3 layout: u32 allocId at 0x100, sampleId at 0x12C,
@@ -653,7 +655,9 @@ typedef struct synthITDInfo {
   u8 sfx;   // offset 0x1, size 0x1
 } synthITDInfo;
 
+#ifdef __MWERKS__
 #pragma pop
+#endif
 
 typedef struct LAYER {
   // total size: 0xC

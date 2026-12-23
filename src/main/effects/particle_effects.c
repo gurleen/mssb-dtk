@@ -5,6 +5,8 @@
 #include "main/system/sub.h"
 #include "Dolphin/mtx.h"
 #include <string.h>
+#include "PowerPC_EABI_Support/MSL_C/MSL_Common/rand.h"
+#include "main/graphics/shadow_blob.h"
 #include "Dolphin/GX/GXTexture.h"
 #include "Dolphin/GX/GXTev.h"
 #include "Dolphin/GX/GXPixel.h"
@@ -25,7 +27,11 @@
 
 // The counts here are ints. Passing them as the u32 of merge_sort.h gives different registers.
 // Cast: mergeSort takes u32 count and size; the macro passes int.
+#ifdef __MWERKS__
 #define MERGE_SORT ((void (*)(void*, void*, int, int, SortCompareFn))mergeSort)
+#else
+#define MERGE_SORT mergeSort
+#endif
 
 /* Pools. The free lists link each entry to the next one, so the init loops stop one short. */
 #define PARTICLE_GROUP_POOL_SIZE 16
@@ -439,8 +445,13 @@ BOOL updateAndDrawSkidMarks(u8* group);
 
 /* The first word of a shape: the color of its header record. */
 typedef struct FireworkHeader {
+#ifndef LITTLE_ENDIAN_CPU
     u16 hasZ : 1;
     u16 count : 15;
+#else
+    u16 count : 15;
+    u16 hasZ : 1;
+#endif
 } FireworkHeader;
 
 typedef struct RibbonEmitter {
@@ -623,7 +634,7 @@ static inline void initSkidMarkNode(ParticleGroup* g, Vec* pos, s32 id, SkidMark
     node->width = (f32)params->width / 100000.0f;
     node->peakAlpha = params->peakAlpha;
     node->id = id;
-    node->color[0] = node->color[1] = node->color[2] = node->color[3] = 0xFF;
+    node->color[RGBA_CHANNEL(0)] = node->color[RGBA_CHANNEL(1)] = node->color[RGBA_CHANNEL(2)] = node->color[RGBA_CHANNEL(3)] = 0xFF;
     node->delay = 1;
     life = params->life;
     node->remaining = life;
@@ -1218,24 +1229,24 @@ static inline void stepDrift(DriftParticle* p) {
     s32 c;
 
     for (i = 0; i < 3; i++) {
-        c = p->color[i] + p->dcolor[i];
+        c = p->color[RGBA_CHANNEL(i)] + p->dcolor[RGBA_CHANNEL(i)];
         if (c < 0) {
             c = 0;
         } else if (c > 255) {
             c = 255;
         }
-        p->color[i] = c;
+        p->color[RGBA_CHANNEL(i)] = c;
         p->accelAxis[i] = p->forceAxis[i] / p->mass;
         p->velAxis[i] += p->accelAxis[i];
         p->posAxis[i] += p->velAxis[i];
     }
-    c = p->color[i] + p->dcolor[i];
+    c = p->color[RGBA_CHANNEL(i)] + p->dcolor[RGBA_CHANNEL(i)];
     if (c < 0) {
         c = 0;
     } else if (c > 255) {
         c = 255;
     }
-    p->color[i] = c;
+    p->color[RGBA_CHANNEL(i)] = c;
 }
 
 BOOL updateAndDrawBouncingParticles(u8* group) {
@@ -1423,7 +1434,7 @@ void spawnFadingFlare(Vec* pos) {
         node->pos.y = pos->y;
         node->pos.z = pos->z;
         node->color = 0xFFFFFF00;
-        node->rgba[3] = (u8)cfg.peakAlpha;
+        node->rgba[RGBA_CHANNEL(3)] = (u8)cfg.peakAlpha;
         node->peakAlpha = cfg.peakAlpha;
         node->initialLife = node->life = cfg.life;
         node->halfLife = cfg.life / 2;
@@ -1713,7 +1724,7 @@ BOOL updateAndDrawBurstParticles(u8* group) {
             p->vel.x *= p->velocityFactor;
             p->vel.y *= p->velocityFactor;
             p->vel.z *= p->velocityFactor;
-            p->rgba[3] = alpha;
+            p->rgba[RGBA_CHANNEL(3)] = alpha;
             p->remaining--;
         }
         if (p->remaining == 0) {
@@ -2134,7 +2145,7 @@ BOOL updateAndDrawSkidMarks(u8* group) {
         if (a > node->peakAlpha) {
             a = node->peakAlpha;
         }
-        node->color[3] = a;
+        node->color[RGBA_CHANNEL(3)] = a;
 
         GXBegin(prim, GX_VTXFMT0, 8);
         GXPosition3f32(node->end.x + dir.x - dir.z, node->end.y, dir.x + (node->end.z + dir.z));
@@ -2196,9 +2207,9 @@ BOOL updateAndDrawFlares(u8* arg) {
     do {
         node->life -= (node->life > 0) & (g_System.animationsFrozen == 0);
         if (node->life > node->halfLife) {
-            node->rgba[3] = node->peakAlpha * (node->initialLife - node->life) / node->halfLife;
+            node->rgba[RGBA_CHANNEL(3)] = node->peakAlpha * (node->initialLife - node->life) / node->halfLife;
         } else {
-            node->rgba[3] = node->peakAlpha * node->life / node->halfLife;
+            node->rgba[RGBA_CHANNEL(3)] = node->peakAlpha * node->life / node->halfLife;
         }
         node->sizeX = node->sizeY =
             node->size + ((node->endSize - node->size) * (f32)(node->initialLife - node->life)) / (f32)node->initialLife;
@@ -2220,7 +2231,7 @@ BOOL updateAndDrawFadingFlares(u8* arg) {
     do {
         if (g_System.animationsFrozen == 0) {
             node->life -= (node->life > 0) & (g_System.animationsFrozen == 0);
-            node->rgba[3] -= node->peakAlpha / node->initialLife;
+            node->rgba[RGBA_CHANNEL(3)] -= node->peakAlpha / node->initialLife;
             node->sizeX = node->sizeY =
                 (node->endSize - node->size) * ((f32)(node->initialLife - node->life) / (f32)node->initialLife) + node->size;
         }
@@ -2373,8 +2384,8 @@ BOOL updateAndDrawPeachStarEffect(u8* group) {
         }
         node->remaining -= 1;
         stepDrift(node);
-        if (node->remaining <= emitter->fadeAge && (u8)node->dcolor[3] == 0) {
-            node->dcolor[3] = -0x100 / node->remaining;
+        if (node->remaining <= emitter->fadeAge && (u8)node->dcolor[RGBA_CHANNEL(3)] == 0) {
+            node->dcolor[RGBA_CHANNEL(3)] = -0x100 / node->remaining;
         }
     } while ((node = node->next) != NULL);
 
@@ -2578,7 +2589,7 @@ BOOL updateAndDrawDaisyStarEffect(u8* group) {
         }
 
         if ((u16)(total - elapsed) < node->fadeFrames) {
-            node->color[3] = (u16)(total - elapsed) * 0xFF / node->fadeFrames;
+            node->color[RGBA_CHANNEL(3)] = (u16)(total - elapsed) * 0xFF / node->fadeFrames;
         }
         angle = (s32)(node->swirlSpeed * (f32)elapsed) & 0xFFFF;
         if (angle != 0) {
@@ -2787,10 +2798,10 @@ void initWaterSplash(WaterSplashEmitter* splash, WaterSplashParams* params, Vec*
         w = params->rippleSize[0];
         node->h = w;
         node->w = w;
-        node->color[2] = 0xFF;
-        node->color[1] = 0xFF;
-        node->color[0] = 0xFF;
-        node->color[3] = (u8)params->rippleAlpha[0];
+        node->color[RGBA_CHANNEL(2)] = 0xFF;
+        node->color[RGBA_CHANNEL(1)] = 0xFF;
+        node->color[RGBA_CHANNEL(0)] = 0xFF;
+        node->color[RGBA_CHANNEL(3)] = (u8)params->rippleAlpha[0];
         node->kind = 2;
         node->pos.x = pos->x;
         node->pos.y = base1 + -pos->y;
@@ -2816,10 +2827,10 @@ void initWaterSplash(WaterSplashEmitter* splash, WaterSplashParams* params, Vec*
         spray->tex = (u8)params->sprayTexIndex;
         spray->w = params->sprayWidth[0];
         spray->h = params->sprayHeight[0];
-        spray->color[2] = 0xFF;
-        spray->color[1] = 0xFF;
-        spray->color[0] = 0xFF;
-        spray->color[3] = (u8)params->sprayAlpha[0];
+        spray->color[RGBA_CHANNEL(2)] = 0xFF;
+        spray->color[RGBA_CHANNEL(1)] = 0xFF;
+        spray->color[RGBA_CHANNEL(0)] = 0xFF;
+        spray->color[RGBA_CHANNEL(3)] = (u8)params->sprayAlpha[0];
         spray->_4C = 1;
         spray->pos.x = params->sprayRadius * (f32)cos((radiansPerDegree * params->sprayStartAngle + (f32)i * (radiansPerDegree * (params->sprayArc / (f32)params->sprayCount)))) + pos->x;
         spray->pos.y = base + (-pos->y - spray->h * k);
@@ -2971,7 +2982,7 @@ u8 updateAndDrawWaterRipple(u8* group, u8* item) {
         GXTexCoord2f32((f32)uv[0], (f32)uv[1]);
     }
 
-    alpha = p->color[3];
+    alpha = p->color[RGBA_CHANNEL(3)];
     if (p->life - p->remaining < p->switchAge) {
         p->w += p->growA;
         p->h = p->w;
@@ -2987,7 +2998,7 @@ u8 updateAndDrawWaterRipple(u8* group, u8* item) {
     if (alpha > 0xFF) {
         alpha = 0xFF;
     }
-    p->color[3] = (u8)alpha;
+    p->color[RGBA_CHANNEL(3)] = (u8)alpha;
     p->remaining -= 1;
     return p->remaining == 0;
 }
@@ -3001,7 +3012,7 @@ u8 updateAndDrawSplashSpray(u8* group, u8* item) {
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_DSTALPHA, GX_LO_CLEAR);
     setParticleQuadSize(p->w, p->h);
     drawParticleQuad(p, emitter->texture);
-    alpha = p->color[3];
+    alpha = p->color[RGBA_CHANNEL(3)];
     if (p->life - p->remaining < p->switchAge) {
         p->w += p->growWA;
         p->h += p->growHA;
@@ -3019,7 +3030,7 @@ u8 updateAndDrawSplashSpray(u8* group, u8* item) {
     if (alpha > 255) {
         alpha = 255;
     }
-    p->color[3] = alpha;
+    p->color[RGBA_CHANNEL(3)] = alpha;
     p->remaining--;
     return p->remaining == 0;
 }
@@ -3093,7 +3104,7 @@ void spawnRadialParticles(Vec* pos, RadialParticleParams* params) {
             node->widthChange = (cLo + cRange * (f32)rand() / 32767.0f) - node->startWidth;
             node->lengthChange = (dLo + dRange * (f32)rand() / 32767.0f) - node->startLength;
             node->rgba = params->color;
-            node->startAlpha = node->color[3];
+            node->startAlpha = node->color[RGBA_CHANNEL(3)];
         } while ((node = node->next) != NULL);
     }
 }
@@ -3128,7 +3139,7 @@ BOOL updateAndDrawRadialParticles(u8* group) {
         } else if (node->remaining != 0) {
             PSVECAdd(&node->vel, &node->accel, &node->vel);
             PSVECAdd(&node->pos, &node->vel, &node->pos);
-            node->color[3] = node->startAlpha * node->remaining / node->life;
+            node->color[RGBA_CHANNEL(3)] = node->startAlpha * node->remaining / node->life;
             if (eye.z <= -1.0f) {
                 PSMTXMultVec(particleView, &node->pos, &p);
                 axis.proj.x = eye.x * p.z / eye.z;
@@ -3360,15 +3371,15 @@ BOOL updateAndDrawRotatingParticles(u8* group) {
                     node->angle = node->angle - 2048.0f;
                 }
                 if (node->remaining < node->fadeOutFrames) {
-                    a = node->color[3] - node->fadeOutStep;
+                    a = node->color[RGBA_CHANNEL(3)] - node->fadeOutStep;
                     /* clamp to zero, same as if (a < 0) a = 0 */
-                    node->color[3] = a & ~(a >> 31);
-                } else if (node->fadeInStep != 0 && node->color[3] < node->peakAlpha) {
-                    a = node->color[3] + node->fadeInStep;
+                    node->color[RGBA_CHANNEL(3)] = a & ~(a >> 31);
+                } else if (node->fadeInStep != 0 && node->color[RGBA_CHANNEL(3)] < node->peakAlpha) {
+                    a = node->color[RGBA_CHANNEL(3)] + node->fadeInStep;
                     if (a > node->peakAlpha) {
                         a = node->peakAlpha;
                     }
-                    node->color[3] = a;
+                    node->color[RGBA_CHANNEL(3)] = a;
                 }
             }
 
@@ -3521,9 +3532,9 @@ void spawnFirework(Vec* from, Vec* to, FireworkParams* params, FireworkPoint* pa
                 light->_25 = 1;
             }
             if (colors != NULL) {
-                *(u32*)light->color = colors[point->color];
+                *(u32*)light->color = BE32(colors[point->color]);
             } else {
-                *(u32*)light->color = NIBBLES_TO_BYTES(point->color);
+                *(u32*)light->color = BE32(NIBBLES_TO_BYTES(point->color));
             }
             channel = light->color[0] + params->flashColorAdd;
             if (channel > 0xFF) {
@@ -3577,7 +3588,7 @@ void spawnFirework(Vec* from, Vec* to, FireworkParams* params, FireworkPoint* pa
             } else {
                 node->rgba = NIBBLES_TO_BYTES(point->color);
             }
-            node->color[3] = params->startAlpha;
+            node->color[RGBA_CHANNEL(3)] = params->startAlpha;
             node->fadeStep = params->fadeStep;
             node->life = (params->startAlpha + params->fadeStep - 1) / params->fadeStep;
             trailLength = params->trailLength;
@@ -3735,7 +3746,7 @@ BOOL updateAndDrawFirework(u8* arg) {
                 }
                 PSMTXMultVec(particleView, &pos, pt);
                 pt++;
-                color.bytes[3] = p->color[3] * (p->filled - 1 - n) / p->filled;
+                color.bytes[RGBA_CHANNEL(3)] = p->color[RGBA_CHANNEL(3)] * (p->filled - 1 - n) / p->filled;
                 *colors++ = color.rgba;
                 *width++ = halfWidth * (p->filled - 1 - n) / p->filled;
             }
@@ -3800,10 +3811,10 @@ BOOL updateAndDrawFirework(u8* arg) {
             GXTexCoord2f32(1.0f, 0.0f);
             if (spawn && e->batch == i % e->batchCount && g_System.animationsFrozen == 0) {
                 PSVECScale(&p->vel, -1.0f, &eye);
-                color.bytes[3] = 0;
-                color.bytes[0] = e->baseColor + e->colorScale * p->color[0] / 255;
-                color.bytes[1] = e->baseColor + e->colorScale * p->color[1] / 255;
-                color.bytes[2] = e->baseColor + e->colorScale * p->color[2] / 255;
+                color.bytes[RGBA_CHANNEL(3)] = 0;
+                color.bytes[RGBA_CHANNEL(0)] = e->baseColor + e->colorScale * p->color[RGBA_CHANNEL(0)] / 255;
+                color.bytes[RGBA_CHANNEL(1)] = e->baseColor + e->colorScale * p->color[RGBA_CHANNEL(1)] / 255;
+                color.bytes[RGBA_CHANNEL(2)] = e->baseColor + e->colorScale * p->color[RGBA_CHANNEL(2)] / 255;
                 e->sparkParams->color = color.rgba;
                 spawnParticleBurst(&pos, &eye, e->sparkParams, PARTICLE_GROUP_TYPE_BURST);
                 burstGroup = findGroupAfter(NULL, PARTICLE_GROUP_TYPE_BURST);
@@ -3822,11 +3833,11 @@ BOOL updateAndDrawFirework(u8* arg) {
                     p->life = 0;
                 } else {
                     pushRibbon(p, &pos);
-                    alpha = p->color[3] - p->fadeStep;
+                    alpha = p->color[RGBA_CHANNEL(3)] - p->fadeStep;
                     if (alpha < 0) {
                         alpha = 0;
                     }
-                    p->color[3] = alpha;
+                    p->color[RGBA_CHANNEL(3)] = alpha;
                     p->life--;
                 }
             }
@@ -3971,7 +3982,7 @@ BOOL updateAndDrawChargeParticles(u8* group) {
                 if (alpha > node->peakAlpha) {
                     alpha = node->peakAlpha;
                 }
-                node->color[3] = (s32)((f32)alpha * emitter->alphaScale);
+                node->color[RGBA_CHANNEL(3)] = (s32)((f32)alpha * emitter->alphaScale);
                 GXBegin(GX_QUADS, GX_VTXFMT0, 4);
                 GXPosition3f32(eye.x - node->halfSize, eye.y - node->halfSize, eye.z);
                 GXColor1u32(node->rgba);

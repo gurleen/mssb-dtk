@@ -1213,7 +1213,12 @@ void soundControl(void) {
             track = MUSIC_TRACK_MINIGAME_START;
         } else {
             // BUG: track is still MUSIC_TRACK_NONE here, so this reads the byte two before sequenceMix.
+#ifdef __MWERKS__
             sndSeqVolume(sequenceMix[track * 2], 0xF, sound_crowd_EffectsStruct.musicSeq, SND_SEQVOL_CONTINUE);
+#else
+            // The byte there is near the end of toyFieldSoundEffectReverb, and it is 0.
+            sndSeqVolume(0, 0xF, sound_crowd_EffectsStruct.musicSeq, SND_SEQVOL_CONTINUE);
+#endif
             if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
                 if ((s8)g_Minigame.starDashStarHolder >= 0) {
                     hold = TRUE;

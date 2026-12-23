@@ -23,21 +23,21 @@ typedef enum _TWO_CHARACTER_LOAD_STEP {
 
 
 // .text:0x000910AC size:0x48
-int soundBank_pushMatchGroups(void) {
+int soundBank_pushMatchGroups(u8* step) {
     pushSoundGroup(SOUND_GROUP_MATCH, audioFileDescriptors.files[SOUND_FILE_MATCH]);
     pushSoundGroup(SOUND_GROUP_MATCH_SONGS, audioFileDescriptors.files[SOUND_FILE_MATCH]);
     return 0;
 }
 
 // .text:0x00091064 size:0x48
-int soundBank_pushPracticeGroups(void) {
+int soundBank_pushPracticeGroups(u8* step) {
     pushSoundGroup(SOUND_GROUP_MATCH, audioFileDescriptors.files[SOUND_FILE_PRACTICE]);
     pushSoundGroup(SOUND_GROUP_PRACTICE_SONGS, audioFileDescriptors.files[SOUND_FILE_PRACTICE]);
     return 0;
 }
 
 // .text:0x00090F48 size:0x11C
-int soundBank_pushCharacterGroup(void) {
+int soundBank_pushCharacterGroup(u8* step) {
     s32 charId;
     s32 id;
     s32 slot;
@@ -272,7 +272,7 @@ void soundBank_unloadMatchGroups(void) {
 }
 
 // .text:0x00090798 size:0x84
-int soundBank_pushStadiumGroup(void) {
+int soundBank_pushStadiumGroup(u8* step) {
     s32 idx = ((g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) ? STADIUM_ID_TOY_FIELD : g_d_GameSettings.StadiumID) + SOUND_FILE_STADIUM_BASE;
     s32 slot = (g_d_GameSettings.GameModeSelected == GAME_TYPE_TOY_FIELD) ? STADIUM_ID_TOY_FIELD : g_d_GameSettings.StadiumID;
 
@@ -281,7 +281,7 @@ int soundBank_pushStadiumGroup(void) {
 }
 
 // .text:0x00090764 size:0x34
-int soundBank_pushMinigameGroup(void) {
+int soundBank_pushMinigameGroup(u8* step) {
     pushSoundGroup(SOUND_GROUP_MINIGAME, audioFileDescriptors.files[SOUND_FILE_MINIGAME]);
     return 0;
 }

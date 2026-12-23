@@ -283,7 +283,7 @@ inline void camLoadView(CamFixedView* view) {
     g_pCamera->zoom = view->zoom;
 }
 
-void inline camera_setEyeAndTarget(Vec* offset, f32 cosYaw, f32 sinYaw);
+static inline void camera_setEyeAndTarget(Vec* offset, f32 cosYaw, f32 sinYaw);
 
 #define CAM_AIM_CALCULATE(pitch, radius, sinPitch, yaw, sinYaw, cosYaw, offset) \
     do { \
@@ -456,7 +456,7 @@ void camera_applyToViewport(void) {
     }
 }
 
-void inline camera_setEyeAndTarget(Vec* offset, f32 cosYaw, f32 sinYaw) {
+static inline void camera_setEyeAndTarget(Vec* offset, f32 cosYaw, f32 sinYaw) {
     VEC_COPY(&g_pCamera->prevEye, &g_pCamera->eye);
 
     g_pCamera->viewEye.x += cosYaw * g_pCamera->moveForward;
@@ -1801,6 +1801,7 @@ int camera_getMinigameSceneOffset(void) {
         case MINI_GAME_ID_STAR_DASH:
             return 1;
     }
+    MISSING_RETURN(0);
 }
 
 // .text:0x00016328 size:0x180 mapped:0x806553BC

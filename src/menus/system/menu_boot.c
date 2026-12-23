@@ -162,7 +162,7 @@ void menuRel_bootStep(void) {
     switch (step) {
     case BOOT_STEP_LOAD_SOUNDS:
         menuRelBootStartTick = OSGetTick();
-        startAudioFileLoaderTask(2, (void *)pushMenuSongsSoundGroup);
+        startAudioFileLoaderTask(2, pushMenuSongsSoundGroup);
         BOOT_STEP(node) = BOOT_STEP_WAIT_SOUNDS;
         /* fall through */
     case BOOT_STEP_WAIT_SOUNDS:

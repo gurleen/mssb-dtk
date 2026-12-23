@@ -52,7 +52,7 @@ s32 takePeteyHitByPitch(BOOL clear);
 void updateKnockbackDust(s32 index);
 void startKnockbackDust(s32 index);
 void setEffectTexture(void* texture);
-void runAnimEffectOfType(s32 type, CharacterModel* obj, s32 b, s32 c);
+void runAnimEffectOfType(s32 type, CharacterModel* obj, s32 b, s32 c, f32 frame);
 void runAnimEffect(CharacterModel* obj, s32 index, s32 surface, f32 frame);
 
 #endif // !__EFFECTS_HAND_FOOT_EFFECTS_H_

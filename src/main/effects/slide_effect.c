@@ -28,7 +28,7 @@ RotatingParticleParams runGrassParams = { NULL, 29, 15, { 10, 20 }, { 20000, 210
 
 #define SLIDE_ANGLE(obj) ((s32)(0.5f + (1024.0f * (obj)->rotation.y) / 3.1415927f))
 
-void spawnFootstepDust(CharacterModel* obj, int unused, u32 surface) {
+void spawnFootstepDust(CharacterModel* obj, int unused, u32 surface, f32 frame) {
     Vec dir;
     Vec pos;
     ParticleBurstParams* burst;

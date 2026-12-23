@@ -45,7 +45,11 @@ static struct {
 } crowdTextureSwapFunc;
 StadiumDetails g_StadiumDetails;
 // The call here tests the whole register, not the u8 that isDiscErrorActive returns.
+#ifdef __MWERKS__
 #define IS_DISC_ERROR_ACTIVE ((void* (*)(void))isDiscErrorActive)
+#else
+#define IS_DISC_ERROR_ACTIVE isDiscErrorActive
+#endif
 static const GXColor fogBlack = {0, 0, 0, 0};
 #define STADIUM_EXTRA_VIEW_COUNT 0
 typedef struct {
@@ -124,7 +128,7 @@ typedef struct {
 
 typedef struct {
     u32 tag;
-    void (*draw)(void);
+    void (*draw)(void* node);
 } StadiumDrawCallback;
 
 typedef struct {
@@ -393,7 +397,7 @@ s16 rebaseStadiumPointerTable(void* base, void*** tableOut) {
     cursor = *tableOut = table;
 
     for (remaining = count; remaining >= 0; remaining--) {
-        *cursor = (u8*)((u32)*cursor + (u32)base);
+        *cursor = (u8*)((uptr)*cursor + (uptr)base);
         cursor++;
     }
 
@@ -545,7 +549,7 @@ void updateStadiumCrowdTextures(void* context) {
 }
 
 // .text:0x00005BF0 size:0x78 mapped:0x80644C84
-void setStadiumFog(void) {
+void setStadiumFog(void* node) {
     StadiumFogSettings* fog = STADIUM_DRAW_STATE->settings.fog;
     GXColor color;
     if (crowdTextureSwapFunc.func != NULL) {
@@ -784,7 +788,7 @@ void drawStadiumScoreDigits(GXTexObj* texture, s16 x, s16 y, s16 value, u8 digit
 
 // .text:0x00004A38 size:0x558 mapped:0x80643ACC
 void drawInningScores(u8 stadium) {
-    GXTexObj texture; // BUG: never given an image, so the digits are drawn from an uninitialised GXTexObj.
+    GXTexObj texture UNSET({ 0 }); // BUG: never given an image, so the digits are drawn from an uninitialised GXTexObj.
     GXColor colors[NUM_STADIUMS][2] = {
         {{0x66, 0x66, 0x66, 0xFF}, {0, 0, 0, 0xFF}},
         {{0x66, 0x66, 0x66, 0xFF}, {0, 0, 0, 0xFF}},
@@ -1073,7 +1077,7 @@ void drawStadiumTextureRectFixed(void* textureRecord, s16 left, s16 top, s16 rig
 // .text:0x00003904 size:0x2E4 mapped:0x80642998
 void drawStadiumAtlasText(s16 x, s16 y, int textIndex, const GXColor* foreground,
                   const GXColor* background, u8 alternate) {
-    GXTexObj texture; // BUG: never given an image, as in drawInningScores.
+    GXTexObj texture UNSET({ 0 }); // BUG: never given an image, as in drawInningScores.
     s16 column;
     s16 row;
     s16 cellWidth;
@@ -1134,7 +1138,7 @@ void queueStadiumObjectDraw(void (*func)(Mtx view, int flag, u32 pass)) {
     queuedStadiumObjectDraw[drawBufferIndex] = func;
 }
 
-void drawQueuedStadiumObjects(void) {
+void drawQueuedStadiumObjects(void* node) {
     int slot = !drawBufferIndex;
     if (queuedStadiumObjectDraw[slot] != 0) {
         int mode = getScissorMode() - 1;

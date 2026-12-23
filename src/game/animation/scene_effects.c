@@ -71,10 +71,12 @@
 
 /* MSL declares fabs as an inline function; stl/math.h maps it straight onto the
  * __fabs intrinsic, which allocates registers differently. */
+#ifdef __MWERKS__
 #undef fabs
 static inline f64 fabs(f64 x) {
     return __fabs(x);
 }
+#endif
 
 SceneFx g_SceneEffects;
 typedef struct _SceneParticle {
@@ -1199,7 +1201,7 @@ void batterSwingTrail_stop(void) {
 }
 
 // .text:0x000C0134 size:0x63C mapped:0x806FF1C8
-int batterSwingTrail_draw(void) {
+int batterSwingTrail_draw(u8* group) {
     Vec spline[2][48];
     Vec off[2];
     Vec tmp;
@@ -2181,7 +2183,7 @@ void stadiumStar_installDrawHooks(void) {
 }
 
 // .text:0x000BD80C size:0xCC mapped:0x806FC8A0
-void stadiumStar_setTransforms(int tick) {
+void stadiumStar_setTransforms(MtxPtr view) {
     SceneStarMarker* star;
     int i;
 
@@ -2196,12 +2198,12 @@ void stadiumStar_setTransforms(int tick) {
                                hugeAnimStruct.lights[1], hugeAnimStruct.lights[2], hugeAnimStruct.lights[3]);
         }
     }
-    updateActorObjectTable(hugeAnimStruct.actorTables[4], (MtxPtr)tick); // callers pass a frame count, not a matrix
+    updateActorObjectTable(hugeAnimStruct.actorTables[4], view);
 }
 
 // .text:0x000BD7DC size:0x30 mapped:0x806FC870
-void stadiumStar_draw(int group) {
-    drawActorObjectTable(hugeAnimStruct.actorTables[4], (MtxPtr)group);
+void stadiumStar_draw(MtxPtr view) {
+    drawActorObjectTable(hugeAnimStruct.actorTables[4], view);
 }
 
 // .text:0x000BD7D8 size:0x4 mapped:0x806FC86C
@@ -2788,8 +2790,8 @@ void updateSceneEffects(void) {
         minigameWinnerSpotlight_queue(g_SceneEffects.winnerSpotlightSlots[0], g_SceneEffects.winnerSpotlightSlots[1], g_SceneEffects.winnerSpotlightSlots[2], g_SceneEffects.winnerSpotlightSlots[3], g_SceneEffects.winnerSpotlightSlots[4]);
     }
     actorFx_queueFrameReset();
-    setAnimEventOneShotHook((void*)actorFx_onAnimEventOneShot);
-    setAnimEventLoopHook((void*)actorFx_onAnimEventLoop);
+    setAnimEventOneShotHook((EffectHook)actorFx_onAnimEventOneShot);
+    setAnimEventLoopHook((EffectHook)actorFx_onAnimEventLoop);
     if (marioHandOnFire_endFireAnimation(TRUE)) {
         animatePitchersHandOnFire();
 #if VERSION >= VERSION_JP // the demos have no sound for Mario's hand catching fire
@@ -2854,13 +2856,13 @@ void screenParticles_respawn(SceneParticle* p) {
     p->rotSpeedY = speed * ((f32)rand() / 32767.0f);
     p->rotSpeedZ = speed * ((f32)rand() / 32767.0f);
     // BUG: the front colour's red is never set here, unlike the back colour's.
-    p->colorBackRGBA[3] = 0xFF;
-    p->colorFrontRGBA[3] = 0xFF;
-    p->colorFrontRGBA[1] = base + rand() % range;
-    p->colorFrontRGBA[2] = base + rand() % range;
-    p->colorBackRGBA[0] = base + rand() % range;
-    p->colorBackRGBA[1] = base + rand() % range;
-    p->colorBackRGBA[2] = base + rand() % range;
+    p->colorBackRGBA[RGBA_CHANNEL(3)] = 0xFF;
+    p->colorFrontRGBA[RGBA_CHANNEL(3)] = 0xFF;
+    p->colorFrontRGBA[RGBA_CHANNEL(1)] = base + rand() % range;
+    p->colorFrontRGBA[RGBA_CHANNEL(2)] = base + rand() % range;
+    p->colorBackRGBA[RGBA_CHANNEL(0)] = base + rand() % range;
+    p->colorBackRGBA[RGBA_CHANNEL(1)] = base + rand() % range;
+    p->colorBackRGBA[RGBA_CHANNEL(2)] = base + rand() % range;
 }
 
 // .text:0x000BB07C size:0xE0 mapped:0x806FA110

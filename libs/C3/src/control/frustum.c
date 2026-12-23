@@ -1,4 +1,5 @@
 #include "C3/control/frustum.h"
+#include "Dolphin/mtxext.h"
 
 u8 cullBoxEdges[12][2] = {
     {0, 1}, {1, 2}, {2, 3}, {3, 0}, {4, 5}, {5, 6},

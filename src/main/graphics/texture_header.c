@@ -9,10 +9,10 @@ void convertTextureHeader(void* tex) {
     i = 0;
     while (i < ((TextureHeader*)tex)->count) {
         if (entry->pixels != NULL) {
-            entry->pixels = (void*)((u32)tex + (u32)entry->pixels);
+            entry->pixels = (void*)((uptr)tex + (uptr)entry->pixels);
         }
         if (entry->tlut != NULL) {
-            entry->tlut = (void*)((u32)tex + (u32)entry->tlut);
+            entry->tlut = (void*)((uptr)tex + (uptr)entry->tlut);
         }
         entry++;
         entry->index = i;

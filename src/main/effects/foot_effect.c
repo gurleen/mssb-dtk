@@ -1,6 +1,7 @@
 #include "mssbTypes.h"
 #include "Dolphin/vec.h"
 #include "stl/math.h"
+#include "string.h"
 #include "main/effects/dust.h"
 #include "main/effects/hand_foot_effects.h"
 #include "main/model/character_model.h"
