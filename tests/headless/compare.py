@@ -3,7 +3,12 @@
 
     python3 tests/headless/compare.py build/reference/dump.jsonl build/headless/dump.jsonl [--context N] [--ignore REGEX] [--all]
 
-Prints every field that differs in the first frame with a difference, and those fields in the frames before it. It also lists
+    python3 tests/headless/compare.py build/reference/a.hash build/headless/a.hash
+    python3 tests/headless/compare.py build/reference/a.state build/headless/a.state [--symbol NAME]
+
+The first form takes files of --dump, the second of --state-hash and the third of --state-dump.
+
+For --dump: prints every field that differs in the first frame with a difference, and those fields in the frames before it. It also lists
 which fields part later, by frame: with one cause they follow from the first. Exits with 1 when the dumps differ.
 A dump that ends earlier is compared as far as it goes.
 """
@@ -16,6 +21,8 @@ import re
 import struct
 import sys
 from itertools import zip_longest
+
+import state
 
 HERE = Path(__file__).resolve().parent
 
@@ -53,6 +60,41 @@ def differences(expected, actual, kinds, ignore):
     return sorted(found, key=lambda item: (order.get(item[0], len(order)), item[1] or 0))
 
 
+def show_hashes(expected, actual, everything):
+    last, found = state.compare_hashes(expected, actual)
+    if not found:
+        print(f"all variables are equal in {last} video frames")
+        return 0
+    order = sorted(found.items(), key=lambda item: item[1][0])
+    print(f"{len(found)} variables differ in {last} video frames, first in retrace {order[0][1][0]}:")
+    for key, (first, count) in order[:None if everything else 40]:
+        print(f"  from retrace {first}, in {count} of them: {key}")
+    if len(order) > 40 and not everything:
+        print(f"  and {len(order) - 40} more (--all)")
+    print(f"For their members: run both programs again with --state-dump {order[0][1][0]}:FILE and compare the two files.")
+    return 1
+
+
+def show_dumps(expected, actual, layout, symbol, everything):
+    count = collections.Counter()
+    for key, member, offset, a, b in state.compare_dumps(expected, actual, state.Layout(layout), symbol):
+        count[key] += 1
+        if count[key] <= 12 or everything or symbol:
+            print(f"  {key}{member} (+0x{offset:X}): expected {a}, got {b}")
+        elif count[key] == 13:
+            print(f"  {key}: and more (--symbol {key})")
+    print(f"{sum(count.values())} numbers differ in {len(count)} variables")
+    return int(bool(count))
+
+
+def suggest(expected, actual, layout):
+    """Print entries for state_ignore.json where the bytes of both sides suggest another type than the C code has."""
+    layout = state.Layout(layout)
+    left, right = (json.loads(Path(path).read_text())["variables"] for path in (expected, actual))
+    for key, member, first, count, kind in state.other_types(left, right, layout):
+        print(json.dumps({"variable": f"{key}{member}" if member else f"{key}+0x{first:X},{count}", "as": kind, "reason": "TODO"}) + ",")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Find the first difference between two state dumps.")
     parser.add_argument("expected", type=Path)
@@ -61,7 +103,18 @@ def main():
     parser.add_argument("--context", type=int, default=3, help="frames to show before the difference (default 3)")
     parser.add_argument("--ignore", help="leave out the fields whose names match this regular expression")
     parser.add_argument("--all", action="store_true", help="read on to the end and list every field that ever differs")
+    parser.add_argument("--symbol", help="for --state-dump files: show all of this variable's differences, and no other's")
+    parser.add_argument("--layout", type=Path, default=HERE.parents[1] / "build/headless/state_layout.json", help="for --state-dump files")
+    parser.add_argument("--suggest", action="store_true", help="for --state-dump files: print entries for state_ignore.json that would explain differences")
     args = parser.parse_args()
+    with open(args.expected) as file:
+        start = file.read(300)
+    if start.startswith('{"signature"'):
+        if args.suggest:
+            return suggest(args.expected, args.actual, args.layout)
+        if '"retrace"' in start:
+            return show_dumps(args.expected, args.actual, args.layout, args.symbol, args.all)
+        return show_hashes(args.expected, args.actual, args.all)
     kinds = {field["name"]: field["type"] for field in json.loads(args.fields.read_text())}
     ignore = re.compile(args.ignore) if args.ignore else None
 

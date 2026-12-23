@@ -97,7 +97,7 @@ static void decompress(const AssetLoadInstructions* file, const u8* source, u8* 
 
 /* ---- Loader ---- */
 
-#define COMPRESSED_BUFFER_SIZE 0x200000
+#define COMPRESSED_BUFFER_SIZE 0x800000
 
 static void readDisc(void* destination, u32 offset, u32 size) {
     if (hostReadFile(g_DiskLoader.entryNum, offset, destination, size) != size) {

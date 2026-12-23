@@ -7,8 +7,9 @@
 # (ninja) extracts from the game into build/GYQE01/include.
 #
 # Usage:
-#   python3 tools/build_headless.py [--debug]
+#   python3 tools/build_headless.py [--build DIR] [--debug]
 #
+# --build puts the result elsewhere than in build/headless, and "run.mjs --build DIR" runs it.
 # --debug reports undefined behaviour that UBSan finds, once for each place. It does not fuse
 #   multiply-adds, so its results drift away from the console's.
 # CLANG and WASM_LD override the tools. WASM_LD may be the zig executable.
@@ -26,6 +27,7 @@ import subprocess
 import sys
 
 from check_portable import FLAGS, MODULES, ROOT, sources
+import gen_state_layout
 import multiply_add
 
 OUTPUT = ROOT / "build/headless"
@@ -52,6 +54,15 @@ def run(command, name, text=None):
     return result.stdout
 
 
+def keep_statics(text):
+    """Name every static variable in llvm.compiler.used. Otherwise the optimiser splits, shrinks or drops some of them, and
+    they could not be compared with the original's."""
+    names = re.findall(r"^@(\S+) = internal (?:unnamed_addr )?global ", text, re.M)
+    if names and "@llvm.compiler.used" not in text:
+        text += f"\n@llvm.compiler.used = appending global [{len(names)} x ptr] [{', '.join('ptr @' + n for n in names)}], section \"llvm.metadata\"\n"
+    return text
+
+
 def compile_unit(source, output, extra, debug):
     """Compile a C file to an object. LLVM's text form lies between, for multiply_add to change."""
     module = source.parts[1] if source.parts[0] == "src" and source.parts[1] in MODULES else None
@@ -74,7 +85,7 @@ def compile_unit(source, output, extra, debug):
     else:
         text = run([clang, *front, "-O1", "-Xclang", "-disable-llvm-passes", *emit, str(source)], source)
         optimise = [clang, *flags, "-O1", "-finline-functions", "-mllvm", "-sink-common-insts=false", "-Wno-override-module", *emit, "-x", "ir", "-"]
-        text = multiply_add.fuse(run(optimise, source, multiply_add.mark(text)))
+        text = multiply_add.fuse(run(optimise, source, multiply_add.mark(keep_statics(text))))
     if source.parts[0] == "src" and (f"define hidden void @{FRAME}(" in text or f"define void @{FRAME}(" in text):
         text = re.sub(rf"^(define (?:hidden )?void )@{FRAME}\(", r"\1@gameSimulate1Frame(", text, flags=re.M)
         text += f"\ndeclare void @{FRAME}()\n"
@@ -85,15 +96,19 @@ def compile_unit(source, output, extra, debug):
 
 
 def symbols(map_file):
-    """Read the address and size of every variable from the linker's map. A static has the name of its section."""
+    """Read the address and size of every variable from the linker's map. A static has the name of its section. Of a variable
+    that several files define (COMMON in types.h) the map has all copies, but names the symbol only under the one in use."""
     found, module = {}, "main"
-    for line in map_file.read_text().splitlines():
+    lines = map_file.read_text().splitlines()
+    for line, following in zip(lines, [*lines[1:], ""]):
         match = re.match(r"\s*([0-9a-f]+)\s+[0-9a-f]+\s+([0-9a-f]+)\s+(\S.*)$", line)
         if not match:
             continue
         section = re.match(r"(\S+?):\(\.(?:data|bss|rodata)\.(\S+)\)$", match[3])
         if section:
             path, name = section.groups()
+            if following.split()[-1:] != [name]:
+                continue
             module = next((m for m in MODULES if f"/src.{m}." in path), "main" if "/src.main." in path else "platform")
             unit = Path(path).stem
             found.setdefault(module, {}).setdefault(name, []).append([int(match[1], 16), int(match[2], 16), unit])
@@ -102,13 +117,15 @@ def symbols(map_file):
 
 def main():
     parser = argparse.ArgumentParser(description="Build the game without a console.")
+    parser.add_argument("--build", type=Path, default=OUTPUT)
     parser.add_argument("--debug", action="store_true")
     args = parser.parse_args()
     if not EXTRACTED.exists():
         raise SystemExit("Run ninja first: it extracts headers from the game.")
 
     # Two builds at the same time each have their own directory. The last one stays.
-    work = OUTPUT / f"build-{os.getpid()}"
+    output = args.build.resolve()
+    work = output / f"build-{os.getpid()}"
     atexit.register(shutil.rmtree, work, ignore_errors=True)
     objects = work / "obj"
     objects.mkdir(parents=True)
@@ -135,10 +152,11 @@ def main():
          "-z", "stack-size=1048576", f"--Map={map_file}", "--error-limit=0", "-o", str(module), *map(str, linked)], "wasm-ld")
     found = symbols(map_file)
     (work / "symbols.json").write_text(json.dumps(found, separators=(",", ":")))
-    shutil.rmtree(OUTPUT / "obj", ignore_errors=True)
+    gen_state_layout.generate(work)
+    shutil.rmtree(output / "obj", ignore_errors=True)
     for file in work.iterdir():
-        file.replace(OUTPUT / file.name)
-    print(f"{(OUTPUT / module.name).relative_to(ROOT)}: {len(jobs)} files, {sum(map(len, found.values()))} variables", file=sys.stderr)
+        file.replace(output / file.name)
+    print(f"{output / module.name}: {len(jobs)} files, {sum(map(len, found.values()))} variables", file=sys.stderr)
 
 
 if __name__ == "__main__":

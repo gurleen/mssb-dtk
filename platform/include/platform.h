@@ -11,6 +11,9 @@ HOST(report) void hostReport(const char* text, u32 length);
 HOST(panic) _Noreturn void hostPanic(const char* text, u32 length);
 /* Copies a part of a file on the disc into memory. Returns the bytes copied. */
 HOST(readFile) u32 hostReadFile(s32 entry, u32 offset, void* destination, u32 size);
+/* Fills in the ports that have a controller, as they are before PADClamp, and sets their err to PAD_ERR_NONE.
+ * status points to four PADStatus of 12 bytes. Returns PADRead's result: the top bit for port 0, the next for port 1, and so on. */
+HOST(readPads) u32 hostReadPads(void* status);
 /* A retrace has passed. The host ends the run here by throwing. */
 HOST(retrace) void hostRetrace(u32 count);
 /* simulate1FrameOfTheGame has returned. */

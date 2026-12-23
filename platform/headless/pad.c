@@ -1,4 +1,4 @@
-/* Controllers: all four ports are empty. */
+/* Controllers. The host plays them from a script. Without one, all four ports are empty. */
 #include "platform.h"
 #include "Dolphin/pad.h"
 #include "Dolphin/si.h"
@@ -14,5 +14,5 @@ u32 PADRead(PADStatus* status) {
     for (int i = 0; i < PAD_CHANMAX; i++) {
         status[i].err = PAD_ERR_NO_CONTROLLER;
     }
-    return 0;
+    return hostReadPads(status);
 }

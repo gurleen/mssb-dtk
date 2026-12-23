@@ -8,6 +8,7 @@
 #include <math.h>
 #include <signal.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 typedef uint8_t u8;
@@ -527,4 +528,59 @@ int unpack(const u8* in, u32 inSize, u8* out, u32 outSize, u32 distanceBits, u32
         for (; length != 0; length--, position++) out[position] = out[position - distance];
     }
     return 1;
+}
+
+/* ---- The state of all variables: see state.py ---- */
+
+typedef struct { u32 address, size, runs, runCount, old, hash, known; } Variable;
+enum { POINTER = 100, BIT_FIELD = 101, ANY = 102 };
+
+/* Write a variable's bytes in the form that state.mjs makes of the C build's too. out needs size rounded up to 4. */
+void commonForm(const Variable* v, const u32* runs, u8* out) {
+    const u8* in = ram + (v->address - 0x80000000u);
+
+    memset(out, 0, (v->size + 3) & ~3u);
+    for (const u32* run = runs + 3 * v->runs; run < runs + 3 * (v->runs + v->runCount); run += 3) {
+        u32 offset = run[1], count = run[2];
+        if (run[0] == POINTER) {
+            for (u32 i = 0; i < count; i++) out[offset + 4 * i + 3] = load(in + offset + 4 * i, 4) != 0;
+        } else if (run[0] == BIT_FIELD) {
+            for (u32 bit = offset; bit < offset + count; bit++) out[bit / 8] |= in[bit / 8] & 0x80 >> bit % 8;
+        } else {
+            memcpy(out + offset, in + offset, (run[0] == ANY ? 4 : run[0]) * count); /* ANY: compare.py looks at both sides */
+        }
+    }
+}
+
+/* Write " number:hash" for each variable from first to last whose hash is new. Words of kind ANY are not in the hash: a changed
+ * one is written as " number+offset=word". */
+void hashState(Variable* table, u32 first, u32 last, const u32* runs, u8* old, char* text) {
+    static u32 common[0x200000 / 4];
+
+    for (u32 i = first; i < last; i++) {
+        Variable* v = &table[i];
+        const u8* now = ram + (v->address - 0x80000000u);
+        if (v->known && memcmp(now, old + v->old, v->size) == 0) continue;
+        commonForm(v, runs, (u8*)common);
+        for (const u32* run = runs + 3 * v->runs; run < runs + 3 * (v->runs + v->runCount); run += 3) {
+            if (run[0] != ANY) continue;
+            for (u32 offset = run[1]; offset < run[1] + 4 * run[2]; offset += 4) {
+                if (!v->known || memcmp(now + offset, old + v->old + offset, 4) != 0) {
+                    text += sprintf(text, " %x+%x=%x", i, offset, load(now + offset, 4));
+                }
+                memset((u8*)common + offset, 0, 4);
+            }
+        }
+        memcpy(old + v->old, now, v->size);
+        u32 hash = v->size;
+        for (u32 word = 0; word < (v->size + 3) / 4; word++) {
+            hash = (hash ^ common[word]) * 0x9E3779B1u;
+            hash ^= hash >> 15;
+        }
+        if (v->known && hash == v->hash) continue;
+        v->hash = hash;
+        v->known = 1;
+        text += sprintf(text, " %x:%08x", i, hash);
+    }
+    *text = 0;
 }

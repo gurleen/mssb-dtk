@@ -1,9 +1,18 @@
 #!/usr/bin/env node
 // Runs build/headless/game.wasm (tools/build_headless.py) with the files of the disc, without graphics or sound.
 //
-//   node tests/headless/run.mjs [--retraces N] [--frames N] [--dump file.jsonl] [--memory N:file] [--quiet]
+//   node tests/headless/run.mjs [--input file.pad] [--retraces N] [--frames N] [--dump file.jsonl] [--quiet] ...
 //
-// --retraces  stop after N video frames (default 3600, or no limit with --frames)
+// --input     the controllers: a script from tests/headless/scenarios
+// --driver    the controllers: a module that decides at each poll what to press (see README.md)
+// --record    write what the driver pressed as a script
+// --status    print the screen, the mode and so on each time they change
+// --print     print a variable each time it changes: module.symbol.member or module.symbol+offset:type. May be repeated.
+// --state-hash  write a hash of each variable that changes, one line per video frame, for compare.py
+// --state-dump  N:file writes all variables at video frame N
+// --build     the folder of the program (default build/headless)
+// --layout    the description of the variables (default: state_layout.json in the folder of --build)
+// --retraces  stop after N video frames (default: the script's stop, or 3600, or no limit with --frames or --driver)
 // --frames    stop after N simulated frames, counted over all matches
 // --dump      write the fields of tests/headless/state_fields.json after each simulated frame, one JSON line each
 // --memory    write the whole memory after simulated frame N
@@ -13,9 +22,12 @@
 
 import { createHash } from "node:crypto";
 import { closeSync, existsSync, openSync, readFileSync, readSync, writeFileSync, writeSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { basename, dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { Game, Player, Printer } from "./game.mjs";
+import { Script, writePads } from "./pads.mjs";
+import { Layout, Tracker } from "./state.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../..");
@@ -23,18 +35,38 @@ const { values: options } = parseArgs({
   options: {
     retraces: { type: "string" },
     frames: { type: "string", default: "Infinity" },
+    input: { type: "string" },
+    driver: { type: "string" },
+    record: { type: "string" },
+    status: { type: "boolean", default: false },
+    print: { type: "string", multiple: true, default: [] },
+    "state-hash": { type: "string" },
+    "state-dump": { type: "string", multiple: true, default: [] },
     dump: { type: "string" },
     memory: { type: "string" },
     fields: { type: "string", default: join(here, "state_fields.json") },
     build: { type: "string", default: join(root, "build/headless") },
+    layout: { type: "string" },
     quiet: { type: "boolean", default: false },
   },
 });
 
-const lastRetrace = Number(options.retraces ?? (options.frames === "Infinity" ? 3600 : Infinity));
+if (options.input && options.driver) throw new Error("--input or --driver, not both");
+let memory, retraces = 0, frames = 0, output = "", polls = 0;
+let game, printer, tracker, lastStatus;
+if (options.driver || options.status || options.print.length || options["state-hash"] || options["state-dump"].length) {
+  const layout = new Layout(options.layout ?? join(options.build, "state_layout.json"));
+  game = new Game(layout, () => memory);
+  if (options.print.length) printer = new Printer(game, options.print);
+  if (options["state-hash"] || options["state-dump"].length) {
+    tracker = new Tracker(layout, () => memory, { hashFile: options["state-hash"], dumps: options["state-dump"] });
+  }
+}
+const pads = options.input ? new Script(options.input)
+  : options.driver ? new Player(game, await import(pathToFileURL(options.driver)), basename(options.driver)) : undefined;
+const lastRetrace = Number(options.retraces ?? pads?.stop ?? (options.frames === "Infinity" && !options.driver ? 3600 : Infinity));
 const discFiles = { 1: "aaaa.dat", 2: "ZZZZ.dat" }; // the numbers are those of platform/include/platform.h
 const descriptors = {};
-let memory, retraces = 0, frames = 0, output = "";
 
 class Finished extends Error {}
 
@@ -91,10 +123,23 @@ const host = {
   },
   retrace(count) {
     retraces = count;
-    if (count >= lastRetrace) throw new Finished();
+    if (game) {
+      game.retrace = count;
+      const status = options.status && game.status();
+      if (status && status !== lastStatus) console.log(`[retrace ${count}, poll ${polls}] ${lastStatus = status}`);
+      printer?.retrace();
+      tracker?.retrace(count, game.loaderState);
+    }
+    if (count >= lastRetrace || count >= pads?.end) throw new Finished();
+  },
+  readPads(address) {
+    polls++;
+    if (game) game.poll = polls;
+    return pads ? writePads(new DataView(memory.buffer), address, pads.connected, pads.read()) : 0;
   },
   simulated() {
     frames++;
+    if (game) game.frame = frames;
     if (dump !== undefined) dumpState();
     if (options.memory?.startsWith(`${frames}:`)) {
       writeFileSync(options.memory.slice(options.memory.indexOf(":") + 1), new Uint8Array(memory.buffer));
@@ -117,6 +162,11 @@ try {
 if (dump !== undefined) {
   writeSync(dump, output);
   closeSync(dump);
+}
+tracker?.close();
+if (options.record && options.driver) {
+  pads.stop = retraces;
+  writeFileSync(options.record, pads.script()); // also after a failure: it shows how far the driver came
 }
 const hash = createHash("sha256").update(new Uint8Array(memory.buffer)).digest("hex").slice(0, 16);
 console.log(`${retraces} retraces, ${frames} simulated frames, ${((performance.now() - start) / 1000).toFixed(1)} s, memory ${hash}`);

@@ -1,0 +1,42 @@
+# Recorded from title_to_menu.mjs by run.mjs --record.
+port 0 connected
+stop 575
+135 0 START
+137 0 -
+163 0 A
+165 0 -
+273 0 RIGHT
+275 0 -
+285 0 A
+287 0 -
+302 0 LEFT
+304 0 -
+314 0 A
+316 0 -
+# RUN_MENU; mode EXHIBITION_GAME; screen MAIN_MENU, state 2; cursor EXHIBITION
+373 0 DOWN
+375 0 -
+# RUN_MENU; mode EXHIBITION_GAME; screen MAIN_MENU, state 2; cursor CHALLENGE
+391 0 DOWN
+393 0 -
+# RUN_MENU; mode EXHIBITION_GAME; screen MAIN_MENU, state 2; cursor TOY_FIELD
+409 0 DOWN
+411 0 -
+# RUN_MENU; mode EXHIBITION_GAME; screen MAIN_MENU, state 2; cursor MINIGAMES
+427 0 UP
+429 0 -
+# RUN_MENU; mode EXHIBITION_GAME; screen MAIN_MENU, state 2; cursor TOY_FIELD
+443 0 - stick 0,-80
+451 0 -
+# RUN_MENU; mode EXHIBITION_GAME; screen MAIN_MENU, state 2; cursor MINIGAMES
+459 0 - stick 0,90
+467 0 -
+# RUN_MENU; mode EXHIBITION_GAME; screen MAIN_MENU, state 2; cursor TOY_FIELD
+475 0 - stick 0,-20
+483 0 -
+# RUN_MENU; mode EXHIBITION_GAME; screen MAIN_MENU, state 2; cursor TOY_FIELD
+491 0 - stick 60,0
+499 0 -
+# RUN_MENU; mode EXHIBITION_GAME; screen MAIN_MENU, state 2; cursor TOY_FIELD
+507 0 - c 0,-80
+515 0 -

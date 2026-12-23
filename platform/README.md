@@ -21,9 +21,9 @@ node tests/headless/run.mjs             # boots to the title and plays the demo 
 | `headless/modules.c`, `module_edge.c` | Puts the variables of `menus.rel` or `game.rel` back to their first values when the game links that module | Keep. The linker must place each module's variables between its two edges |
 | `headless/mtx.c`, `estimate.c` | The matrix library, `frsqrte`, `fres` and a fused multiply-add, with the console's rounding | Keep. Use the processor's own fused multiply-add if it has one |
 | `headless/clib.c`, `calendar.c` | C library functions that the repository has only as assembly, and calendar time | Use your platform's `memcpy` and `memset`. Keep the maths |
-| `headless/os.c` | Text output, the 24 MB arena, one thread, interrupts that do nothing | Threads or fibers for the draw and movie threads |
+| `headless/os.c` | Text output, the 24 MB arena, one thread, interrupts that do nothing. A movie ends as soon as it starts | Threads or fibers for the draw and movie threads |
 | `headless/vi.c` | The clock and the retrace. Each wait for a retrace returns at once and adds one frame to the clock | Wait for the display, 60 times a second |
-| `headless/pad.c` | No controllers | Read real ones |
+| `headless/pad.c` | Asks the program around it for the four controllers. `run.mjs` answers from a script, or that there are none | Read real ones |
 | `headless/gx.c` | Remembers what the game reads back (projection, viewport, texture sizes). Drawing does nothing | The renderer. This is most of the work |
 | `headless/snd.c` | No sound starts | A sound driver |
 | `headless/card.c` | No memory card | A save file |

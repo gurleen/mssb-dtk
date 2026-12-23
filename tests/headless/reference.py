@@ -28,6 +28,9 @@ from unicorn import Uc, UC_ARCH_PPC, UC_HOOK_BLOCK, UC_HOOK_MEM_WRITE, UC_MODE_B
 from unicorn import ppc_const as ppc
 from unicorn.unicorn_py3 import unicorn as binding
 
+import pads
+import state
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CONFIG = ROOT / "config/GYQE01"
@@ -76,7 +79,7 @@ RETURNS = {
         sndSeqStop sndSeqVolume sndSetAuxProcessingCallbacks sndSetHooks sndSilence sndVolume""",
     0: """AIGetDMAStartAddr AIGetDSPSampleRate AIRegisterDMACallback AIRegisterStreamCallback ARQRemoveOwnerRequest
         CARDGetXferredBytes DVDGetCommandBlockStatus DVDGetDriveStatus GXReadGP0Metric GXReadGP1Metric GXSetDispCopyYScale
-        OSGetProgressiveMode OSGetResetButtonState OSGetResetCode OSIsThreadSuspended OSReceiveMessage OSSendMessage
+        OSGetProgressiveMode OSGetResetButtonState OSGetResetCode OSIsThreadSuspended OSReceiveMessage
         OSSignalSemaphore OSSuspendThread PPCMfhid2 VIGetDTVStatus VIGetNextField VIGetTvFormat setDiskReadTimeout
         sndAddEmitter sndAddListener sndCheckEmitter sndFXCtrl sndFXCtrl14 sndFXKeyOff sndInit sndRemoveEmitter
         sndRemoveListener sndSeqGetValid sndSeqLoop sndUpdateEmitter sndUpdateListener""",
@@ -198,7 +201,7 @@ class Console:
         self.on_before_frame = self.on_retrace = lambda: None
         self.frame_actions, self.link_actions = [], []
         self.disc = {}
-        self.watch = None
+        self.watch = self.script = self.state = None
 
     def at_frame(self, action):
         self.frame_actions.append(action)
@@ -441,6 +444,8 @@ class Console:
             if callback:
                 self.call(callback, self.retraces)
         self.report_progress()
+        if self.state:
+            self.state.retrace(self.retraces, struct.unpack_from(">H", self.ram, self["relLoaderNode"] - RAM + 0x18)[0])
         if self.retraces >= self.last_retrace:
             raise Stopped
 
@@ -472,8 +477,9 @@ class Console:
 
     def do_PADRead(self):
         address = self.argument(0) - RAM
-        self.ram[address:address + 48] = (bytes(10) + b"\xFF\0") * 4  # PAD_ERR_NO_CONTROLLER
-        return 0
+        states, motors = self.script.read() if self.script else (pads.EMPTY_PORT * 4, 0)
+        self.ram[address:address + 48] = states
+        return motors
 
     def do_ARQPostRequest(self):
         request, _, kind, _, source, destination, size = (self.argument(i) for i in range(7))
@@ -528,8 +534,20 @@ class Console:
     do_DVDGetStreamErrorStatusAsync = do_DVDCancelStreamAsync
     do_DVDGetStreamPlayAddrAsync = do_DVDCancelStreamAsync
 
-    def do_startDiskStream(self):
-        raise GameError("a movie was started")
+    def do_OSSendMessage(self):
+        """Do the work of the movie threads, as platform/headless/os.c does: a movie ends as soon as it starts."""
+        message, movie = self.argument(1), self.read32(self["currentMovie"])
+        if message == 0:  # MOVIE_MSG_OPEN: the size and the sampling of MovieDecoder.video
+            self.cpu.mem_write(movie + 0xA4, bytes((0, 16, 0, 16, 2, 2)))
+            self.cpu.mem_write(self["movieOpened"], b"\1")
+        elif message in (1, 2) and movie:  # MOVIE_MSG_PLAY, MOVIE_MSG_STOP
+            self.cpu.mem_write(movie + 0x1BA, b"\4")  # flags = MOVIE_STOPPED
+            self.write32(self["currentMovie"], 0)
+        elif message == 3:  # MOVIE_MSG_CLOSE
+            self.cpu.mem_write(self["movieOpened"], b"\0")
+        elif message == 4:  # MOVIE_MSG_QUIT
+            self.cpu.mem_write(self["movieInitialized"], b"\0")
+        return 0
 
     def read_disc(self, entry, offset, size):
         if entry not in DISC_FILES:
@@ -761,11 +779,16 @@ def set_watch(console, places):
 
 def main():
     parser = argparse.ArgumentParser(description="Run the original game without a console.")
-    parser.add_argument("--retraces", type=int, default=100000, help="stop after this many video frames")
+    parser.add_argument("--input", type=Path, metavar="FILE.pad", help="the controllers: a script from tests/headless/scenarios")
+    parser.add_argument("--retraces", type=int, help="stop after this many video frames (default: the script's stop, or 100000)")
     parser.add_argument("--frames", type=int, help="stop after this many simulated frames, counted over all matches")
     parser.add_argument("--dump", type=Path, help="write the fields after each simulated frame to this file, one JSON line each")
     parser.add_argument("--fields", type=Path, default=HERE / "state_fields.json", help="the fields for --dump")
     parser.add_argument("--memory", metavar="N:FILE", help="write the whole memory after simulated frame N")
+    parser.add_argument("--state-hash", type=Path, metavar="FILE", help="write a hash of each variable that changes, one line per video frame")
+    parser.add_argument("--state-dump", action="append", default=[], metavar="N:FILE", help="write all variables at video frame N")
+    parser.add_argument("--layout", type=Path, default=ROOT / "build/headless/state_layout.json",
+                        help="the variables for both, from tools/build_headless.py (default: build/headless/state_layout.json)")
     parser.add_argument("--quiet", action="store_true", help="leave out the game's own reports")
     parser.add_argument("--trace", metavar="N", help="write the functions that run in simulated frame N; rN: from retrace N to the next")
     parser.add_argument("--trace-file", help="where to (default build/reference/trace-N.txt)")
@@ -779,7 +802,11 @@ def main():
             print(f"SKIPPED: needs {GAME / file}")
             return 77
     console = Console(args.quiet)
-    console.last_retrace = args.retraces
+    if args.input:
+        console.script = pads.Script(args.input)
+    console.last_retrace = args.retraces or (console.script and console.script.stop) or 100000
+    if args.state_hash or args.state_dump:
+        console.state = state.Tracker(console, state.Layout(args.layout), args.state_hash, args.state_dump)
     if args.frames:
         console.last_frame = args.frames
     dump = set_dump(console, json.loads(args.fields.read_text()), args.dump) if args.dump else None
@@ -802,6 +829,8 @@ def main():
         failed = True
     if dump:
         dump.close()
+    if console.state:
+        console.state.close()
     digest = hashlib.sha256(console.ram).hexdigest()[:16]
     stops, steps = (ctypes.c_uint64.in_dll(console.helper, name).value for name in ("stops", "steps"))
     print(f"{console.retraces} retraces, {console.frames} simulated frames, {time.perf_counter() - start:.1f} s, memory {digest}, "

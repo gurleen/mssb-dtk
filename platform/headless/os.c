@@ -3,6 +3,7 @@
 #include "Dolphin/os.h"
 #include "Dolphin/PPCArch.h"
 #include "main/graphics/graphic_state.h"
+#include "main/movie/movie.h"
 
 u32 __OSBusClock = 162000000;
 u32 __OSCoreClock = 486000000;
@@ -181,8 +182,40 @@ void OSInitSemaphore(OSSemaphore* semaphore, s32 count) { semaphore->num = count
 s32 OSWaitSemaphore(OSSemaphore volatile* semaphore) { return 1; }
 s32 OSSignalSemaphore(OSSemaphore* semaphore) { return 0; }
 
-void OSInitMessageQueue(OSMessageQueue* queue, OSMessage* messages, s32 count) { }
-BOOL OSSendMessage(OSMessageQueue* queue, OSMessage value, s32 flags) { return FALSE; }
+void OSInitMessageQueue(OSMessageQueue* queue, OSMessage* messages, s32 count) {
+    OSInitThreadQueue(&queue->queueSend);
+    OSInitThreadQueue(&queue->queueReceive);
+    queue->msgArray = messages;
+    queue->msgCount = count;
+    queue->firstIndex = 0;
+    queue->usedCount = 0;
+}
+
+/* Only the movies have a queue. This does the work of their two threads, with movies that end as soon as they start.
+ * tests/headless/reference.py does the same. The video has the smallest size that the player can divide by. */
+BOOL OSSendMessage(OSMessageQueue* queue, OSMessage value, s32 flags) {
+    switch ((s32)value) {
+    case MOVIE_MSG_OPEN:
+        currentMovie->video.width = currentMovie->video.height = 16;
+        currentMovie->video.hSampling = currentMovie->video.vSampling = 2;
+        movieOpened = TRUE;
+        break;
+    case MOVIE_MSG_PLAY:
+    case MOVIE_MSG_STOP:
+        if (currentMovie != NULL) {
+            currentMovie->flags = MOVIE_STOPPED;
+            currentMovie = NULL;
+        }
+        break;
+    case MOVIE_MSG_CLOSE:
+        movieOpened = FALSE;
+        break;
+    case MOVIE_MSG_QUIT:
+        movieInitialized = FALSE;
+        break;
+    }
+    return FALSE;
+}
 BOOL OSReceiveMessage(OSMessageQueue* queue, OSMessage* value, s32 flags) { return FALSE; }
 
 BOOL OSDisableInterrupts() { return TRUE; }
