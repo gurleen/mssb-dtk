@@ -1,0 +1,17 @@
+# Recorded from card_damaged.mjs by run.mjs --record.
+port 0 connected
+stop 1079
+card 0 build/reference/cards/card_challenge.raw
+card 0 damage 0xD700 0xFF
+allow 468-469 main:g_SaveImage has the card's big-endian numbers until mcard.c has tested the checksum
+allow 828-829 main:g_SaveImage has the card's big-endian numbers until mcard.c has tested the checksum
+135 0 START
+137 0 -
+480 0 RIGHT
+482 0 -
+492 0 A
+494 0 -
+509 0 A
+511 0 -
+840 0 A
+842 0 -

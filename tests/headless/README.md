@@ -9,6 +9,8 @@ These programs run the whole game without a console, graphics or sound: once fro
 | `scenarios.py`, `scenarios/` | Play scripts of controller input in both and compare every variable of the game's code |
 | `game.mjs` | Lets a driver read the game's variables and press buttons, to make such a script |
 | `pads.py`, `pads.mjs` | Read the scripts |
+| `cards.py`, `cards.mjs` | Make the memory cards. `cards.py` also has the CARD functions for `reference.py` |
+| `coverage.py` | Reports which functions of the game the scenarios enter |
 | `state.py`, `state.mjs` | Hash and compare all variables, which `tools/gen_state_layout.py` describes |
 | `state_ignore.json` | Variables that cannot be compared or have another type than the C code says, with reasons |
 | `state_fields.json` | The variables that `--dump` writes down |
@@ -50,6 +52,7 @@ allow 1126 main:hugeAnimStruct+0xC6C reads an animation that has been freed
 - `stop N`: the last retrace.
 - `allow FIRST[-LAST] VARIABLE REASON`: a difference in these retraces that does not count. The variable is written as in the output of `scenarios.py`.
 - `POLL PORT BUTTONS ...`: what the port holds from this call of `PADRead` on, counted from 1. Each port keeps its state until its next line. Sticks are -128 to 127 and triggers 0 to 255, as the controller sends them, before `PADClamp`.
+- `card 0 ...`: see [Memory cards](#memory-cards). Without such a line both slots are empty.
 - `#` starts a comment.
 
 ### Writing one
@@ -83,7 +86,9 @@ Each `yield` ends one poll. `game.mjs` has all helpers:
 | `wait(n)`, `press(buttons, n, {...})`, `tap("DOWN DOWN A", {on, off})` | Waits, or holds for n polls, or presses one after the other |
 | `menu("DOWN A")` | The same as `tap`, but waits before each press until the menu takes one |
 | `until(test, what, limit)`, `tapUntil(buttons, test)` | Waits, or presses, until a test is true. Stops with an error after the limit |
-| `screen("CAPTAIN_SELECT", state)`, `answer(yes)`, `withoutCard(test)`, `passTitle()`, `mainMenu(row)` | Menus and message boxes |
+| `screen("CAPTAIN_SELECT", state)`, `answer(yes)`, `passTitle({answers})`, `mainMenu(row)` | Menus and message boxes |
+| `cardMessages(test, {ASK_CREATE_FILE: false})`, `withoutCard(test)` | Answers the messages about the memory card until the test is true. The names are those of `MCARD_MESSAGE`. The answer to all others is yes |
+| `removeCard()`, `insertCard()`, `insertCard("full")` | Takes the memory card out, or puts it or another one in |
 | `together(a, b)` | Runs generators side by side, such as one for each player |
 | `note(text)` | Prints a line and puts it in the script as a comment |
 | `game.read("game.g_Ball+0x10:f32")`, `game.read("main.g_d_GameSettings.StadiumID")` | A number, or an array of all numbers in a structure |
@@ -91,6 +96,43 @@ Each `yield` ends one poll. `game.mjs` has all helpers:
 | `game.screen`, `game.screenState`, `game.mode`, `game.gameStatus`, `game.minigame`, `game.loader`, `game.menuReady`, `game.status()` | What the game is doing |
 
 `--status` prints a line each time the screen, the mode or the state of the match changes. `--print PATH` prints a variable each time it changes, and may be repeated. A structure prints the members that changed. Both also work with `--input`. If the driver stops with an error, `--record` still writes how far it came.
+
+### Memory cards
+
+A card is the raw image of a GameCube memory card, as Dolphin keeps it in a `.raw` file. Only slot A can have one.
+
+```
+card 0 empty
+card 0 damage 0xD700
+card 0 out 798-903
+card 0 swap 2035 full
+```
+
+- `card 0 SOURCE`: the card in the slot from the start. `empty` is formatted and has 59 free blocks. `other` is the same with another serial number. `unformatted`, `full` (no free block) and `crowded` (127 files, the most there can be) are what they say. Anything else is a file, from the root of the repository. The program works on a copy.
+- `card 0 damage OFFSET [BITS]`: inverts bits of a byte of that card (default 0xFF).
+- `card 0 out FIRST-LAST`: the slot is empty in these retraces.
+- `card 0 swap RETRACE SOURCE`: from this retrace on it is another card.
+
+In a driver, write `export const card = "empty"` and `export const damage = [0xD700]`. Use `removeCard()` and `insertCard()` for the rest. `run.mjs` and `reference.py` take `--card SOURCE` in place of the script's card, and `--card-out FILE` writes the card at the end.
+
+`build/reference/cards/NAME.raw` is the card that scenario NAME leaves in the original. `scenarios.py` makes it when a script asks for it. Do not track such a file: it has the game's icon in it.
+
+`scenarios.py` compares the bytes of both cards after a run. They must be equal, except for the addresses of functions in a saved Challenge game, where both must be addresses, and the checksums over them, which must be right on both cards.
+
+Both sides follow the SDK's rules (`libs/Dolphin/src/card`) but have their own timing: to mount takes 5 retraces, to read one for each 0x2000 bytes, to write one more than that. An operation ends at the start of a retrace, before the game's callbacks.
+
+`run.mjs --record` adds an `allow` line for each time the save is read: the C build has it big-endian for two retraces, until the game has tested it.
+
+### Coverage
+
+```sh
+python3 tools/build_headless.py --coverage               # writes build/headless-coverage
+python3 tests/headless/scenarios.py --coverage [NAME ...]
+```
+
+This plays the scripts in a C build that marks each function it enters. It prints a table by source folder. `build/coverage/coverage.txt` has the table by file and lists every function that no script enters, the largest first. `coverage.json` says which scripts enter each function. `--report DIR` writes to another folder. The percentages count functions, and bytes of the original code.
+
+A function counts once it is entered, however little of it ran. The original does not take part, and the marks can change what the compiler joins, so do not compare this build with it.
 
 ### When it fails
 
@@ -153,7 +195,7 @@ python3 tests/headless/reference.py --quiet --frames 812 --memory 812:build/refe
 
 ## The world that both runs see
 
-- No memory card. No controllers without a script.
+- No memory card and no controllers without a script.
 - A sound or a song ends as soon as it starts, and so does a movie. Nothing waits for the length of one.
 - The clock starts at a fixed value and advances by one video frame (675000 ticks) at each retrace.
 - A load is finished as soon as it is asked for.
@@ -175,10 +217,11 @@ If the dumps are equal, the C code computed the same values for these variables 
 It does not show that:
 
 - A console gives the same run. The emulator is not one. Loads take no time here, so the match starts at another moment, and the random numbers depend on that.
-- Code that neither the demo match nor a scenario reaches works. No run reaches the memory card or the movies.
+- Code that neither the demo match nor a scenario reaches works. No run reaches the movies.
+- The memory card library works. Both sides replace it, by code that was written together. No console and no Dolphin has read a card made here.
 - Drawing is right. Nothing reads what the game sends to the graphics chip.
 - Data in the heap is equal, or variables outside `state_fields.json` if you use `--dump`.
-- Very small floats are right. The console turns single-precision results below 1.2e-38 into zero. `gekko.c` does so for the instructions it carries out, but Unicorn and the C build do not.
+- Very small floats are right. The console turns single-precision results below 1.2e-38 into zero. `gekko.c` does so for the instructions it carries out and `platform/headless/mtx.c` in the matrix library, but Unicorn and the rest of the C build do not.
 
 Unicorn gives results of its own if it has a fault that nobody has found. An equal dump makes that unlikely, since the C build does not use it.
 
@@ -189,3 +232,30 @@ Unicorn gives results of its own if it has a fault that nobody has found. An equ
 On 23 December 2026 the dumps of three demo matches were equal: 16000 video frames, 15132 simulated frames, 1820 values in each.
 
 On the same day the hashes of every compared variable were equal in the demo from the title screen to video frame 9000, and in `title_to_menu`.
+
+All 53 scenarios pass: every variable is equal in every frame, except where the script has an `allow` line, which gives the reason. Together they play 302472 video frames and enter 3323 of the game's 4490 functions, which hold 83% of its code. Most of the code that they leave out is in the menus, above all in Challenge mode and the dictionary. Each `.mjs` file in `scenarios/` says what it plays:
+
+| Scenarios | What they play |
+| --- | --- |
+| `match_*` | Whole matches or parts of them with one or two players and with the CPU, in Mario Stadium, Peach Garden, Wario Palace, Yoshi Park and DK Jungle. Pause menu, extra innings, results and stat book |
+| `menus_*` | The options, the records, the way to an exhibition match with one to four controllers, and demo matches |
+| `challenge_*` | Challenge mode with Mario, Donkey Kong, Peach, Wario and Yoshi: the map, the shop, a minigame and matches against captains |
+| `minigame_*` | All six minigames, Mario Grand Prix and the pause menu |
+| `toy_field_*` | Toy Field with one and four players, and its pause menu |
+| `practice_*` | A lesson of each kind, free play and the pause menu |
+
+No scenario plays in Bowser's Castle: a save has to unlock it first.
+
+The `card_*` scenarios are equal too, and so are their cards (15541 video frames in all):
+
+| Scenario | What happens |
+| --- | --- |
+| `card_options` | Creates the save at boot, changes the options and saves them, twice |
+| `card_challenge` | Creates the save, starts a Challenge game, saves it, leaves with another save and goes on with it |
+| `card_files` | Loads the save of `card_challenge` at boot, then copies, overwrites and deletes Challenge files |
+| `card_damaged` | A save with a wrong byte: keeps it at first, then deletes it and makes a new one |
+| `card_format`, `card_encoding` | A card that was never formatted, or was for Japanese names: refuses to format it at first, then does |
+| `card_full`, `card_crowded` | No free block, or no room for another file: goes on without saving |
+| `card_swap` | Takes the card out while the game checks it or saves, and puts in a card without a save, with another serial number, without free blocks and with too many files |
+
+The original also loaded the card that the C build leaves in `card_challenge`. It then played `card_files` with no difference from the C build.

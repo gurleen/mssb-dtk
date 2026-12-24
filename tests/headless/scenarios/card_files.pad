@@ -1,0 +1,76 @@
+# Recorded from card_files.mjs by run.mjs --record.
+port 0 connected
+stop 2316
+card 0 build/reference/cards/card_challenge.raw
+allow 468-469 main:g_SaveImage has the card's big-endian numbers until mcard.c has tested the checksum
+allow 854-855 main:g_SaveImage has the card's big-endian numbers until mcard.c has tested the checksum
+allow 1357-1358 main:g_SaveImage has the card's big-endian numbers until mcard.c has tested the checksum
+allow 1808-1809 main:g_SaveImage has the card's big-endian numbers until mcard.c has tested the checksum
+135 0 START
+137 0 -
+523 0 DOWN
+525 0 -
+541 0 A
+543 0 -
+599 0 A
+601 0 -
+641 0 DOWN
+643 0 -
+658 0 A
+660 0 -
+720 0 A
+722 0 -
+932 0 A
+934 0 -
+1020 0 A
+1022 0 -
+1062 0 DOWN
+1064 0 -
+1079 0 A
+1081 0 -
+1141 0 DOWN
+1143 0 -
+1173 0 A
+1175 0 -
+1205 0 LEFT
+1207 0 -
+1217 0 A
+1219 0 -
+1436 0 A
+1438 0 -
+1524 0 DOWN
+1526 0 -
+1546 0 A
+1548 0 -
+1588 0 DOWN
+1590 0 -
+1605 0 DOWN
+1607 0 -
+1622 0 A
+1624 0 -
+1631 0 LEFT
+1633 0 -
+1643 0 A
+1645 0 -
+1658 0 LEFT
+1660 0 -
+1670 0 A
+1672 0 -
+1887 0 A
+1889 0 -
+2015 0 DOWN
+2017 0 -
+2037 0 DOWN
+2039 0 -
+2059 0 A
+2061 0 -
+2101 0 DOWN
+2103 0 -
+2118 0 DOWN
+2120 0 -
+2135 0 DOWN
+2137 0 -
+2152 0 A
+2154 0 -
+2194 0 B
+2196 0 -

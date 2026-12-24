@@ -7,7 +7,8 @@ import { BUTTONS, REST, buttonBits, formatState } from "./pads.mjs";
 import { leaves, select } from "./state.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
-const SCALARS = { u8: ["getUint8", 1], s8: ["getInt8", 1], u16: ["getUint16", 2], s16: ["getInt16", 2], u32: ["getUint32", 4], s32: ["getInt32", 4], f32: ["getFloat32", 4], f64: ["getFloat64", 8] };
+const SCALARS = { u8: ["getUint8", 1], s8: ["getInt8", 1], u16: ["getUint16", 2], s16: ["getInt16", 2], u32: ["getUint32", 4], s32: ["getInt32", 4], f32: ["getFloat32", 4], f64: ["getFloat64", 8],
+  u64: ["getBigUint64", 8], s64: ["getBigInt64", 8] };
 
 // The names of an enum in the game's code, by value. name: its tag, or the first member if it has none.
 function enumNames(file, name, prefix) {
@@ -181,6 +182,9 @@ export class Printer {
   }
 }
 
+// The messages of cardMessages that close by themselves.
+const WAITING = /^(CHECKING_CARD|CLOSE_WAITING|(CREAT|DELET|FORMATT|SAV|COPY|(STARTUP_)?LOAD)ING(_FILE|_BAD_FILE)?)$/;
+
 // Runs a driver: a module whose default export is a generator function. It gets the Player, and each yield ends one poll.
 export class Player {
   states = [REST, REST, REST, REST];
@@ -192,7 +196,11 @@ export class Player {
     this.name = name;
     this.connected = module.ports ?? [0];
     this.extra = module.extra ?? 60;
-    this.allowed = module.allow ?? [];
+    this.allowed = [...module.allow ?? []];
+    this.card = module.card; // see cards.mjs
+    this.damaged = (module.damage ?? []).map((place) => Array.isArray(place) ? place : [place, 0xff]);
+    this.away = [];
+    this.swaps = [];
     this.written = this.states;
     this.steps = module.default(this);
   }
@@ -212,12 +220,24 @@ export class Player {
 
   script() {
     return [`# Recorded from ${this.name} by run.mjs --record.`, ...this.connected.map((port) => `port ${port} connected`),
-      `stop ${this.stop}`, ...this.allowed.map((text) => `allow ${text}`), ...this.lines, ""].join("\n");
+      `stop ${this.stop}`, ...this.card ? [`card 0 ${this.card}`] : [], ...this.damaged.map((numbers) => `card 0 damage ${numbers.map((n) => `0x${n.toString(16).toUpperCase()}`).join(" ")}`),
+      ...this.away.map(([first, last]) => `card 0 out ${first}-${Math.min(last, this.stop)}`), ...this.swaps.map(([retrace, source]) => `card 0 swap ${retrace} ${source}`), ...this.allowed.map((text) => `allow ${text}`), ...this.lines, ""].join("\n");
   }
 
   note(text) {
     this.lines.push(`# ${text}`);
     console.log(`[retrace ${this.game.retrace}, poll ${this.game.poll}] ${text}`);
+  }
+
+  // Takes the memory card out of the slot or puts it back, from the next retrace on.
+  removeCard() {
+    this.away.push([this.game.retrace + 1, Infinity]);
+  }
+
+  // source: another card, as in "card 0 SOURCE". Without removeCard() before it, the game does not see an empty slot.
+  insertCard(source) {
+    if (this.away.at(-1)?.[1] === Infinity) this.away.at(-1)[1] = this.game.retrace;
+    if (source) this.swaps.push([this.game.retrace + 1, source]);
   }
 
   // Sets what a port holds from now on. buttons: "A", "A+UP" or "-". more: { stick: [x, y], c: [x, y], l, r }.
@@ -300,26 +320,38 @@ export class Player {
     yield* this.until(() => box("state") !== 2, "the message box to close");
   }
 
-  // Answers the messages about the missing memory card until test() is true: go on, without saving.
-  *withoutCard(test, { port = 0, limit = 3600, what = test.toString() } = {}) {
-    const { game } = this, message = () => game.enums.cardMessage[game.read("main.cardCheck.msgId")] ?? "";
+  // Answers the messages about the memory card until test() is true. answers: { ASK_CREATE_FILE: false, ... } (MCARD_MESSAGE in
+  // mcard_message_box.h), with an array for a message that comes several times. The answer to all others is yes.
+  *cardMessages(test, answers = {}, { port = 0, limit = 3600, what = test.toString() } = {}) {
+    const { game } = this, message = () => game.enums.cardMessage[game.read("main.cardCheck.msgId")] ?? "", count = {};
     for (let i = 0; !test(); i++) {
       if (i >= limit) throw new Error(`the driver waited ${limit} polls for ${what}, with the card message ${message()}; ${game.status()}`);
-      if (game.read("main.messageBox.state") !== 2) yield;
-      else yield* this.answer(message() !== "NO_CARD", { port }); // "Insert a card. Try again?" and "Go on without saving?"
+      const name = message(), answer = answers[name] ?? true;
+      if (game.read("main.messageBox.state") !== 2 || WAITING.test(name)) {
+        yield;
+        continue;
+      }
+      count[name] = (count[name] ?? -1) + 1;
+      yield* this.answer(Array.isArray(answer) ? answer[Math.min(count[name], answer.length - 1)] : answer, { port });
     }
+  }
+
+  // The same without a card: go on, without saving.
+  *withoutCard(test, options) {
+    yield* this.cardMessages(test, { NO_CARD: false }, options); // "Insert a card. Try again?" and "Go on without saving?"
   }
 
   // Presses Start on the title screen and goes on to the main menu. The title takes the button only once its logo has
   // stopped, and its music ends at once here, so the demo match starts one frame later unless Start comes in that frame.
-  *passTitle({ port = 0 } = {}) {
+  // answers: to the messages about the memory card.
+  *passTitle({ port = 0, answers = { NO_CARD: false } } = {}) {
     const { game } = this, ready = () => {
       const scene = game.screen === "TITLE" && game.read("menus.titlePrompt");
       return scene && game.enums.titleStep[game.member(scene, "BootScene.step")] === "PRESS";
     };
     yield* this.until(ready, "the title screen to take Start");
     yield* this.press("START", 2, { port });
-    yield* this.withoutCard(() => game.screen === "MAIN_MENU", { port, what: "the main menu" });
+    yield* this.cardMessages(() => game.screen === "MAIN_MENU", answers, { port, what: "the main menu" });
   }
 
   // Runs several generators side by side, such as one for each player.

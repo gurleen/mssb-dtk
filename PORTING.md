@@ -259,7 +259,7 @@ There are three kinds of sound. Effects and some songs go through MusyX (`src/ma
 
 `CARDInit`, `CARDProbeEx`, `CARDMount`, `CARDMountAsync`, `CARDUnmount`, `CARDCheck`, `CARDCheckAsync`, `CARDFormat`, `CARDFormatAsync`, `CARDOpen`, `CARDClose`, `CARDCreate`, `CARDCreateAsync`, `CARDDelete`, `CARDDeleteAsync`, `CARDRead`, `CARDReadAsync`, `CARDWrite`, `CARDWriteAsync`, `CARDGetStatus`, `CARDSetStatus`, `CARDSetStatusAsync`, `CARDSetAttributes`, `CARDSetAttributesAsync`, `CARDFreeBlocks`, `CARDGetSerialNo`, `CARDGetResultCode`, `CARDGetXferredBytes`
 
-Only `src/main/mcard/mcard.c` calls these. It polls `CARDGetResultCode` and passes no callbacks, so every operation may finish at once. The dialogs are in `src/main/mcard/mcard_scene.c`. The save is one structure, `g_SaveImage`, with checksums. A port that wants to share saves with the console must write it big-endian.
+Only `src/main/mcard/mcard.c` calls these. It polls `CARDGetResultCode` and passes no callbacks, so every operation may finish at once. The dialogs are in `src/main/mcard/mcard_scene.c`. The save is one structure, `g_SaveImage`, with checksums. On a little-endian machine `platform/common/save_swap.c` writes it big-endian, as the console does. `platform/headless/card.c` implements all these functions on the image of a card, which the host can keep in a file.
 
 Without a card the game shows a message and waits for a button. To skip all card dialogs, set `cardCheck.cardDeclined` to `TRUE`: each task then reports `MCARD_RESULT_DECLINED`. The main menu sets it when the player chooses to go on without saving.
 
@@ -326,7 +326,7 @@ node tests/headless/run.mjs --frames 600 --dump build/headless/dump.jsonl
 python3 tools/build_headless.py --debug                 # reports undefined behaviour while it runs
 ```
 
-What was checked: over the first 30000 simulated frames (four whole demo matches and most of a fifth), about 1800 values of the match state are equal, bit for bit, to those of the original program running in an emulator ([tests/headless/README.md](tests/headless/README.md)). At four frames, every named variable of `main.dol` and `game.rel` that both sides have was compared too. What differs there is byte order of bitfields and colours, addresses and texture objects. Not checked: drawing, sound, input, the memory card, the other modes, and a real console.
+What was checked: over the first 30000 simulated frames (four whole demo matches and most of a fifth), about 1800 values of the match state are equal, bit for bit, to those of the original program running in an emulator ([tests/headless/README.md](tests/headless/README.md)). At four frames, every named variable of `main.dol` and `game.rel` that both sides have was compared too. What differs there is byte order of bitfields and colours, addresses and texture objects. Not checked: drawing, sound and a real console. Scripts of input compare other modes and the memory card.
 
 The sections below describe what the layer does. Use them for another target.
 
@@ -476,7 +476,7 @@ Big-endian PowerPC Linux in an emulator avoids byte order and can serve as a ref
 4. **Headless, match.** Characters, stadium, animation. Goal: the [end conditions](#done-when). Save the state hashes: they are your regression test from here on. Steps 1 to 4 are done for wasm32 in `platform/`.
 5. **2D.** `sprt.c`, text, textures. Menus become usable with a pad.
 6. **3D.** `DisplayObject.c`, display lists, lights. Then stadium effects, particles, shadows, blur, indirect textures.
-7. **Input and saves.** A file in place of the memory card.
+7. **Input and saves.** A file in place of the memory card: `platform/headless/card.c` with your own host functions.
 8. **Sound.** Effects first, then streams, then sequenced songs.
 9. **Movies.** They can be skipped until now.
 10. **Extras.** Wide screen, higher frame rate by interpolation, 64-bit.
@@ -493,7 +493,7 @@ Keep all platform code in its own directory, behind the SDK headers. Do not spre
 | Imports | `python3 tools/check_portable.py --link --imports` | What the platform layer must provide |
 | Structure layouts | [tools/check_layouts.py](tools/check_layouts.py) | Sizes and offsets are the same as on the console |
 | Function tests | `python3 tests/wasm/run.py` | Single functions in WebAssembly give the same results as the original PowerPC code. Needs the game files, Node and the Python package `unicorn` |
-| Headless match | [tests/headless/README.md](tests/headless/README.md) | The whole program computes the same state as the original in an emulator, frame by frame, in a demo match |
+| Headless match | [tests/headless/README.md](tests/headless/README.md) | The whole program computes the same state as the original in an emulator, frame by frame, in demo matches and in the scripted runs of every game mode |
 | State comparison | [docs/input_and_replay.md](docs/input_and_replay.md) | Which memory to compare between your port and an emulator |
 
 When your port and the console disagree, feed one function the same input on both sides. The tests in `tests/wasm` show how: `harness.py` compiles the C code and runs the original in an emulator.

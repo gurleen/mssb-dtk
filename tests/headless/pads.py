@@ -23,6 +23,7 @@ class Script:
     def __init__(self, path):
         self.connected, self.stop, self.events, self.allowed, self.poll = set(), None, [], [], 0
         self.state = [EMPTY_PORT] * 4
+        self.card, self.damaged, self.away, self.swaps = None, [], [], []  # see cards.py
         last = 0
         for number, line in enumerate(Path(path).read_text().splitlines(), 1):
             line = line.split("#")[0].strip()
@@ -42,6 +43,14 @@ class Script:
                     self.events.append((poll, port, pad_status(match[3])))
                 elif match := re.fullmatch(r"allow (\d+)(?:-(\d+))? (\S+) .+", line):
                     self.allowed.append((int(match[1]), int(match[2] or match[1]), match[3]))
+                elif match := re.fullmatch(r"card 0 out (\d+)-(\d+)", line):
+                    self.away.append((int(match[1]), int(match[2])))
+                elif match := re.fullmatch(r"card 0 damage (0x[\da-fA-F]+)(?: (0x[\da-fA-F]{1,2}))?", line):
+                    self.damaged.append((int(match[1], 16), int(match[2] or "0xFF", 16)))
+                elif match := re.fullmatch(r"card 0 swap (\d+) (\S+)", line):
+                    self.swaps.append((int(match[1]), match[2]))
+                elif match := re.fullmatch(r"card 0 (\S+)", line):
+                    self.card = match[1]
                 elif line != "title":  # the default start, and the only one
                     raise ValueError("unknown line")
             except (ValueError, struct.error) as error:

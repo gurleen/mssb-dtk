@@ -1,0 +1,163 @@
+# Recorded from card_swap.mjs by run.mjs --record.
+port 0 connected
+stop 4317
+card 0 build/reference/cards/card_options.raw
+card 0 out 798-903
+card 0 out 1635-1734
+card 0 out 2015-2034
+card 0 out 3629-3648
+card 0 swap 2035 empty
+card 0 swap 3081 other
+card 0 swap 3257 build/reference/cards/card_options.raw
+card 0 swap 3649 full
+card 0 swap 4065 crowded
+allow 468-469 main:g_SaveImage has the card's big-endian numbers until mcard.c has tested the checksum
+allow 1049-1050 main:g_SaveImage has the card's big-endian numbers until mcard.c has tested the checksum
+allow 1627-1628 main:g_SaveImage has the card's big-endian numbers until mcard.c has tested the checksum
+allow 1872-1873 main:g_SaveImage has the card's big-endian numbers until mcard.c has tested the checksum
+allow 3075-3076 main:g_SaveImage has the card's big-endian numbers until mcard.c has tested the checksum
+allow 3486-3487 main:g_SaveImage has the card's big-endian numbers until mcard.c has tested the checksum
+135 0 START
+137 0 -
+523 0 DOWN
+525 0 -
+541 0 DOWN
+543 0 -
+559 0 DOWN
+561 0 -
+577 0 DOWN
+579 0 -
+595 0 DOWN
+597 0 -
+613 0 DOWN
+615 0 -
+631 0 A
+633 0 -
+704 0 DOWN
+706 0 -
+726 0 A
+728 0 -
+748 0 LEFT
+750 0 -
+770 0 A
+772 0 -
+792 0 B
+794 0 -
+911 0 A
+913 0 -
+1127 0 A
+1129 0 -
+1225 0 DOWN
+1227 0 -
+1243 0 DOWN
+1245 0 -
+1261 0 DOWN
+1263 0 -
+1279 0 DOWN
+1281 0 -
+1297 0 DOWN
+1299 0 -
+1315 0 DOWN
+1317 0 -
+1333 0 A
+1335 0 -
+1406 0 DOWN
+1408 0 -
+1428 0 A
+1430 0 -
+1450 0 RIGHT
+1452 0 -
+1472 0 A
+1474 0 -
+1494 0 B
+1496 0 -
+1734 0 A
+1736 0 -
+1950 0 A
+1952 0 -
+2048 0 DOWN
+2050 0 -
+2066 0 DOWN
+2068 0 -
+2084 0 DOWN
+2086 0 -
+2102 0 DOWN
+2104 0 -
+2120 0 DOWN
+2122 0 -
+2138 0 DOWN
+2140 0 -
+2156 0 A
+2158 0 -
+2229 0 DOWN
+2231 0 -
+2251 0 A
+2253 0 -
+2273 0 LEFT
+2275 0 -
+2295 0 A
+2297 0 -
+2317 0 B
+2319 0 -
+2457 0 A
+2459 0 -
+2575 0 A
+2577 0 -
+2673 0 DOWN
+2675 0 -
+2691 0 DOWN
+2693 0 -
+2709 0 DOWN
+2711 0 -
+2727 0 DOWN
+2729 0 -
+2745 0 DOWN
+2747 0 -
+2763 0 DOWN
+2765 0 -
+2781 0 A
+2783 0 -
+2854 0 DOWN
+2856 0 -
+2876 0 A
+2878 0 -
+2898 0 RIGHT
+2900 0 -
+2920 0 A
+2922 0 -
+2942 0 B
+2944 0 -
+3264 0 A
+3266 0 -
+3564 0 A
+3566 0 -
+3662 0 DOWN
+3664 0 -
+3680 0 DOWN
+3682 0 -
+3698 0 DOWN
+3700 0 -
+3716 0 DOWN
+3718 0 -
+3734 0 DOWN
+3736 0 -
+3752 0 DOWN
+3754 0 -
+3770 0 A
+3772 0 -
+3843 0 DOWN
+3845 0 -
+3865 0 A
+3867 0 -
+3887 0 LEFT
+3889 0 -
+3909 0 A
+3911 0 -
+3931 0 B
+3933 0 -
+4072 0 A
+4074 0 -
+4218 0 RIGHT
+4220 0 -
+4230 0 A
+4232 0 -

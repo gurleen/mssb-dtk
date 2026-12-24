@@ -38,6 +38,9 @@ export class Script {
   states = [REST, REST, REST, REST];
   poll = 0;
   events = [];
+  damaged = []; // see cards.mjs
+  away = [];
+  swaps = [];
 
   constructor(path) {
     let last = 1;
@@ -49,6 +52,10 @@ export class Script {
         if (/^allow \d+(-\d+)? \S+ .+/.test(line)) return; // for scenarios.py
         if ((match = /^port ([0-3]) connected$/.exec(line))) this.connected.push(Number(match[1]));
         else if ((match = /^stop (\d+)$/.exec(line))) this.stop = Number(match[1]);
+        else if ((match = /^card 0 out (\d+)-(\d+)$/.exec(line))) this.away.push([Number(match[1]), Number(match[2])]);
+        else if ((match = /^card 0 damage (0x[\da-fA-F]+)(?: (0x[\da-fA-F]{1,2}))?$/.exec(line))) this.damaged.push([Number(match[1]), Number(match[2] ?? 0xff)]);
+        else if ((match = /^card 0 swap (\d+) (\S+)$/.exec(line))) this.swaps.push([Number(match[1]), match[2]]);
+        else if ((match = /^card 0 (\S+)$/.exec(line))) this.card = match[1];
         else if ((match = /^(\d+)\s+([0-3])\s+(.*)$/.exec(line))) {
           const event = { poll: Number(match[1]), port: Number(match[2]), state: parseState(match[3]) };
           if (event.poll < last || !this.connected.includes(event.port)) throw new Error("a poll before the last one, or a port that is not connected");

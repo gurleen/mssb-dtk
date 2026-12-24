@@ -1,0 +1,428 @@
+# Recorded from practice_fielding.mjs by run.mjs --record.
+port 0 connected
+stop 3507
+135 0 START
+137 0 -
+273 0 RIGHT
+275 0 -
+285 0 A
+287 0 -
+302 0 LEFT
+304 0 -
+314 0 A
+316 0 -
+373 0 DOWN
+375 0 -
+391 0 DOWN
+393 0 -
+409 0 DOWN
+411 0 -
+427 0 DOWN
+429 0 -
+445 0 A
+447 0 -
+548 0 RIGHT
+550 0 -
+574 0 RIGHT
+576 0 -
+600 0 A
+602 0 -
+635 0 DOWN
+637 0 -
+647 0 DOWN
+649 0 -
+659 0 A
+661 0 -
+764 0 A
+766 0 -
+788 0 A
+790 0 -
+1100 0 A
+1102 0 -
+1124 0 A
+1126 0 -
+1148 0 A
+1150 0 -
+1172 0 A
+1174 0 -
+1196 0 A
+1198 0 -
+1220 0 A
+1222 0 -
+1244 0 A
+1246 0 -
+1268 0 A
+1270 0 -
+1292 0 A
+1294 0 -
+1320 0 A
+1322 0 -
+1350 0 A
+1352 0 -
+1380 0 A
+1382 0 -
+1410 0 A
+1411 0 -
+1608 0 B stick -31,95
+1610 0 - stick -31,95
+1612 0 B stick -31,95
+1614 0 - stick -31,95
+1616 0 B stick -31,95
+1618 0 - stick -31,95
+1620 0 B stick -31,95
+1622 0 - stick -31,95
+1624 0 B stick -31,95
+1626 0 - stick -31,95
+1628 0 B stick -31,95
+1630 0 - stick -31,95
+1632 0 B stick -31,95
+1634 0 - stick -31,95
+1636 0 B stick -31,95
+1638 0 - stick -31,95
+1640 0 B stick -31,95
+1642 0 - stick -31,95
+1644 0 B stick -31,95
+1646 0 - stick -31,95
+1648 0 B stick -31,95
+1650 0 - stick -31,95
+1652 0 B stick -31,95
+1654 0 - stick -31,95
+1656 0 B stick -31,95
+1658 0 - stick -31,95
+1660 0 B stick -31,95
+1662 0 - stick -31,95
+1664 0 B stick -31,95
+1666 0 - stick -31,95
+1668 0 B stick -31,95
+1670 0 - stick -31,95
+1672 0 B stick -31,95
+1674 0 - stick -31,95
+1676 0 B stick -31,95
+1678 0 - stick -32,95
+1680 0 B stick -32,95
+1682 0 - stick -32,95
+1684 0 B stick -32,95
+1686 0 - stick -33,95
+1688 0 B stick -33,94
+1690 0 - stick -33,94
+1692 0 B stick -33,94
+1694 0 - stick -34,94
+1696 0 B stick -34,94
+1698 0 - stick -34,94
+1700 0 B stick -35,94
+1702 0 - stick -35,94
+1704 0 B stick -35,94
+1706 0 - stick -36,93
+1708 0 B stick -36,93
+1710 0 - stick -36,93
+1712 0 B stick -37,93
+1714 0 - stick -37,93
+1716 0 B stick -37,93
+1718 0 - stick -38,93
+1720 0 B stick -38,92
+1722 0 - stick -39,92
+1724 0 B stick -39,92
+1726 0 - stick -40,92
+1728 0 B stick -40,92
+1730 0 - stick -41,91
+1732 0 B stick -41,91
+1734 0 - stick -42,91
+1736 0 B stick -42,91
+1738 0 - stick -43,90
+1740 0 B stick -43,90
+1742 0 - stick -44,90
+1744 0 B stick -44,90
+1746 0 - stick -45,89
+1748 0 B stick -46,89
+1750 0 - stick -47,88
+1752 0 B stick -47,88
+1754 0 - stick -48,88
+1756 0 B stick -49,87
+1758 0 - stick -28,96
+1760 0 B stick -17,99
+1762 0 - stick -8,100
+1764 0 B stick 0,100
+1766 0 - stick 7,100
+1768 0 B stick 13,99
+1770 0 - stick 19,98
+1772 0 B stick 23,97
+1774 0 - stick 27,96
+1776 0 B stick 30,95
+1778 0 - stick 32,95
+1780 0 B stick 34,94
+1782 0 - stick 36,93
+1784 0 B stick 37,93
+1786 0 - stick 38,92
+1788 0 B stick 39,92
+1790 0 - stick 38,92
+1792 0 B stick 37,93
+1794 0 - stick 35,94
+1796 0 B stick 33,94
+1798 0 - stick 31,95
+1800 0 B stick 27,96
+1802 0 - stick 23,97
+1804 0 B stick 18,98
+1806 0 - stick 13,99
+1808 0 B stick 7,100
+1810 0 - stick 1,100
+1815 0 DOWN+A
+1818 0 -
+1843 0 UP+A
+1846 0 -
+1869 0 LEFT+A
+1872 0 -
+1892 0 - stick 44,90
+1894 0 B stick 44,90
+1896 0 - stick 44,90
+1898 0 B stick 44,90
+1900 0 - stick 44,90
+1902 0 B stick 43,90
+1904 0 - stick 43,90
+1906 0 B stick 43,90
+1908 0 - stick 42,91
+1910 0 B stick 42,91
+1912 0 - stick 42,91
+1914 0 B stick 41,91
+1916 0 - stick 41,91
+1918 0 B stick 41,91
+1920 0 - stick 40,92
+1922 0 B stick 40,92
+1924 0 - stick 39,92
+1926 0 B stick 39,92
+1928 0 - stick 38,92
+1930 0 -
+2128 0 B stick 50,87
+2130 0 - stick 50,87
+2132 0 B stick 50,87
+2134 0 - stick 50,87
+2136 0 B stick 50,87
+2138 0 - stick 50,87
+2140 0 B stick 50,87
+2142 0 - stick 50,87
+2144 0 B stick 50,87
+2146 0 - stick 50,87
+2148 0 B stick 50,87
+2150 0 - stick 50,87
+2152 0 B stick 50,87
+2154 0 - stick 50,87
+2156 0 B stick 50,87
+2158 0 - stick 50,87
+2160 0 B stick 50,87
+2162 0 - stick 50,87
+2164 0 B stick 50,87
+2166 0 - stick 50,87
+2168 0 B stick 50,87
+2170 0 - stick 50,87
+2172 0 B stick 50,87
+2174 0 - stick 50,87
+2176 0 B stick 50,87
+2178 0 - stick 50,87
+2180 0 B stick 50,87
+2182 0 - stick 50,87
+2184 0 B stick 50,87
+2186 0 - stick 50,87
+2188 0 B stick 50,87
+2190 0 - stick 50,87
+2192 0 B stick 50,87
+2194 0 - stick 50,87
+2196 0 B stick 50,87
+2198 0 - stick 50,87
+2200 0 B stick 50,86
+2202 0 - stick 50,86
+2204 0 B stick 50,86
+2206 0 - stick 51,86
+2208 0 B stick 51,86
+2210 0 - stick 51,86
+2212 0 B stick 51,86
+2214 0 - stick 51,86
+2216 0 B stick 51,86
+2218 0 - stick 51,86
+2220 0 B stick 52,86
+2222 0 - stick 52,86
+2224 0 B stick 52,86
+2226 0 - stick 52,85
+2228 0 B stick 52,85
+2230 0 - stick 52,85
+2232 0 B stick 52,85
+2234 0 - stick 53,85
+2236 0 B stick 53,85
+2238 0 - stick 53,85
+2240 0 B stick 53,85
+2242 0 - stick 53,85
+2244 0 B stick 53,85
+2246 0 - stick 54,84
+2248 0 B stick 54,84
+2250 0 - stick 54,84
+2252 0 B stick 54,84
+2254 0 - stick 54,84
+2256 0 B stick 54,84
+2258 0 - stick 54,84
+2260 0 B stick 55,84
+2262 0 - stick 55,84
+2264 0 B stick 55,83
+2266 0 - stick 55,83
+2268 0 B stick 56,83
+2270 0 - stick 56,83
+2272 0 B stick 56,83
+2274 0 - stick 56,83
+2276 0 B stick 57,82
+2278 0 - stick 47,88
+2280 0 B stick 41,91
+2282 0 - stick 35,94
+2284 0 B stick 29,96
+2286 0 - stick 25,97
+2288 0 B stick 20,98
+2290 0 - stick 16,99
+2292 0 B stick 13,99
+2294 0 - stick 9,100
+2296 0 B stick 6,100
+2298 0 - stick 3,100
+2300 0 B stick 0,100
+2302 0 - stick -3,100
+2304 0 B stick -6,100
+2306 0 - stick -8,100
+2308 0 B stick -11,99
+2310 0 - stick -13,99
+2312 0 B stick -16,99
+2314 0 - stick -18,98
+2316 0 B stick -20,98
+2318 0 - stick -22,98
+2320 0 B stick -24,97
+2322 0 - stick -25,97
+2324 0 B stick -27,96
+2326 0 - stick -28,96
+2328 0 B stick -29,96
+2330 0 - stick -31,95
+2332 0 B stick -32,95
+2334 0 - stick -32,95
+2336 0 B stick -33,94
+2338 0 - stick -34,94
+2340 0 B stick -34,94
+2342 0 - stick -34,94
+2344 0 B stick -34,94
+2346 0 - stick -34,94
+2348 0 B stick -34,94
+2350 0 - stick -34,94
+2352 0 B stick -35,94
+2354 0 - stick -35,94
+2356 0 B stick -35,94
+2358 0 - stick -35,94
+2360 0 B stick -35,94
+2362 0 - stick -36,93
+2364 0 B stick -35,94
+2366 0 - stick -33,94
+2368 0 B stick -32,95
+2370 0 - stick -31,95
+2372 0 B stick -29,96
+2376 0 DOWN+A
+2379 0 -
+2401 0 UP+A
+2404 0 -
+2424 0 UP+A
+2427 0 -
+2447 0 B stick -36,93
+2449 0 - stick -36,93
+2451 0 B stick -36,93
+2453 0 - stick -36,93
+2455 0 B stick -36,93
+2457 0 - stick -36,93
+2459 0 B stick -35,94
+2461 0 - stick -35,94
+2463 0 B stick -35,94
+2465 0 - stick -35,94
+2467 0 B stick -34,94
+2469 0 - stick -34,94
+2471 0 B stick -34,94
+2473 0 - stick -33,94
+2475 0 B stick -33,95
+2477 0 - stick -32,95
+2479 0 B stick -32,95
+2481 0 - stick -31,95
+2483 0 B stick -31,95
+2485 0 - stick -31,95
+2487 0 B stick -31,95
+2489 0 - stick -31,95
+2491 0 B stick -31,95
+2493 0 -
+2690 0 B stick -92,39
+2692 0 - stick -92,39
+2694 0 B stick -92,39
+2696 0 - stick -92,39
+2698 0 B stick -92,39
+2700 0 - stick -92,39
+2702 0 B stick -92,39
+2704 0 - stick -92,39
+2706 0 B stick -92,39
+2708 0 - stick -92,39
+2710 0 B stick -92,39
+2712 0 - stick -92,39
+2714 0 B stick -92,39
+2716 0 - stick -92,39
+2718 0 B stick -92,39
+2720 0 - stick -92,39
+2722 0 B stick -92,39
+2724 0 - stick -92,39
+2726 0 B stick -92,39
+2728 0 - stick -92,39
+2730 0 B stick -92,39
+2732 0 - stick -92,39
+2734 0 B stick -92,39
+2736 0 - stick -92,39
+2738 0 B stick -92,39
+2740 0 - stick -92,39
+2742 0 B stick -92,39
+2744 0 - stick -92,39
+2746 0 B stick -92,39
+2748 0 - stick -92,39
+2750 0 B stick -92,39
+2752 0 - stick -92,39
+2754 0 B stick -92,39
+2756 0 - stick -92,39
+2758 0 B stick -92,39
+2760 0 - stick -92,40
+2762 0 B stick -92,40
+2764 0 - stick -92,40
+2766 0 B stick -91,41
+2768 0 - stick -91,41
+2770 0 B stick -91,41
+2772 0 - stick -91,41
+2774 0 B stick -91,42
+2776 0 - stick -91,42
+2778 0 B stick -91,42
+2780 0 - stick -90,43
+2782 0 B stick -90,43
+2784 0 - stick -90,44
+2786 0 B stick -90,44
+2788 0 - stick -90,44
+2790 0 B stick -89,45
+2792 0 - stick -89,45
+2794 0 B stick -89,46
+2796 0 - stick -89,46
+2798 0 B stick -88,47
+2800 0 - stick -88,47
+2802 0 B stick -88,48
+2804 0 - stick -88,48
+2806 0 B stick -87,49
+2808 0 - stick -87,50
+2810 0 B stick -86,50
+2812 0 - stick -86,51
+2814 0 B stick -85,52
+2816 0 - stick -85,53
+2818 0 B stick -84,55
+2820 0 - stick -83,56
+2822 0 B stick -82,58
+2824 0 - stick -81,58
+2826 0 B stick -81,58
+2828 0 - stick -81,58
+2830 0 B stick -81,58
+2832 0 - stick -81,58
+2834 0 B stick -81,59
+2835 0 -
+3179 0 DOWN
+3181 0 -
+3191 0 DOWN
+3193 0 -
+3203 0 A
+3205 0 -
+3225 0 A
+3227 0 -

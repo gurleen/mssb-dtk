@@ -383,8 +383,8 @@ def compile_unit(source):
     return module or "main", source.stem, [(name, info.variable(node)) for name, node in info.globals], structures
 
 
-def generate(build, report=False):
-    """Write state_layout.json into the folder of a build, which has symbols.json."""
+def generate(build, report=False, partial=False):
+    """Write state_layout.json into the folder of a build, which has symbols.json. partial: the build may lack variables that state_ignore.json names."""
     addresses = json.loads((build / "symbols.json").read_text())
     files = [f for f in sources() if f.parts[0] == "src" and f.parts[1] != "debug" and str(f) not in REPLACED]
     entries = json.loads(IGNORE.read_text())
@@ -431,6 +431,8 @@ def generate(build, report=False):
         if "type" in entry:
             continue
         key, steps, raw = split_path(entry["variable"])
+        if key not in by_key and partial:
+            continue
         if key not in by_key:
             raise SystemExit(f"state_ignore.json: there is no {key}")
         corrections.setdefault(key, []).append((entry, steps, raw))

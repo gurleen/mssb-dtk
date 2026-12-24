@@ -28,6 +28,7 @@ from unicorn import Uc, UC_ARCH_PPC, UC_HOOK_BLOCK, UC_HOOK_MEM_WRITE, UC_MODE_B
 from unicorn import ppc_const as ppc
 from unicorn.unicorn_py3 import unicorn as binding
 
+import cards
 import pads
 import state
 
@@ -61,7 +62,7 @@ BLR, NOP = 0x4E800020, 0x60000000
 # The behaviour of platform/headless, by the value returned. None: a function without a result.
 RETURNS = {
     None: """AIInit AIInitDMA AIResetStreamSampleCount AISetStreamPlayState AISetStreamTrigger AISetStreamVolLeft
-        AISetStreamVolRight ARQInit ARQFlushQueue ARQSetChunkSize CARDInit DCFlushRange DCFlushRangeNoSync DCInvalidateRange
+        AISetStreamVolRight ARQInit ARQFlushQueue ARQSetChunkSize DCFlushRange DCFlushRangeNoSync DCInvalidateRange
         DCStoreRange DCStoreRangeNoSync DVDDumpWaitingQueue DVDInit
         GXBegin GXCallDisplayList GXClearGPMetric GXClearPixMetric GXClearVCacheMetric GXClearVtxDesc GXCopyDisp GXCopyTex
         GXDrawDone GXDrawSphere1 GXFlush GXInvalidateTexAll GXInvalidateVtxCache GXLoadLightObjImm GXLoadNrmMtxImm
@@ -78,7 +79,7 @@ RETURNS = {
         handleDVDCancelAndARQRemoval sndAuxCallbackChorus sndAuxCallbackReverbHI sndMasterVolume sndOutputMode sndQuit
         sndSeqStop sndSeqVolume sndSetAuxProcessingCallbacks sndSetHooks sndSilence sndVolume""",
     0: """AIGetDMAStartAddr AIGetDSPSampleRate AIRegisterDMACallback AIRegisterStreamCallback ARQRemoveOwnerRequest
-        CARDGetXferredBytes DVDGetCommandBlockStatus DVDGetDriveStatus GXReadGP0Metric GXReadGP1Metric GXSetDispCopyYScale
+        DVDGetCommandBlockStatus DVDGetDriveStatus GXReadGP0Metric GXReadGP1Metric GXSetDispCopyYScale
         OSGetProgressiveMode OSGetResetButtonState OSGetResetCode OSIsThreadSuspended OSReceiveMessage
         OSSignalSemaphore OSSuspendThread PPCMfhid2 VIGetDTVStatus VIGetNextField VIGetTvFormat setDiskReadTimeout
         sndAddEmitter sndAddListener sndCheckEmitter sndFXCtrl sndFXCtrl14 sndFXKeyOff sndInit sndRemoveEmitter
@@ -88,14 +89,10 @@ RETURNS = {
         sndAuxCallbackPrepareReverbHI sndPopGroup sndPushGroup""",
     0x4000: "ARInit",
     NONE: "sndFXCheck sndFXStartEx sndSeqPlayEx",
-    NONE - 2: """CARDCheck CARDCheckAsync CARDClose CARDCreate CARDCreateAsync CARDDelete CARDDeleteAsync CARDFormat
-        CARDFormatAsync CARDFreeBlocks CARDGetResultCode CARDGetSerialNo CARDGetStatus CARDMount CARDMountAsync CARDOpen
-        CARDProbeEx CARDRead CARDReadAsync CARDSetAttributes CARDSetAttributesAsync CARDSetStatus CARDSetStatusAsync
-        CARDUnmount CARDWrite CARDWriteAsync""",  # CARD_RESULT_NOCARD
     ARENA_HIGH: "GXInit GXSetCurrentGXThread GXGetCurrentGXThread OSGetCurrentThread",  # any address outside the arena
 }
 
-# Everything that is neither here nor a do_ function below runs as it is in the original: the matrix and quaternion library,
+# Everything that is neither here nor a do_ function below nor in cards.py runs as it is in the original: the matrix and quaternion library,
 # the C library, OSLink, the GX functions that only compute, and so on. What they write to the FIFO goes to plain memory.
 
 
@@ -202,6 +199,7 @@ class Console:
         self.frame_actions, self.link_actions = [], []
         self.disc = {}
         self.watch = self.script = self.state = None
+        self.use_cards(cards.Library(self))
 
     def at_frame(self, action):
         self.frame_actions.append(action)
@@ -309,7 +307,7 @@ class Console:
             code = [BLR]
             if value is not None:
                 code = [0x3C600000 | value >> 16, 0x60630000 | value & 0xFFFF, BLR]
-                if value in (0, 1, NONE, NONE - 2, 0x4000):
+                if value in (0, 1, NONE, 0x4000):
                     code = [0x38600000 | value & 0xFFFF, BLR]
             for name in names.split():
                 struct.pack_into(f">{len(code)}I", self.ram, self[name] - RAM, *code)
@@ -320,6 +318,11 @@ class Console:
         # GXSetDrawSync: the token is in the register that GXReadDrawSync reads.
         struct.pack_into(">3I", self.ram, self["GXSetDrawSync"] - RAM, 0x3C80CC00, 0xB064100E, BLR)
         struct.pack_into(">3I", self.ram, self["GXReadDrawSync"] - RAM, 0x3C80CC00, 0xA064100E, BLR)
+
+    def use_cards(self, library):
+        self.cards = library
+        for name, (function, count) in library.functions().items():
+            self.trap(self[name], lambda function=function, count=count: function(*map(self.argument, range(count))))
 
     def trap(self, address, function):
         self.hosts.append(function)
@@ -440,6 +443,7 @@ class Console:
         self.skip_opening()
         self.clock += TICKS_PER_RETRACE
         self.retraces += 1
+        self.cards.retrace()
         for callback in (self.before_retrace, self.after_retrace):
             if callback:
                 self.call(callback, self.retraces)
@@ -789,6 +793,8 @@ def main():
     parser.add_argument("--state-dump", action="append", default=[], metavar="N:FILE", help="write all variables at video frame N")
     parser.add_argument("--layout", type=Path, default=ROOT / "build/headless/state_layout.json",
                         help="the variables for both, from tools/build_headless.py (default: build/headless/state_layout.json)")
+    parser.add_argument("--card", metavar="SOURCE", help="the memory card in slot A: empty, other, unformatted, full, crowded or a file (default: what the script says, or none)")
+    parser.add_argument("--card-out", type=Path, metavar="FILE", help="write the card to a file at the end")
     parser.add_argument("--quiet", action="store_true", help="leave out the game's own reports")
     parser.add_argument("--trace", metavar="N", help="write the functions that run in simulated frame N; rN: from retrace N to the next")
     parser.add_argument("--trace-file", help="where to (default build/reference/trace-N.txt)")
@@ -804,6 +810,8 @@ def main():
     console = Console(args.quiet)
     if args.input:
         console.script = pads.Script(args.input)
+    if args.card or console.script:
+        console.use_cards(cards.Library(console, args.card or console.script.card, console.script))
     console.last_retrace = args.retraces or (console.script and console.script.stop) or 100000
     if args.state_hash or args.state_dump:
         console.state = state.Tracker(console, state.Layout(args.layout), args.state_hash, args.state_dump)
@@ -831,6 +839,8 @@ def main():
         dump.close()
     if console.state:
         console.state.close()
+    if args.card_out:
+        args.card_out.write_bytes(console.cards.bytes[0])
     digest = hashlib.sha256(console.ram).hexdigest()[:16]
     stops, steps = (ctypes.c_uint64.in_dll(console.helper, name).value for name in ("stops", "steps"))
     print(f"{console.retraces} retraces, {console.frames} simulated frames, {time.perf_counter() - start:.1f} s, memory {digest}, "

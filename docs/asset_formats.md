@@ -531,17 +531,17 @@ If the game gave no banner or title, the code would take them from `opening.bnr`
 
 **Checksums.** All are CRC-16 with polynomial 0x1021, highest bit first, start value 0xFFFF, result inverted.
 
-- The outer one at 0x40 is written by `mcardWriteTask` and tested by `mcardReadTask`.
+- The outer one at 0x40 is for `mcardWriteTask` and `mcardReadTask`. This release tells both to leave it out (`flags` in the request), so its two bytes are whatever was there.
 - Each block has its own over the block without its header, by `mcardCrc16`. `stampSaveDataCrc` writes them and `checkSaveDataCrc` tests them, so one damaged slot does not lose the others. `size` is the block's size plus 4.
 
-The checksums run over the bytes as they are on the card. To share saves with the console, swap to big-endian first and compute them last: first the blocks, then the outer one. After reading, test them before you swap.
+The checksums run over the bytes as they are on the card. `platform/common/save_swap.c` converts the save in place on a little-endian machine. `SAVE_TO_CARD` and `SAVE_TO_HOST` in `include/main/mcard/save.h` call it around each checksum and before the copy that is written.
 
 **Pointers in the save.** `ChallengeState` is written as it is in memory:
 
 - `ChallengeTrackingStruct.scoutFlagPointer`, 108 of them. `challenge_linkScoutFlagTables` (`src/menus/challenge/challenge_common.c`) sets the 54 of `characters` again.
 - `handler`, a function pointer, in each `MapActor` and `MapObject`. The code sets it from a state table before it calls it.
 
-Saved addresses mean nothing in another build, so never follow one. On a 64-bit target they also change the size: `ChallengeState` grows from 0x4508 to 0x47A0, and the image no longer fits its 0x10000 bytes.
+Saved addresses mean nothing in another build, so never follow one. The console follows the 54 of `carriedCharacters`, so `save_swap.c` writes the address that `scoutFlagTables` has in GYQE01. For a `handler` it writes 0x80000000 or NULL, because the game sets it again before each call. On a 64-bit target they also change the size: `ChallengeState` grows from 0x4508 to 0x47A0, and the image no longer fits its 0x10000 bytes.
 
 `validateChallengeSave` tests ranges after loading. It is no protection against a wrong byte order in every field.
 

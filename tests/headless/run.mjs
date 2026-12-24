@@ -16,6 +16,9 @@
 // --frames    stop after N simulated frames, counted over all matches
 // --dump      write the fields of tests/headless/state_fields.json after each simulated frame, one JSON line each
 // --memory    write the whole memory after simulated frame N
+// --card      the memory card in slot A: empty, other, unformatted, full, crowded or a file (default: what the script says, or none)
+// --card-out  write the card to a file at the end
+// --coverage  write the functions of the game that ran, by file. Needs a program of build_headless.py --coverage.
 // --quiet     leave out the game's own reports
 //
 // It prints how far the game got and a hash of the memory. Two runs with the same arguments give the same hash.
@@ -25,6 +28,7 @@ import { closeSync, existsSync, openSync, readFileSync, readSync, writeFileSync,
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { cardBytes } from "./cards.mjs";
 import { Game, Player, Printer } from "./game.mjs";
 import { Script, writePads } from "./pads.mjs";
 import { Layout, Tracker } from "./state.mjs";
@@ -44,6 +48,9 @@ const { values: options } = parseArgs({
     "state-dump": { type: "string", multiple: true, default: [] },
     dump: { type: "string" },
     memory: { type: "string" },
+    card: { type: "string" },
+    "card-out": { type: "string" },
+    coverage: { type: "string" },
     fields: { type: "string", default: join(here, "state_fields.json") },
     build: { type: "string", default: join(root, "build/headless") },
     layout: { type: "string" },
@@ -52,7 +59,7 @@ const { values: options } = parseArgs({
 });
 
 if (options.input && options.driver) throw new Error("--input or --driver, not both");
-let memory, retraces = 0, frames = 0, output = "", polls = 0;
+let memory, swapped = 0, retraces = 0, frames = 0, output = "", polls = 0;
 let game, printer, tracker, lastStatus;
 if (options.driver || options.status || options.print.length || options["state-hash"] || options["state-dump"].length) {
   const layout = new Layout(options.layout ?? join(options.build, "state_layout.json"));
@@ -65,6 +72,8 @@ if (options.driver || options.status || options.print.length || options["state-h
 const pads = options.input ? new Script(options.input)
   : options.driver ? new Player(game, await import(pathToFileURL(options.driver)), basename(options.driver)) : undefined;
 const lastRetrace = Number(options.retraces ?? pads?.stop ?? (options.frames === "Infinity" && !options.driver ? 3600 : Infinity));
+let card = cardBytes(options.card ?? pads?.card, pads?.damaged); // slot 1 is always empty
+const saveImage = options.record && game.layout.byKey.get("main:g_SaveImage");
 const discFiles = { 1: "aaaa.dat", 2: "ZZZZ.dat" }; // the numbers are those of platform/include/platform.h
 const descriptors = {};
 
@@ -121,6 +130,19 @@ const host = {
     bytes.fill(0, read); // the last file ends inside a block of 32 bytes
     return read > size - 32 ? size : read;
   },
+  cardSize(slot) {
+    while (pads?.swaps.length > swapped && pads.swaps[swapped][0] <= retraces) card = cardBytes(pads.swaps[swapped++][1]);
+    return slot === 0 && !pads?.away.some(([first, last]) => first <= retraces && retraces <= last) ? card.length : 0;
+  },
+  readCard(slot, offset, destination, size) {
+    new Uint8Array(memory.buffer, destination, size).set(card.subarray(offset, offset + size));
+    if (saveImage && destination === saveImage.wasm && options.driver) {
+      pads.allowed.push(`${retraces + 1}-${retraces + 2} main:g_SaveImage has the card's big-endian numbers until mcard.c has tested the checksum`);
+    }
+  },
+  writeCard(slot, offset, source, size) {
+    card.set(new Uint8Array(memory.buffer, source, size), offset);
+  },
   retrace(count) {
     retraces = count;
     if (game) {
@@ -167,6 +189,12 @@ tracker?.close();
 if (options.record && options.driver) {
   pads.stop = retraces;
   writeFileSync(options.record, pads.script()); // also after a failure: it shows how far the driver came
+}
+if (options["card-out"]) writeFileSync(options["card-out"], card);
+if (options.coverage) { // also after a failure: what ran, ran
+  const marks = new Uint8Array(memory.buffer), files = JSON.parse(readFileSync(join(options.build, "coverage.json"), "utf8"));
+  writeFileSync(options.coverage, JSON.stringify(Object.fromEntries(Object.entries(files)
+    .map(([file, { address, functions }]) => [file, functions.filter((_, i) => marks[address + i])]))));
 }
 const hash = createHash("sha256").update(new Uint8Array(memory.buffer)).digest("hex").slice(0, 16);
 console.log(`${retraces} retraces, ${frames} simulated frames, ${((performance.now() - start) / 1000).toFixed(1)} s, memory ${hash}`);

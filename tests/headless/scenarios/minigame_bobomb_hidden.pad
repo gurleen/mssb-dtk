@@ -1,0 +1,99 @@
+# Recorded from minigame_bobomb_hidden.mjs by run.mjs --record.
+port 0 connected
+stop 5949
+card 0 build/reference/cards/card_options.raw
+card 0 damage 0xD044 0xAE
+card 0 damage 0xD045 0xF9
+card 0 damage 0xD5E4 0x2
+card 0 damage 0xD5E5 0x3
+card 0 damage 0xD5E6 0x3
+card 0 damage 0xD5E7 0x3
+card 0 damage 0xD5E8 0x3
+card 0 damage 0xD5E9 0x3
+card 0 damage 0xD5EA 0x3
+allow 468-469 main:g_SaveImage has the card's big-endian numbers until mcard.c has tested the checksum
+135 0 START
+137 0 -
+523 0 DOWN
+525 0 -
+541 0 DOWN
+543 0 -
+559 0 DOWN
+561 0 -
+577 0 A
+579 0 -
+660 0 A
+662 0 -
+727 0 RIGHT
+729 0 -
+735 0 LEFT
+737 0 -
+743 0 UP
+745 0 -
+751 0 LEFT
+753 0 -
+759 0 A
+761 0 -
+775 0 A
+777 0 -
+791 0 A
+793 0 -
+807 0 A
+809 0 -
+855 0 A
+857 0 -
+978 0 A
+980 0 -
+1009 0 A
+1010 0 -
+1019 0 A
+1021 0 -
+1101 0 A
+1102 0 -
+1126 0 A
+1127 0 -
+1148 0 A
+1149 0 -
+1160 0 A
+1161 0 -
+1173 0 A
+1174 0 -
+1456 0 A
+1493 0 -
+1823 0 A
+1875 0 -
+2221 0 A
+2274 0 -
+2591 0 A
+2654 0 -
+3044 0 A
+3092 0 -
+3482 0 A
+3516 0 -
+3842 0 A
+3904 0 -
+4039 0 A
+4040 0 -
+4243 0 A
+4303 0 -
+4717 0 A
+4758 0 -
+5070 0 A
+5133 0 -
+5232 0 Z+B+Y
+5533 0 -
+5733 0 B
+5735 0 A
+5737 0 -
+5757 0 A
+5759 0 -
+5779 0 A
+5781 0 -
+5801 0 A
+5803 0 -
+5823 0 A
+5825 0 -
+5845 0 A
+5847 0 -
+5867 0 A
+5869 0 -

@@ -1,0 +1,22 @@
+# Recorded from card_format.mjs by run.mjs --record.
+port 0 connected
+stop 938
+card 0 unformatted
+135 0 START
+137 0 -
+281 0 RIGHT
+283 0 -
+293 0 A
+295 0 -
+311 0 A
+313 0 -
+443 0 A
+445 0 -
+537 0 RIGHT
+539 0 -
+549 0 A
+551 0 -
+566 0 A
+568 0 -
+702 0 A
+704 0 -
