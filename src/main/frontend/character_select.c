@@ -1806,7 +1806,11 @@ void charGrid_setCursors(BOOL valuesAreCharIDs, int cursor0, int cursor1, int cu
 
 void charGrid_setSlotTeam(s32 team, s32 charID, BOOL add) {
     int i;
+#ifdef __MWERKS__
     int id = characterStaticIndexes[charID].trackerIdx;
+#else // for an empty roster slot this reads captainCharIDs[7], which comes before the table
+    int id = charID == CHAR_ID_NONE ? captainCharIDs[7] : characterStaticIndexes[charID].trackerIdx;
+#endif
 
     for (i = 0; i < CHAR_SELECT_GRID_SLOTS; i++) {
         if (characterIconsOnCSS[i] == id) {

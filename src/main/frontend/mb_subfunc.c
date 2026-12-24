@@ -18,6 +18,9 @@
 #include "main/frontend/character_select.h"
 #include "main/model/model.h"
 #include "main/team_management/character_tables.h"
+#ifndef __MWERKS__
+#include "main/mcard/save.h"
+#endif
 
 // Chemistry is 0-100. High-chemistry teammates start at CHEM_HIGH_MIN, and CHEM_PERFECT is left out of the list.
 #define CHEM_HIGH_MIN 90
@@ -1208,6 +1211,28 @@ void buildHighChemTeammates(u8 team) {
     }
 }
 
+// BUG: assignBattingOrder uses the character id of a captain as a roster slot. Team 0's slots 9 to 17 are the other team.
+#ifdef __MWERKS__
+#define CHAR_ID_OF_CAPTAIN_SLOT(team, captain) inMemRoster[team][captain].stats.CharID
+#else // lineUpInfoStruct and g_SaveMirror follow the rosters. All bytes read there are single u8 or s8 members.
+static s16 charIDOfCaptainSlot(int team, int captain) {
+    int slot = team * PLAYERS_PER_TEAM + captain;
+    int offset = (slot - TEAMS_PER_GAME * PLAYERS_PER_TEAM) * (int)sizeof(CharacterStats) + OFFSET_OF(CharacterStats, stats.CharID);
+    const u8 *at;
+
+    if (slot < TEAMS_PER_GAME * PLAYERS_PER_TEAM) {
+        return inMemRoster[slot / PLAYERS_PER_TEAM][slot % PLAYERS_PER_TEAM].stats.CharID;
+    }
+    if (offset < (int)sizeof(lineUpInfoStruct)) {
+        at = (const u8 *)lineUpInfoStruct + offset;
+    } else {
+        at = (const u8 *)&g_SaveMirror + (offset - (int)sizeof(lineUpInfoStruct));
+    }
+    return (s16)(at[0] << 8 | at[1]);
+}
+#define CHAR_ID_OF_CAPTAIN_SLOT(team, captain) charIDOfCaptainSlot(team, captain)
+#endif
+
 void assignBattingOrder(u8 team) {
     s16 ids[PLAYERS_PER_TEAM];
     s8 order[PLAYERS_PER_TEAM];
@@ -1221,8 +1246,10 @@ void assignBattingOrder(u8 team) {
     u8 count;
     u8 otherCount;
     u8 slot;
-    int rankA;
-    int rankB;
+    // Challenge's team screens call this before captainChemistryOrder is set, so no rank is found. The console compares
+    // the old values of two registers there, &g_DiskLoader and &g_Graphic: below every rank, and the first is lower.
+    int rankA UNSET(-1);
+    int rankB UNSET(-1);
     int tmp;
     u8 statRow;
     u8 statCol;
@@ -1273,9 +1300,7 @@ void assignBattingOrder(u8 team) {
                 if (captains[j] == CHAR_ID_NONE) {
                     break;
                 }
-                // BUG: captains[j] is a character id, used here as a roster slot, so ids of
-                // 9 and up read past the team.
-                captainKey = inMemRoster[team][captains[j]].stats.CharID;
+                captainKey = CHAR_ID_OF_CAPTAIN_SLOT(team, captains[j]);
                 for (r = 0; r < NUM_CHOOSABLE_CHARACTERS; r++) {
                     if (Static_Stats_Tables.captainChemistryOrder[team][r] == captainKey) {
                         rankA = r;
@@ -1421,9 +1446,10 @@ void assignFieldingPositions(u8 team) {
     s8 key;
     s8 other;
     u8 count;
-    int rankA;
+    // As in assignBattingOrder no rank is found in Challenge. Here the first of the two addresses is the higher one.
+    int rankA UNSET(-1);
     int captain;
-    int rankB;
+    int rankB UNSET(-2);
     int captainKey;
 
     for (i = 0; i < PLAYERS_PER_TEAM; i++) {

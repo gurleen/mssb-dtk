@@ -7,11 +7,13 @@
 # (ninja) extracts from the game into build/GYQE01/include.
 #
 # Usage:
-#   python3 tools/build_headless.py [--build DIR] [--debug]
+#   python3 tools/build_headless.py [--build DIR] [--debug] [--coverage] [--jobs N]
 #
 # --build puts the result elsewhere than in build/headless, and "run.mjs --build DIR" runs it.
 # --debug reports undefined behaviour that UBSan finds, once for each place. It does not fuse
 #   multiply-adds, so its results drift away from the console's.
+# --coverage writes to build/headless-coverage a program that remembers which functions ran, for
+#   "tests/headless/scenarios.py --coverage". Do not compare its results: the marks can change what gets joined and inlined.
 # CLANG and WASM_LD override the tools. WASM_LD may be the zig executable.
 ###
 
@@ -31,6 +33,7 @@ import gen_state_layout
 import multiply_add
 
 OUTPUT = ROOT / "build/headless"
+COVERAGE_OUTPUT = ROOT / "build/headless-coverage"
 EXTRACTED = ROOT / "build/GYQE01/include"
 TARGET = "wasm32-unknown-unknown"
 MSL = "libs/PowerPC_EABI_Support/src/MSL_C"
@@ -63,8 +66,40 @@ def keep_statics(text):
     return text
 
 
-def compile_unit(source, output, extra, debug):
-    """Compile a C file to an object. LLVM's text form lies between, for multiply_add to change."""
+def marks_name(source):
+    return "covered." + source.with_suffix("").as_posix()
+
+
+def add_marks(text, source):
+    """Make each function set a byte of its own when it is entered. Runs before the optimiser, so inlined functions count too.
+    Returns the new text and the names of the functions, in the order of the bytes."""
+    names, lines, waiting = [], [], None
+    for line in text.splitlines():
+        if waiting is not None and not re.match(r"[\w.$-]+:|\s*#dbg_|\s*$", line):
+            lines.append(waiting)
+            waiting = None
+        lines.append(line)
+        match = re.match(r'define (?!available_externally).*?@"?([^"( ]+)"?\(.*\{$', line)
+        if match:
+            waiting = f'  store volatile i8 1, ptr getelementptr (i8, ptr @"{marks_name(source)}", i32 {len(names)}), align 1'
+            names.append(match[1])
+    if names:
+        lines.append(f'@"{marks_name(source)}" = external global [{len(names)} x i8]')
+    return "\n".join(lines) + "\n", names
+
+
+def compile_marks(functions, output):
+    """Define the bytes. They are not in the objects of the files, because the variables of a module start again when it loads."""
+    listing = output.with_suffix(".ll")
+    listing.write_text(f'target triple = "{TARGET}"\n' + "".join(
+        f'@"{marks_name(source)}" = global [{len(names)} x i8] zeroinitializer, align 1\n' for source, names in functions.items()))
+    run([os.getenv("CLANG", "clang"), f"--target={TARGET}", "-Wno-override-module", "-fdata-sections", "-c", "-o", str(output), str(listing)], "coverage")
+    return output
+
+
+def compile_unit(source, output, extra, debug, functions=None):
+    """Compile a C file to an object. LLVM's text form lies between, for multiply_add to change.
+    functions: a dictionary that gets the names of the functions, for --coverage."""
     module = source.parts[1] if source.parts[0] == "src" and source.parts[1] in MODULES else None
     flags = [f"--target={TARGET}", "-mbulk-memory", "-mnontrapping-fptoint"]
     front = [*flags, *FLAGS, "-ffp-contract=off", f"-I{EXTRACTED}", "-Iplatform/include", "-Iplatform/common", *extra]
@@ -84,7 +119,11 @@ def compile_unit(source, output, extra, debug):
         text = run([clang, *front, "-O1", "-finline-functions", *emit, str(source)], source)
     else:
         text = run([clang, *front, "-O1", "-Xclang", "-disable-llvm-passes", *emit, str(source)], source)
-        optimise = [clang, *flags, "-O1", "-finline-functions", "-mllvm", "-sink-common-insts=false", "-Wno-override-module", *emit, "-x", "ir", "-"]
+        if functions is not None and source.parts[0] == "src":
+            text, names = add_marks(text, source)
+            if names:
+                functions[source] = names
+        optimise = [clang, *flags, "-O1", "-finline-functions", "-mllvm", "-sink-common-insts=false", "-mllvm", "-hoist-common-insts=false", "-Wno-override-module", *emit, "-x", "ir", "-"]
         text = multiply_add.fuse(run(optimise, source, multiply_add.mark(keep_statics(text))))
     if source.parts[0] == "src" and (f"define hidden void @{FRAME}(" in text or f"define void @{FRAME}(" in text):
         text = re.sub(rf"^(define (?:hidden )?void )@{FRAME}\(", r"\1@gameSimulate1Frame(", text, flags=re.M)
@@ -117,14 +156,18 @@ def symbols(map_file):
 
 def main():
     parser = argparse.ArgumentParser(description="Build the game without a console.")
-    parser.add_argument("--build", type=Path, default=OUTPUT)
+    parser.add_argument("--build", type=Path)
     parser.add_argument("--debug", action="store_true")
+    parser.add_argument("--coverage", action="store_true")
+    parser.add_argument("--jobs", type=int, default=os.cpu_count())
     args = parser.parse_args()
+    if args.debug and args.coverage:
+        raise SystemExit("--debug or --coverage, not both")
     if not EXTRACTED.exists():
         raise SystemExit("Run ninja first: it extracts headers from the game.")
 
     # Two builds at the same time each have their own directory. The last one stays.
-    output = args.build.resolve()
+    output = (args.build or (COVERAGE_OUTPUT if args.coverage else OUTPUT)).resolve()
     work = output / f"build-{os.getpid()}"
     atexit.register(shutil.rmtree, work, ignore_errors=True)
     objects = work / "obj"
@@ -141,9 +184,12 @@ def main():
         jobs.append((edge, objects / f"{module}.start.o", [f"-DMODULE={module}", "-DEDGE=Start"]))
         jobs += [(f, objects / (".".join(f.with_suffix("").parts) + ".o"), []) for f in files if f.parts[1] == module]
         jobs.append((edge, objects / f"{module}.end.o", [f"-DMODULE={module}", "-DEDGE=End"]))
-    with ThreadPoolExecutor(os.cpu_count()) as pool:
+    functions = {} if args.coverage else None
+    with ThreadPoolExecutor(args.jobs) as pool:
         # The linker lays variables out in this order, so each module's lie between its two edges.
-        linked = list(pool.map(lambda job: compile_unit(*job, args.debug), jobs))
+        linked = list(pool.map(lambda job: compile_unit(*job, args.debug, functions), jobs))
+    if functions:
+        linked.insert(0, compile_marks(functions, objects / "coverage.o"))
 
     linker = os.getenv("WASM_LD", "wasm-ld")
     command = [linker, "wasm-ld"] if Path(linker).stem == "zig" else [linker]
@@ -151,8 +197,12 @@ def main():
     run([*command, "--no-entry", "--export=gameMain", "--export-memory", "--fatal-warnings", "--no-gc-sections", "--stack-first",
          "-z", "stack-size=1048576", f"--Map={map_file}", "--error-limit=0", "-o", str(module), *map(str, linked)], "wasm-ld")
     found = symbols(map_file)
+    if functions:
+        marks = found["platform"]
+        (work / "coverage.json").write_text(json.dumps({
+            source.as_posix(): {"address": marks[marks_name(source)][0][0], "functions": names} for source, names in sorted(functions.items())}))
     (work / "symbols.json").write_text(json.dumps(found, separators=(",", ":")))
-    gen_state_layout.generate(work)
+    gen_state_layout.generate(work, partial=args.debug)  # --debug drops the variables that nothing uses
     shutil.rmtree(output / "obj", ignore_errors=True)
     for file in work.iterdir():
         file.replace(output / file.name)

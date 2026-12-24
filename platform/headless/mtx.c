@@ -6,7 +6,9 @@
 #include "Dolphin/mtxext.h"
 #include "math.h"
 
-static inline f32 madd(f32 a, f32 b, f32 c) { return platformMultiplyAdd(a, b, c); }
+/* The console turns single-precision results this small into 0. */
+static inline f32 flush(f32 x) { return x < 1.17549435e-38f && x > -1.17549435e-38f ? 0.0f * x : x; }
+static inline f32 madd(f32 a, f32 b, f32 c) { return flush(platformMultiplyAdd(a, b, c)); }
 static inline f32 msub(f32 a, f32 b, f32 c) { return platformMultiplyAdd(a, b, -c); }
 static inline f32 nmsub(f32 a, f32 b, f32 c) { return -platformMultiplyAdd(a, b, -c); }
 static inline f32 nmadd(f32 a, f32 b, f32 c) { return -platformMultiplyAdd(a, b, c); }
@@ -42,7 +44,7 @@ void PSVECSubtract(const Vec* a, const Vec* b, Vec* out) {
 }
 
 void PSVECScale(const Vec* in, f32 scale, Vec* out) {
-    *out = (Vec){in->x * scale, in->y * scale, in->z * scale};
+    *out = (Vec){flush(in->x * scale), flush(in->y * scale), flush(in->z * scale)};
 }
 
 void PSVECNormalize(const Vec* in, Vec* out) {
@@ -50,13 +52,13 @@ void PSVECNormalize(const Vec* in, Vec* out) {
 }
 
 f32 PSVECMag(const Vec* v) {
-    f32 square = madd(v->z, v->z, v->x * v->x) + v->y * v->y;
+    f32 square = madd(v->z, v->z, flush(v->x * v->x)) + flush(v->y * v->y);
 
     return square == 0.0f ? square : square * reciprocalRoot(square);
 }
 
 f32 PSVECDotProduct(const Vec* a, const Vec* b) {
-    return madd(a->x, b->x, a->y * b->y) + a->z * b->z;
+    return madd(a->x, b->x, flush(a->y * b->y)) + flush(a->z * b->z);
 }
 
 void PSVECCrossProduct(const Vec* a, const Vec* b, Vec* out) {
@@ -70,7 +72,7 @@ void PSVECCrossProduct(const Vec* a, const Vec* b, Vec* out) {
 f32 PSVECSquareDistance(const Vec* a, const Vec* b) {
     f32 x = a->x - b->x, y = a->y - b->y, z = a->z - b->z;
 
-    return madd(x, x, y * y) + z * z;
+    return madd(x, x, flush(y * y)) + flush(z * z);
 }
 
 f32 PSVECDistance(const Vec* a, const Vec* b) {
@@ -334,7 +336,7 @@ void PSQUATAdd(const Quaternion* a, const Quaternion* b, Quaternion* out) {
 }
 
 void PSQUATScale(const Quaternion* in, const f32 scale, Quaternion* out) {
-    *out = (Quaternion){in->x * scale, in->y * scale, in->z * scale, in->w * scale};
+    *out = (Quaternion){flush(in->x * scale), flush(in->y * scale), flush(in->z * scale), in->w * scale};
 }
 
 void PSQUATMultiply(const Quaternion* a, const Quaternion* b, Quaternion* out) {
@@ -360,7 +362,7 @@ void PSQUATNormalize(const Quaternion* in, Quaternion* out) {
         scale = -platformFusedMultiplyAdd(scale * scale, square, -3.0) * (scale * 0.5);
     }
     scale = cut(scale);
-    *out = (Quaternion){in->x * scale, in->y * scale, in->z * scale, in->w * scale};
+    *out = (Quaternion){flush(in->x * scale), flush(in->y * scale), flush(in->z * scale), in->w * scale};
 }
 
 void C_QUATRotAxisRad(Quaternion* q, const Vec* axis, f32 angle) {

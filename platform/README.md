@@ -1,6 +1,6 @@
 # Platform layer
 
-What the game's C code needs from outside, for a run without a console: no picture, no sound, no controllers. It is the first of the steps in [PORTING.md](../PORTING.md) and a place to start a real port from.
+What the game's C code needs from outside, for a run without a console: no picture, no sound, and controllers and memory cards only from a script. It is the first of the steps in [PORTING.md](../PORTING.md) and a place to start a real port from.
 
 ```sh
 ninja                                   # once: extracts headers from your copy of the game
@@ -14,8 +14,9 @@ node tests/headless/run.mjs             # boots to the title and plays the demo 
 
 | File | Holds | In a real port |
 |---|---|---|
-| `include/platform.h` | The five functions the host must provide, and what the files here share | Replace the host functions |
+| `include/platform.h` | The functions the host must provide, and what the files here share | Replace the host functions |
 | `common/asset_swap.c`, `.h`, `asset_types.inc` | Converts each loaded file to little-endian | Keep |
+| `common/save_swap.c` | Converts the save between the card's byte order and the computer's | Keep on a little-endian machine. Its console address is for GYQE01 |
 | `headless/dvd.c` | `ARAMTransfer` and the rest of the game's loader, finished at once, and the `DVD` functions. Replaces `src/main/file/dvdsys.c` and `disk_read.c` | Keep, or load in the background. Movies and songs need real streams |
 | `headless/ar.c` | ARAM as an array | Keep |
 | `headless/modules.c`, `module_edge.c` | Puts the variables of `menus.rel` or `game.rel` back to their first values when the game links that module | Keep. The linker must place each module's variables between its two edges |
@@ -26,7 +27,7 @@ node tests/headless/run.mjs             # boots to the title and plays the demo 
 | `headless/pad.c` | Asks the program around it for the four controllers. `run.mjs` answers from a script, or that there are none | Read real ones |
 | `headless/gx.c` | Remembers what the game reads back (projection, viewport, texture sizes). Drawing does nothing | The renderer. This is most of the work |
 | `headless/snd.c` | No sound starts | A sound driver |
-| `headless/card.c` | No memory card | A save file |
+| `headless/card.c` | The CARD functions, on a card image that the host keeps. They follow the SDK's rules, and `run.mjs` says what is in the slot | Keep, with a file of 0x80000 bytes behind the three host functions. Or store only `g_SaveImage` |
 | `headless/frame.c` | Skips the opening, always starts a demo match after the title, reports progress | Leave out |
 | `headless/sanitizer.c` | Prints what the sanitizer finds in a `--debug` build | Leave out |
 
@@ -37,4 +38,4 @@ node tests/headless/run.mjs             # boots to the title and plays the demo 
 ## Limits
 
 - Only wasm32 has been built. The host functions use WebAssembly's import attributes, and `clib.c` its memory instructions.
-- Only the path from the title to demo matches has run. Movies, the memory card, menus after the title, and matches with players have not.
+- Movies have not run. [tests/headless/README.md](../tests/headless/README.md) says which other parts have been compared with the original.

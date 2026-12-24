@@ -11,6 +11,9 @@
 #include "game/pitching/pitcher_ai.h"
 #include "game/batting/batter_ai.h"
 #include "game/match_setup/ai_tables.h"
+#ifndef __MWERKS__
+#include "game/baserunning/runner_tables.h"
+#endif
 
 
 static inline void setHighUrgencySituationTracker(void) {
@@ -54,6 +57,27 @@ static inline void setHighUrgencySituationTracker(void) {
     }
 }
 
+#ifndef __MWERKS__
+// BUG: the batter of Toy Field has no fielder, and -1 reads g_Runners[3], which comes before g_Fielders on the console. The level is
+// then the first byte of roundingStrengthPercent (0 to 1): 0, or up to 0x3F, which reads aiMashConsts behind the probabilities.
+static int dashProbabilityOfNobody(void) {
+    union {
+        f32 value;
+        u32 bits;
+    } percent;
+    int level;
+    int behind;
+
+    percent.value = g_Runners[RUNNER_SLOT_COUNT - 1].roundingStrengthPercent;
+    level = percent.bits >> 24;
+    behind = level - 0x28;
+    if (behind < 0) {
+        return aiDashProbabilities[level & 7];
+    }
+    return ((s16*)aiMashConsts)[behind / 2] >> (behind & 1 ? 0 : 8) & 0xFF;
+}
+#endif
+
 // .text:0x0001DEB8 size:0x29C mapped:0x8065CF4C
 void setDefaultAIValues(void) {
     int i;
@@ -69,6 +93,14 @@ void setDefaultAIValues(void) {
             u8* fl = (u8*)&g_FieldingLogic + i * 6;
             fl[0x78] = 0;
             fl[0x77] = 0;
+#ifndef __MWERKS__
+            if ((s8)g_Minigame.minigameFielderIndex[i] < 0) {
+                if (RandomInt_Game(100) < dashProbabilityOfNobody()) {
+                    fl[0x78] = 1;
+                }
+                continue;
+            }
+#endif
             if (RandomInt_Game(100) <
                 aiDashProbabilities[g_Fielders[(s8)g_Minigame.minigameFielderIndex[i]].AILevel3Weak0Powerful]) {
                 fl[0x78] = 1;

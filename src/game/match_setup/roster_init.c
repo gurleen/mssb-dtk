@@ -35,6 +35,11 @@ static inline u32 getFieldingAbilities(int rosterLoc) {
     if (g_d_GameSettings.minigamesEnabled) {
         team = 0;
     }
+#ifndef __MWERKS__
+    if (team * PLAYERS_PER_TEAM + rosterLoc >= TEAMS_PER_GAME * PLAYERS_PER_TEAM) { // BUG: see checkFieldingStat
+        return 0;
+    }
+#endif
     return inMemRoster[team][rosterLoc].stats.FieldingStats;
 }
 

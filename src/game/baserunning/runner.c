@@ -843,13 +843,33 @@ void running_checkForOuts(void) {
     }
 }
 
+#ifndef __MWERKS__
+// BUG: without a fielder with the ball, the console reads in front of g_Fielders: the last byte of g_Runners[3].mashDecayPerFrame.
+static u8 fielderWithBallBlocksForceOut(void) {
+    union {
+        f32 value;
+        u32 bits;
+    } decay;
+
+    if (g_Ball.fielderWBallIndex >= 0) {
+        return g_Fielders[g_Ball.fielderWBallIndex].always0_blocksForceOut;
+    }
+    decay.value = g_Runners[RUNNER_SLOT_COUNT - 1].mashDecayPerFrame;
+    return decay.bits & 0xFF;
+}
+#endif
+
 // .text:0x00088228 size:0x1E0 mapped:0x806C72BC
 void running_beginFrame_checkForceOut(void) {
     if (g_Ball.baseBallAndFielderAreOn >= 0 && g_Ball.AtBat_ContactResult >= BALL_RESULT_TYPE_IN_AIR &&
 #if VERSION >= VERSION_JP // the demos also call force outs after a catch
         g_Ball.AtBat_ContactResult != BALL_RESULT_TYPE_CAUGHT &&
 #endif
+#ifdef __MWERKS__
         g_Fielders[g_Ball.fielderWBallIndex].always0_blocksForceOut == 0) {
+#else
+        fielderWithBallBlocksForceOut() == 0) {
+#endif
         int index = (g_Ball.baseBallAndFielderAreOn + 3) & 3;
 
         if (g_Runners[index].forceOutCd == FORCE_OUT_TYPE_FORCED_TO_ADVANCE) {
@@ -908,7 +928,12 @@ void running_updateRunnerAngles(void) {
                     angle = 3.1415927f;
                 } else if (runner->actionCode != RUNNER_ACTION_NONE) {
                     if (runner->actionStage == RUNNER_ACTION_STAGE_RECOVERING && runner->actionFrames_countDown <= 1) {
+#ifdef __MWERKS__
                         angle = baseFacingAngles[runner->baseStandingOn].toNextBase;
+#else
+                        // Not on a base: the console reads in front of the table, overrunBaseStageFrames[2] and two bytes of padding.
+                        angle = runner->baseStandingOn < 0 ? 0x1.2p-129f : baseFacingAngles[runner->baseStandingOn].toNextBase;
+#endif
                     }
                 } else if (runner->overrun1BStage >= OVERRUN_STAGE_SLOWDOWN) {
                     angle = atan2(-runner->velocity.x, -runner->velocity.z);
@@ -929,7 +954,12 @@ void running_updateRunnerAngles(void) {
             chainChompAngle:
                 if (runner->runningDirectionCode != RUNNER_MOVEMENT_NONE && runner->runningDirectionCode != RUNNER_MOVEMENT_STOPPED) {
                     if (runner->leadOffStatus == LEADOFF_STATUS_AT_FULL_LEAD) {
+#ifdef __MWERKS__
                         angle = baseFacingAngles[runner->currentBase].toNextBase;
+#else
+                        // A runner who scored has base 4: the console reads behind the table, runnerSpeedCapMult.
+                        angle = runner->currentBase == NUM_BASES ? runnerSpeedCapMult.normal : baseFacingAngles[runner->currentBase].toNextBase;
+#endif
                     } else if (0.0f == runner->velocity.x && 0.0f == runner->velocity.z) {
                         angle = atan2(-runner->velocityStored.x, -runner->velocityStored.z);
                         if (runner->turningAroundInd == TRUE && runner->runningDirectionCode == RUNNER_MOVEMENT_FORWARDS &&
@@ -940,7 +970,12 @@ void running_updateRunnerAngles(void) {
                         angle = atan2(-runner->velocity.x, -runner->velocity.z);
                     }
                 } else {
+#ifdef __MWERKS__
                     angle = baseFacingAngles[runner->currentBase].toNextBase;
+#else
+                    // A runner who scored has base 4: the console reads behind the table, runnerSpeedCapMult.
+                    angle = runner->currentBase == NUM_BASES ? runnerSpeedCapMult.normal : baseFacingAngles[runner->currentBase].toNextBase;
+#endif
                 }
             }
             runner->runningAngle = angle;
@@ -4049,8 +4084,15 @@ int running_roundBaseDecision(int runnerIdx) {
         dontRound = 1;
     } else {
         if (g_FieldingLogic.locationThrownTo >= 0) {
+#ifdef __MWERKS__
             f32 dx = base_MoundCoordinates[runner->baseRunningTowards].x - g_Ball.throwTarget.x;
             f32 dz = base_MoundCoordinates[runner->baseRunningTowards].z - g_Ball.throwTarget.z;
+#else
+            // BUG: without a base ahead (0xFF), the console reads entry 255 of the table, which is in runnerVelocityLookup.
+            BOOL noBase = runner->baseRunningTowards == RUNNER_NOT_RUNNING_TOWARDS;
+            f32 dx = (noBase ? runnerVelocityLookup[0][20] : base_MoundCoordinates[runner->baseRunningTowards].x) - g_Ball.throwTarget.x;
+            f32 dz = (noBase ? runnerVelocityLookup[0][21] : base_MoundCoordinates[runner->baseRunningTowards].z) - g_Ball.throwTarget.z;
+#endif
             f32 sqx;
             f32 sqz;
             f32 distTargetToBase;
@@ -4102,8 +4144,15 @@ int running_roundBaseDecision(int runnerIdx) {
         }
     }
 
+#ifdef __MWERKS__
     if (g_Ball.ballState == BALL_STATE_HELD && g_Ball.ballDistanceFromBase[runner->baseRunningTowards] < 25.0f &&
         runner->percentTowardsNextBase > 0.5f) {
+#else
+    // BUG: without a base ahead (0xFF), the console reads the hits of a team in g_Scores as a float, which is close to 0.
+    if (g_Ball.ballState == BALL_STATE_HELD &&
+        (runner->baseRunningTowards == RUNNER_NOT_RUNNING_TOWARDS || g_Ball.ballDistanceFromBase[runner->baseRunningTowards] < 25.0f) &&
+        runner->percentTowardsNextBase > 0.5f) {
+#endif
         dontRound = 1;
     }
 

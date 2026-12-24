@@ -265,7 +265,11 @@ static u8 bowserCastleFileTypes[CASTLE_FILE_ENTRY_COUNT] = CASTLE_FILE_TYPES;
 
 static u16 castleMorphingLavaTexIndex = 4;
 static u32 castleLightningBlurRepeat = 2;
+#ifndef LITTLE_ENDIAN_CPU
 static u8 castleLightningLight[0xC] = { 0, 0xC8, 5, 0x92, 8, 0x68, 0xFF, 0xFF, 0xFF, 0, 0, 0 };
+#else // a LightParams: three shorts and a colour
+static u8 castleLightningLight[0xC] = { 0xC8, 0, 0x92, 5, 0x68, 8, 0xFF, 0xFF, 0xFF, 0, 0, 0 };
+#endif
 
 static CastleLightningDraw castleLightningDraws[2] = {
     { 0, castleLightning_draw },

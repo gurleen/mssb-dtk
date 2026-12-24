@@ -16,6 +16,7 @@ void platformRetrace(void) {
     platformSkipOpening();
     now += TICKS_PER_RETRACE;
     retraceCount++;
+    platformCardRetrace();
     if (preRetrace != NULL) {
         preRetrace(retraceCount);
     }

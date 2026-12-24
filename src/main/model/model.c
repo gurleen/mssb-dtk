@@ -3367,7 +3367,66 @@ void loadBallModelsTask(void) {
     }
 }
 
+#ifndef __MWERKS__
+// BUG: when a minigame starts, the actors still play animations whose memory has been freed, and their length is read once more.
+// The console finds the bytes of whatever file is there now. These find the same number in a little-endian build.
+typedef struct ReplacedAnim {
+    struct ANIMAnimTrack* track;
+    f32 length; // before the memory was freed
+    u32 bits;   // what was there when the minigame's animation banks were allocated, not swapped if it is another file's
+    u8 replaced;
+} ReplacedAnim;
+
+static ReplacedAnim replacedAnims[HUGE_ANIM_OBJECT_COUNT]; // by actor slot
+
+static void eachReplacedAnim(BOOL allocated) {
+    s32 i;
+
+    for (i = 0; i < HUGE_ANIM_OBJECT_COUNT; i++) {
+        CharacterModel* obj = hugeAnimStruct.objects[i];
+        u16 bone = obj != NULL ? hugeAnimStruct.objectPtrs[i]->partBones[4] : NO_BONE;
+        Actor* actor = bone != NO_BONE ? hugeAnimStruct.actorTables[0]->entries[obj->actorSlot].actor : NULL;
+        struct ANIMPipe* pipe = actor != NULL ? actor->boneArray[bone]->animPipe : NULL;
+
+        if (pipe != NULL && pipe->currentTrack != NULL) {
+            ReplacedAnim* anim = &replacedAnims[obj->actorSlot];
+
+            if (allocated) {
+                anim->bits = *(u32*)&pipe->currentTrack->animTime;
+                anim->replaced = anim->track == pipe->currentTrack;
+            } else {
+                anim->track = pipe->currentTrack;
+                anim->length = pipe->currentTrack->animTime;
+                anim->replaced = FALSE;
+            }
+        }
+    }
+}
+
+static f32 replacedAnimTimeLeft(ReplacedAnim* anim, struct ANIMPipe* pipe) {
+    union {
+        f32 value;
+        u32 bits;
+    } length;
+
+    length.value = pipe->currentTrack->animTime;
+#ifdef LITTLE_ENDIAN_CPU
+    if (length.value != anim->length) {
+        if (length.bits == anim->bits) {
+            length.bits = BE32(length.bits);
+        } else if (length.bits & 0xFFFF && length.bits >> 16) { // key data of the minigame's file, swapped as shorts (a time is a round number)
+            length.bits = length.bits << 16 | length.bits >> 16;
+        }
+    }
+#endif
+    return length.value - pipe->time;
+}
+#endif
+
 void freeAnimBankMemory(void) {
+#ifndef __MWERKS__
+    eachReplacedAnim(FALSE);
+#endif
     freeMemoryBlock(hugeAnimStruct.animBank);
 }
 
@@ -3404,6 +3463,9 @@ void allocToyFieldAnimBanks(void) {
 }
 
 void freeMinigameAnimBanks(void) {
+#ifndef __MWERKS__
+    eachReplacedAnim(FALSE);
+#endif
     freeMemoryBlock(hugeAnimStruct.animBank);
     hugeAnimStruct._2D68 = -1;
 }
@@ -3505,6 +3567,9 @@ void allocMinigameAnimBanks(void) {
         *(u32*)(rec + MODEL_RECORD_BASE + 0x24) = 0;
     }
     hugeAnimStruct._2D68 = -1;
+#ifndef __MWERKS__
+    eachReplacedAnim(TRUE);
+#endif
 }
 
 void allocMatchAnimBanks(int mode) {
@@ -4624,6 +4689,13 @@ void advanceCharacterAnimations(u32* changedMask) {
         } else {
             bone = NO_BONE;
         }
+#ifndef __MWERKS__
+        if (bone != NO_BONE && replacedAnims[obj->actorSlot].replaced) {
+            struct ANIMPipe* pipe = ((Actor*)hugeAnimStruct.actorTables[0]->entries[obj->actorSlot].actor)->boneArray[bone]->animPipe;
+
+            animTime = replacedAnimTimeLeft(&replacedAnims[obj->actorSlot], pipe);
+        } else
+#endif
         if (bone != NO_BONE) {
             animTime = ACTGetBoneAnimTimeLeft(hugeAnimStruct.actorTables[0]->entries[obj->actorSlot].actor, bone);
         }
@@ -4648,6 +4720,9 @@ void advanceCharacterAnimations(u32* changedMask) {
                 } else {
                     applyCharacterAnimation(i, next, obj->nextLoop, obj->nextKeepRootMotion, frame, obj->nextMirrored, obj->nextBlendFrames);
                 }
+#ifndef __MWERKS__
+                replacedAnims[obj->actorSlot].replaced = FALSE;
+#endif
                 obj->prevAnimId = obj->animId;
                 obj->animId = obj->nextAnimId;
                 obj->nextAnimId = -1;

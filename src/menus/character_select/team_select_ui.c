@@ -1550,7 +1550,11 @@ void css_updateLoadAnim(MenuScene *scene, s32 channel) {
         CHANNEL_RECORD(scene, channel, 0x82)->flags &= ~UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, REC_TEAM_PORT)->flags &= ~UI_FLAG_VISIBLE;
         CHANNEL_RECORD(scene, channel, 0x82)->frame =
+#ifdef __MWERKS__
             UI_FRAME(captainIDMappings[Static_Stats_Tables.captainSelectedID[1]]);
+#else // BUG: indexed by character. Birdo and Bowser Jr. are past the end, where variantPairs has -1
+            UI_FRAME(Static_Stats_Tables.captainSelectedID[1] < NUM_CAPTAINS ? captainIDMappings[Static_Stats_Tables.captainSelectedID[1]] : 0xFF);
+#endif
         CHANNEL_RECORD(scene, channel, 0x7E)->frame = UI_FRAME(menuCursors.captain[channel]);
         CHANNEL_RECORD(scene, channel, REC_TEAM_PORT)->frame = UI_FRAME(Static_Stats_Tables.playerNumberByPort[1]);
         UI_RECORD(scene, 0x84)->flags &= ~UI_FLAG_VISIBLE;

@@ -389,7 +389,11 @@ void updatePitcherFieldingPositions(void) {
 void stats_logCurrentPitcherAndCatcher(int newPitcherInd) {
     s32 i;
     int pitcher;
+#ifdef __MWERKS__
     int catcher;
+#else
+    int catcher = 1; // BUG: not set without a catcher, as in Toy Field. The caller leaves 1 in the register.
+#endif
 
     if (newPitcherInd != 0) {
         if (g_Scores.pitchersUsed[g_GameLogic.fieldingTeamIsHome] < 0xFE) {
@@ -443,6 +447,29 @@ void incrementPitchCount(void) {
     pitcher->pitchesThrown++;
 }
 
+#ifndef __MWERKS__
+// BUG: some fielders have no roster entry. Their location is -1 at the start of a play, and 20 to 23 in
+// practice. On the console the flag of such a fielder lands in the objects next to BatterStats_P1_P2.
+static void setOnFieldForAPitch(int team, int rosterLocation) {
+    int index = team * PLAYERS_PER_TEAM + rosterLocation;
+    int count = TEAMS_PER_GAME * PLAYERS_PER_TEAM;
+    int offset = (index - count) * (int)sizeof(StatisticsBatter) + 2;
+
+    if (index >= 0 && index < count) {
+        BatterStats_P1_P2[0][index].onFieldForAPitch = 1;
+    } else if (index == -1) {
+        PitcherStats_P1_P2[1][7].shutouts = 1;
+    } else if (offset >= 0 && offset < 0xA0) { // the high byte of a u16 in scores or hits
+#ifdef LITTLE_ENDIAN_CPU
+        offset ^= 1;
+#endif
+        ((u8*)&StatsScreenScores)[offset] = 1;
+    } else if (offset >= 0 && offset < (int)sizeof(StatsScreenScores)) {
+        ((u8*)&StatsScreenScores)[offset] = 1;
+    }
+}
+#endif
+
 // .text:0x0007A154 size:0x9E0 mapped:0x806B91E8
 void postPitchStatUpdating(int liveBallInd) {
     StatisticsPitcher* pitcherStats;
@@ -459,7 +486,11 @@ void postPitchStatUpdating(int liveBallInd) {
     }
 
     for (i = 0; i < (int)ARRAY_COUNT(g_Fielders); i++) {
+#ifdef __MWERKS__
         BatterStats_P1_P2[g_GameLogic.teamFielding][g_Fielders[i].rosterLocation].onFieldForAPitch = 1;
+#else
+        setOnFieldForAPitch(g_GameLogic.teamFielding, g_Fielders[i].rosterLocation);
+#endif
     }
     for (i = 0; i < NUM_BASES; i++) {
         if (g_Runners[i].runnerStatus != RUNNER_STATUS_NONE && g_Runners[i].rosterID >= 0) {
@@ -502,6 +533,12 @@ void postPitchStatUpdating(int liveBallInd) {
     }
 
     for (k = 1; k <= PLAYERS_PER_TEAM; k++) {
+#ifndef __MWERKS__
+        // BUG: the fielders of practice (20 to 23) read plateAppearanceLog here, where no result looks like NOT_IN_LINEUP
+        if (g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][k][0] >= PLAYERS_PER_TEAM) {
+            continue;
+        }
+#endif
         if (playerAppearances[g_GameLogic.teamFielding]
                         [g_GameLogic.battingOrderAndPositionMapping[g_GameLogic.fieldingTeamIsHome][k][0]]
                             .position == NOT_IN_LINEUP) {

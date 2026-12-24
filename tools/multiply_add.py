@@ -27,12 +27,12 @@ def functions(text):
     return parts
 
 
-def mark_function(body, defined):
+def mark_function(body, defined, inline):
     lines = body.split("\n")
     arguments = set(NAME.findall(lines[0]))
     variables, pointers = {}, {}
     stores = {}
-    escaped = set()
+    escaped = set()  # their address goes to a function that is not inline, so MWCC keeps them in memory
     for line in lines[1:]:
         match = DEFINITION.match(line)
         name, code = match.groups() if match else (None, line.strip())
@@ -58,7 +58,7 @@ def mark_function(body, defined):
                 stores.setdefault(pointers[target], []).append(value)
         else:
             callee = re.search(r"call [^@]*@([\w.$]+)\(", code)
-            if not (callee and callee[1] in defined):
+            if not (callee and callee[1] in inline):
                 escaped.update(pointers[n] for n in names)
     # An inline function's parameter stands for the expression that was passed, unless the function changes it.
     parameters = {name for name, values in stores.items() if len(values) == 1 and values[0] in arguments}
@@ -92,8 +92,10 @@ def mark_function(body, defined):
 def mark(text):
     """Hide sums, products and loads in calls. Takes Clang's output before any optimisation, without contraction."""
     defined = set(re.findall(r"^define [^@\n]*@([\w.$]+)\(", text, re.M))
+    hints = set(re.findall(r"^attributes (#\d+) = \{[^\n]*\binlinehint\b", text, re.M))
+    inline = {name for name, group in re.findall(r"^define [^@\n]*@([\w.$]+)\([^\n]*?\)[^#\n]* (#\d+) ", text, re.M) if group in hints}
     parts = functions(text)
-    parts[1::2] = [mark_function(part, defined) for part in parts[1::2]]
+    parts[1::2] = [mark_function(part, defined, inline) for part in parts[1::2]]
     tail = "".join(f"declare {k} @mark.{op}.{k}({k}, {k}) #900\n" for op in ("fadd", "fsub", "fmul") for k in ("float", "double"))
     tail += "".join(f"declare {k} @mark.{what}.{k}({k}) #900\n" for what in ("variable", "memory") for k in SCALARS)
     return "".join(parts) + "\n" + tail + "attributes #900 = { nounwind willreturn nocallback nofree nosync speculatable memory(none) }\n"

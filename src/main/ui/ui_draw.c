@@ -771,6 +771,15 @@ u32 getUIPartRecord(void* layoutArg, u32 elementIndex, u32 partIndex, int frame,
 
     bytes = layout->recordWords * 4;
     out = (u8*)outArg;
+#ifdef LITTLE_ENDIAN_CPU
+    // BUG: contactWord_update asks for frame -1 when an ordinary character throws a star pitch. The word after the last
+    // record is the next element's part count, and on the console its first half is 0: the base record.
+    if (frame < 0) {
+        memset(out, 0, bytes);
+        memcpy(out, part + 4, ((UIPartHeader*)part)->subSize);
+        return 1;
+    }
+#endif
     switch (*(u16*)rec & 0x7FFF) {
     case UI_RECORD_BASE:
         memset(out, 0, bytes);

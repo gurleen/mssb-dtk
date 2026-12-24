@@ -74,7 +74,11 @@ static f32 mm_machineScale = 0.45f;
 static u8 lbl_3_data_22630[4] = { 0, 1, 3, 2 };
 static u8 mm_wallBreakFrames[4] = { 15, 15, 15, 15 };
 static u8 mm_barrelColourFrames[4] = { 2, 0, 3, 1 };
+#ifdef __MWERKS__
 static u8 mm_bombBarrelFlashFrames[2] = { 0, 1 };
+#else // BUG: the frames of a barrel's colour go up to 11, and read what follows in big-endian order
+static u8 mm_bombBarrelFlashFrames[12] = { 0, 1, 2, 6, 0x3F, 0x40, 0, 0, 0x3D, 0x4C, 0xCC, 0xCD };
+#endif
 static u8 mm_bombBarrelFlashInterval = 2;
 static u8 mm_barrelFastExplosionFrames = 6;
 static f32 lbl_3_data_22640[4] = { 0.75f, 0.05f, 3.0f, 0.02f };

@@ -157,6 +157,13 @@ static inline void sdResetThwomp(SDThwomp* item, u32 level) {
     item->frames = 0;
     lo = sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][level][0];
     hi = sD_thwompTimingRanges[g_Minigame.soloMinigameDifficulty][level][1];
+#ifndef __MWERKS__
+    // BUG: level is 4 in the last seconds. At the highest difficulty that is past the table, in the one after it.
+    if (g_Minigame.soloMinigameDifficulty * 4 + level >= 4 * 4) {
+        lo = sD_thwompHoverSeconds[0][0];
+        hi = sD_thwompHoverSeconds[0][1];
+    }
+#endif
     r = RandomInt_Sim((hi - lo) * SD_THWOMP_FRAMES_PER_SECOND);
     item->timer = lo * SD_THWOMP_FRAMES_PER_SECOND + r;
 }
@@ -588,8 +595,12 @@ void sD_UpdateStar(void) {
         if (collision == BALL_COLLISION_TYPE_UNCLIMBABLE_WALL) {
             sD_ReflectStarArc(&hit);
             g_Minigame.sD_starPos.x = hit.position.x;
+#ifdef __MWERKS__
             /* probe follows hit in the stack frame, so this reads probe.src.z. */
             g_Minigame.sD_starPos.z = ((VecSrcDst*)(&hit + 1))->src.z;
+#else
+            g_Minigame.sD_starPos.z = probe.src.z;
+#endif
         }
         if (g_Minigame.sD_starPos.y <= sD_starConsts[4]) {
             g_Minigame.sD_starPos.y = sD_starConsts[4];

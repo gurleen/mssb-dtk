@@ -25,6 +25,12 @@ BOOL checkFieldingStat(int team, int rosterID, E(int, FIELDING_ABILITY) ability)
     if (g_d_GameSettings.minigamesEnabled) {
         team = 0;
     }
+#ifndef __MWERKS__
+    // BUG: in practice, roster locations up to 45 read the first Challenge save here. Without one it is all 0.
+    if (team * PLAYERS_PER_TEAM + rosterID >= TEAMS_PER_GAME * PLAYERS_PER_TEAM) {
+        return FALSE;
+    }
+#endif
     if ((1 << ability) & inMemRoster[team][rosterID].stats.FieldingStats) {
         return TRUE;
     }

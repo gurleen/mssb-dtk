@@ -34,14 +34,16 @@ u32 stampSaveDataCrc(void* buffer, s32 size, u32 arg) {
     SaveChallengeSlot* slot;
     s32 i;
 
+    SAVE_TO_CARD(save);
     for (i = 0; i < 1 + SAVE_CHALLENGE_SLOTS; i++) {
         if (i == 0) {
-            save->header.crc = mcardCrc16((u8*)options, sizeof(SaveOptions));
+            save->header.crc = BE16(mcardCrc16((u8*)options, sizeof(SaveOptions)));
         } else {
             slot = &save->challenge[i - 1];
-            slot->header.crc = mcardCrc16((u8*)&slot->state, sizeof(ChallengeState));
+            slot->header.crc = BE16(mcardCrc16((u8*)&slot->state, sizeof(ChallengeState)));
         }
     }
+    SAVE_TO_HOST(save);
     return MCARD_STATUS_READY;
 }
 
@@ -56,25 +58,27 @@ u32 checkSaveDataCrc(void* buffer, s32 size, u32 arg) {
     u16 crc;
     s32 i;
 
+    SAVE_TO_CARD(save);
     cardCheck.badBlocks = 0;
     for (i = 0; i < 1 + SAVE_CHALLENGE_SLOTS; i++) {
         bit = 1 << i;
         if (arg & bit) {
             if (i == 0) {
                 crc = mcardCrc16((u8*)options, sizeof(SaveOptions));
-                if (crc != save->header.crc) {
+                if (crc != BE16(save->header.crc)) {
                     cardCheck.badBlocks = bit;
                     break;
                 }
             } else {
                 slot = &save->challenge[i - 1];
                 crc = mcardCrc16((u8*)&slot->state, sizeof(ChallengeState));
-                if (crc != slot->header.crc) {
+                if (crc != BE16(slot->header.crc)) {
                     cardCheck.badBlocks |= bit;
                 }
             }
         }
     }
+    SAVE_TO_HOST(save);
     if (cardCheck.badBlocks != 0) {
         return MCARD_STATUS_BAD_DATA;
     }

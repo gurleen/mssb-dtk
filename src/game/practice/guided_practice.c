@@ -51,6 +51,7 @@
 #include "game/match_setup/match_loading.h"
 #include "main/sound/sound_setup.h"
 #include "main/team_management/team_management.h"
+#include "main/frontend/menu_numbers.h"
 
 
 // Commands of the demonstration scripts, run by playPracticeCPUInputs.
@@ -1934,6 +1935,16 @@ void practice_loadCharacter(int team, int slot, int character, int handedness) {
     if (slot >= 0 && slot <= PLAYERS_PER_TEAM - 1) {
         releaseAnimObject(slot);
     }
+#ifndef __MWERKS__
+    if (character < 0) { // BUG: no character yet. The console copies what comes before the table: zeros and menuNumber
+        int i;
+
+        memset(&inMemRoster[team][slot], 0, sizeof(CharacterStats));
+        for (i = 0; i < (int)(sizeof(menuNumber) / sizeof(u16)); i++) { // these bytes are shorts in CharacterStats
+            ((u16*)(&inMemRoster[team][slot] + 1))[i - (int)(sizeof(menuNumber) / sizeof(u16))] = BE16(((u16*)&menuNumber)[i]);
+        }
+    } else
+#endif
     memcpy(&inMemRoster[team][slot], &CHAR_STATS(character), sizeof(CharacterStats));
     if (handedness >= 0) {
         if (handedness == 0 || handedness == 1) {

@@ -79,6 +79,18 @@ typedef struct SaveMirror {
 } SaveMirror; // size: 0xCF64
 
 extern SaveImage g_SaveImage;
+
+// The card holds the save big-endian, and the checksums run over it in that form. Both work in place.
+#ifdef LITTLE_ENDIAN_CPU
+void saveToCard(SaveImage* save); // platform/common/save_swap.c
+void saveToHost(SaveImage* save);
+#define SAVE_TO_CARD(buffer) saveToCard((SaveImage*)(buffer))
+#define SAVE_TO_HOST(buffer) saveToHost((SaveImage*)(buffer))
+#else
+#define SAVE_TO_CARD(buffer)
+#define SAVE_TO_HOST(buffer)
+#endif
+
 // Owner of g_SaveMirror. Other modules also declare it with their own view type.
 extern SaveMirror g_SaveMirror;
 

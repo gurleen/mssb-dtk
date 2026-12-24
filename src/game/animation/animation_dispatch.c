@@ -2218,6 +2218,24 @@ BOOL animationsForFielding(int fielderIdx) {
     return FALSE;
 }
 
+#ifndef __MWERKS__
+// BUG: another animation can replace the throw. Then the column is outside the row, and for some characters outside the table.
+static u8 throwReleaseFrame(AnimObject* obj) {
+    int offset = obj->charId * 5 + obj->animId - CHARACTER_ANIM_THROW;
+
+    if (offset < 0) { // the end of FielderHitboxConsts, two bytes per number
+        int at = sizeof(FielderHitboxConstsEntry) * (NUM_CHOOSABLE_CHARACTERS + 1) + offset;
+        u16 value = ((u16*)FielderHitboxConsts)[at / 2];
+
+        return at % 2 == 0 ? value >> 8 : value & 0xFF;
+    }
+    if (offset >= (int)sizeof(throwWindupReleaseFrames)) {
+        return ((u8*)bodyCheckAnimFrames)[offset - sizeof(throwWindupReleaseFrames)];
+    }
+    return throwWindupReleaseFrames[offset];
+}
+#endif
+
 // .text:0x00061228 size:0x31C mapped:0x806A02BC
 BOOL fielderThrowingAnimations(int fielderIdx) {
     int idx = fielderIdx;
@@ -2257,7 +2275,11 @@ BOOL fielderThrowingAnimations(int fielderIdx) {
             setFielderRootMotion(fielderIdx, 0);
             return FALSE;
         }
+#ifdef __MWERKS__
         if (obj->frame >= FRAMES(((u8 (*)[5])throwWindupReleaseFrames)[obj->charId][(u32)(obj->animId - CHARACTER_ANIM_THROW)])) {
+#else
+        if (obj->frame >= FRAMES(throwReleaseFrame(obj))) {
+#endif
             fielding->throwWindupAnimationDoneInd = 1;
         }
         return TRUE;

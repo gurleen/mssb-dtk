@@ -850,6 +850,12 @@ void liveBallFielderControlAITeam(void) {
     fielding_updateAllFieldersPostMovement();
 }
 
+#ifndef __MWERKS__
+// In Toy Field a CPU fielder runs to a place that the game never sets. On the console it is what the last calls left on the stack:
+// addresses, which are almost 0 as floats, or the z of the CPU fielder before it, if the collision check of that one ran in this frame.
+static f32 minigameLeftoverZ;
+#endif
+
 // .text:0x00057BB4 size:0x804 mapped:0x80696C48
 void updateFielderMovementAndPosition(void) {
     int fielderIndex;
@@ -891,6 +897,11 @@ void updateFielderMovementAndPosition(void) {
         fielder->ballTrackingTargetX = fielder->IntendedLocation.x;
         fielder->ballTrackingTargetZ = fielder->IntendedLocation.z;
     } else if (fielder->framesSinceWallReboundChosen != 0) {
+#ifndef __MWERKS__
+        // BUG: in a minigame the function does not set them, see minigameLeftoverZ.
+        x = 0.0f;
+        z = minigameLeftoverZ;
+#endif
         fielderMovement_updateWallBounceApproach(fielderIndex, &x, &z, 1);
         setFielderAutoCoords(fielderIndex, x, z);
         fielder->ballTrackingTargetX = fielder->IntendedLocation.x;
@@ -2059,6 +2070,9 @@ void fielding_handleCollisionsAndSpecialActions(void) {
             g_Ball.totalFramesAtPlay < 0x7fff && (i % 3) != (g_Ball.totalFramesAtPlay % 3)) {
             fielder->actionYOffset = fielder->storedPosY;
             collisionType = fielder->terrainUnderfoot;
+#ifndef __MWERKS__
+            minigameLeftoverZ = 0.0f;
+#endif
         } else {
             inVec.src.x = fielder->pos.x;
             inVec.src.y = -1.0f;
@@ -2066,6 +2080,9 @@ void fielding_handleCollisionsAndSpecialActions(void) {
             inVec.dst.x = fielder->pos.x;
             inVec.dst.y = 1.0f;
             inVec.dst.z = fielder->pos.z;
+#ifndef __MWERKS__
+            minigameLeftoverZ = fielder->pos.z;
+#endif
 
             collisionType = checkCollision(&inVec, &collision, 0, 0);
             if (collisionType == BALL_COLLISION_TYPE_NONE) {
@@ -2806,6 +2823,12 @@ static inline f32 fielderDistSqToPoint(InMemFielder* fielder, f32 x, f32 z) {
     return dxSq + dzSq;
 }
 
+#ifdef __MWERKS__
+#define TRAVEL_FRAMES(value) (int)(value)
+#else // The future of the ball can be NaN, which PowerPC converts to the smallest integer.
+#define TRAVEL_FRAMES(value) ((value) != (value) ? (int)0x80000000 : (int)(value))
+#endif
+
 #define ESTIMATE_FIELDER_TRAVEL(fielder, targetX, targetZ, frames)                        \
     do {                                                                                  \
         f32 dist;                                                                         \
@@ -2821,7 +2844,7 @@ static inline f32 fielderDistSqToPoint(InMemFielder* fielder, f32 x, f32 z) {
             } else {                                                                      \
                 speed = (fielder)->joggingSpeed;                                          \
             }                                                                             \
-            (frames) = (int)halfAcc + (int)(dist / speed);                                \
+            (frames) = (int)halfAcc + TRAVEL_FRAMES(dist / speed);                        \
         }                                                                                 \
     } while (0)
 
@@ -2842,6 +2865,7 @@ int fRunningTimeToDestination(int fielderIndex, f32 x, f32 z) {
 }
 
 #undef ESTIMATE_FIELDER_TRAVEL
+#undef TRAVEL_FRAMES
 
 // .text:0x000522E0 size:0x280 mapped:0x80691374
 void calculateMinDiveDistAndEndingCoords(int fielderIndex, int numFrames, f32 dirX, f32 dirZ,
@@ -3452,6 +3476,13 @@ int fielderMovement_findWallBounceInterceptSpot(int fielderIndex, f32* outX, f32
 
 // .text:0x0004FB34 size:0xD64 mapped:0x8068EBC8
 void setFielderCatchStrategy_calcFramesToGetToDropSpot(int fielderIndex) {
+#ifndef __MWERKS__
+    static int leftoverFramesNeeded;
+    union {
+        f32 value;
+        u32 bits;
+    } x;
+#endif
     int lastFramesNeeded = 9999;
     InMemFielder* fielder = &g_Fielders[fielderIndex];
     int startFrame;
@@ -3492,6 +3523,14 @@ void setFielderCatchStrategy_calcFramesToGetToDropSpot(int fielderIndex) {
             threshold = fielder->hitbox[3] - 0.1f;
         }
     }
+
+#ifndef __MWERKS__
+    // BUG: when the ball stays too high to catch for the whole search, framesNeeded has no value below. On the
+    // console it is the low half of the double that the caller gave atan2 for this fielder, his x. If x is 0
+    // there was no such call, and it is the value of the fielder before him.
+    x.value = fielder->pos.x;
+    framesNeeded = x.value != 0.0f ? (int)(x.bits << 29) : leftoverFramesNeeded;
+#endif
 
     startFrame = fielder->lockoutDuration - g_Ball.framesSinceHit;
     if (startFrame < 1) {
@@ -3667,6 +3706,9 @@ void setFielderCatchStrategy_calcFramesToGetToDropSpot(int fielderIndex) {
             }
         }
     }
+#ifndef __MWERKS__
+    leftoverFramesNeeded = framesNeeded;
+#endif
 }
 
 // .text:0x0004F504 size:0x630 mapped:0x8068E598
@@ -5768,6 +5810,12 @@ static inline void estimateBallSpotForCutoff(f32* outX, f32* outZ) {
     f32 magnitude;
     f32 sqx, sqz;
 
+#ifndef __MWERKS__
+    if (g_FieldingLogic.selectedFielder == FIELDING_POSITION_NONE) { // BUG: -1 reads the runners, which come before g_Fielders on the console
+        fielder = (InMemFielder*)((u8*)g_Runners + sizeof(g_Runners) - sizeof(InMemFielder));
+    }
+#endif
+
     if (g_Ball.fielderWBallIndex >= 0) {
         *outX = g_Ball.ballPosition.x;
         *outZ = g_Ball.ballPosition.z;
@@ -5997,6 +6045,12 @@ s32 estimateBallSpotForCutoff_outOfLine(f32* outX, f32* outZ) {
     f32 dx, dz;
     f32 magnitude;
     f32 sqx, sqz;
+
+#ifndef __MWERKS__
+    if (g_FieldingLogic.selectedFielder == FIELDING_POSITION_NONE) { // BUG: -1 reads the runners, which come before g_Fielders on the console
+        fielder = (InMemFielder*)((u8*)g_Runners + sizeof(g_Runners) - sizeof(InMemFielder));
+    }
+#endif
 
     if (g_Ball.fielderWBallIndex >= 0) {
         *outX = g_Ball.ballPosition.x;
@@ -7048,9 +7102,42 @@ void fielderAI_ensureSomeoneChasesBall(void) {
     }
 }
 
+#ifndef __MWERKS__
+// BUG: setStandingOnBaseVariables releases fielder -1 when nobody is assigned to the base. On the console that is in g_Runners[3], which comes
+// before g_Fielders: the location is the upper half of distToNextBase, 0 if that is 0, and the role is the last byte of mashVeloAdjustment.
+static void releaseCoverAssignmentOfNobody(void) {
+    InMemRunnerType* runner = &g_Runners[RUNNER_SLOT_COUNT - 1];
+    union {
+        f32 value;
+        u32 bits;
+    } distance, role;
+    s16 loc;
+
+    distance.value = runner->distToNextBase;
+    loc = distance.bits >> 16;
+    if (loc >= 0 && loc <= COVER_LOCATION_THIRD) {
+        if (g_FieldingLogic.fielderAssignedLocationIndex[loc] == FIELDING_POSITION_NONE) {
+            g_FieldingLogic.baseCoveredInd[loc] = FALSE;
+        }
+        distance.bits |= 0xFFFF0000;
+        runner->distToNextBase = distance.value;
+        role.value = runner->mashVeloAdjustment;
+        role.bits &= ~0xFF;
+        runner->mashVeloAdjustment = role.value;
+    }
+}
+#endif
+
 static inline void releaseCoverAssignment(int fielderIndex) {
     InMemFielder* fielder = &g_Fielders[fielderIndex];
     s16 loc = fielder->locationResponsibleForCovering;
+
+#ifndef __MWERKS__
+    if (fielderIndex == FIELDING_POSITION_NONE) {
+        releaseCoverAssignmentOfNobody();
+        return;
+    }
+#endif
 
     if (loc >= 0) {
         if (loc <= COVER_LOCATION_THIRD) {
@@ -8297,6 +8384,12 @@ int runOffBaseOverride(int fielderIndex) {
             goto found_loopBreak;
         }
 
+#ifndef __MWERKS__
+        // BUG: -1 reads the runners, which come before g_Fielders on the console: two small numbers as a float, which is close to 0 or no number.
+        if (assignedIdx == FIELDING_POSITION_NONE) {
+            continue;
+        }
+#endif
         if (!(fielder->distanceToBases[i] < g_Fielders[assignedIdx].distanceToBases[i] - 2.0f)) {
             continue;
         }
@@ -9424,6 +9517,12 @@ void updateBallLandedFielderSelection(void) {
     int frame;
     int winner;
 
+#ifndef __MWERKS__
+    if (g_FieldingLogic.selectedFielder == FIELDING_POSITION_NONE) { // BUG: -1 reads the runners, which come before g_Fielders on the console
+        fielder = (InMemFielder*)((u8*)g_Runners + sizeof(g_Runners) - sizeof(InMemFielder));
+    }
+#endif
+
     if (g_Ball.framesSinceHit < 60) {
         if (g_FieldingLogic.selectedFielder == FIELDING_POSITION_SECOND_BASE) {
             InMemFielder* other = &g_Fielders[FIELDING_POSITION_FIRST_BASE];
@@ -10431,6 +10530,14 @@ compareAngles: // goto: see the note at the top of this function
     return angleA < angleB ? fielderIndexA : fielderIndexB;
 }
 
+#ifdef __MWERKS__
+#define SELECTABLE_FIELDER(index) g_Fielders[index]
+#else
+// BUG: without a selected or second fielder, -1 reads the runners, which come before g_Fielders on the console.
+#define SELECTABLE_FIELDER(index) \
+    (*((index) < 0 ? (InMemFielder*)((u8*)g_Runners + sizeof(g_Runners) - sizeof(InMemFielder)) : &g_Fielders[index]))
+#endif
+
 // mode: 0 can return -1 when neither fielder is clearly better; 0 and 1 favour the selected fielder;
 // 3 compares stick direction only.
 // .text:0x00036678 size:0xA9C mapped:0x8067570C
@@ -10451,22 +10558,22 @@ int selectBestFielder(int fielderIndexA, int fielderIndexB, int mode, f32 x, f32
         return FIELDING_POSITION_NONE;
     }
 
-    angleA = radToShortAngle(atan2(z - g_Fielders[fielderIndexA].pos.z, x - g_Fielders[fielderIndexA].pos.x));
+    angleA = radToShortAngle(atan2(z - SELECTABLE_FIELDER(fielderIndexA).pos.z, x - SELECTABLE_FIELDER(fielderIndexA).pos.x));
 
-    angleB = radToShortAngle(atan2(z - g_Fielders[fielderIndexB].pos.z, x - g_Fielders[fielderIndexB].pos.x));
+    angleB = radToShortAngle(atan2(z - SELECTABLE_FIELDER(fielderIndexB).pos.z, x - SELECTABLE_FIELDER(fielderIndexB).pos.x));
 
     angleDiff = getDifferenceInAngle(angleA, angleB);
 
-    dx = g_Fielders[fielderIndexA].pos.x - x;
-    dz = g_Fielders[fielderIndexA].pos.z - z;
+    dx = SELECTABLE_FIELDER(fielderIndexA).pos.x - x;
+    dz = SELECTABLE_FIELDER(fielderIndexA).pos.z - z;
     {
         f32 sqx = dx * dx;
         f32 sqz = dz * dz;
         distA = dolsqrtf2(sqx + sqz);
     }
 
-    distB = dolsqrtf2((g_Fielders[fielderIndexB].pos.x - x) * (g_Fielders[fielderIndexB].pos.x - x) +
-                        (g_Fielders[fielderIndexB].pos.z - z) * (g_Fielders[fielderIndexB].pos.z - z));
+    distB = dolsqrtf2((SELECTABLE_FIELDER(fielderIndexB).pos.x - x) * (SELECTABLE_FIELDER(fielderIndexB).pos.x - x) +
+                        (SELECTABLE_FIELDER(fielderIndexB).pos.z - z) * (SELECTABLE_FIELDER(fielderIndexB).pos.z - z));
 
     if (angleDiff <= 0x100) {
         return (distA < distB) ? fielderIndexA : fielderIndexB;
@@ -12654,6 +12761,9 @@ void miniGameDash(void) {
     int i;
 
     fielderResetAndStoreValuesEachFrame();
+#ifndef __MWERKS__
+    minigameLeftoverZ = 0.0f;
+#endif
 
     for (i = 0; i < (int) ARRAY_COUNT(g_Minigame.minigameFielderIndex); i++) {
         if ((s8)g_Minigame.minigameFielderIndex[i] >= 0) {
@@ -12669,6 +12779,9 @@ void miniGameDash(void) {
 
             if (g_Minigame.playerSlots.aiControlledInd[i] == 0) {
                 minigameDashUpdateFieldingVariables(i);
+#ifndef __MWERKS__
+                minigameLeftoverZ = 0.0f; // the same calls are deeper in the stack here
+#endif
             } else if (g_Minigame.GameMode_MiniGame == MINI_GAME_ID_STAR_DASH) {
                 minigameDashUpdateFieldingVariables(i);
             } else {

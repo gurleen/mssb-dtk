@@ -1,4 +1,5 @@
 #include "main/mcard/mcard.h"
+#include "main/mcard/save.h"
 #include "main/system/scene_task_list.h"
 #include "Dolphin/os.h"
 #include "Dolphin/card.h"
@@ -1103,9 +1104,48 @@ static BOOL mcardLoadOpeningBnr(OpeningBnr* bnr) {
     return TRUE;
 }
 
+#ifdef LITTLE_ENDIAN_CPU
+// The icon and the banner are big-endian byte arrays in the program. Their colours stay so: the card wants them that way.
+static void swapWords(void* data, u32 count) {
+    u32* word = data;
+
+    while (count-- != 0) {
+        *word = BE32(*word);
+        word++;
+    }
+}
+
+static void swapTexPalette(TEXPalettePtr pal) {
+    TEXDescriptorPtr descriptor;
+    TEXHeaderPtr texture;
+    CLUTHeaderPtr clut;
+    u32 i, j;
+
+    swapWords(pal, sizeof(*pal) / 4);
+    descriptor = (TEXDescriptorPtr)((uptr)pal->descriptorArray + (uptr)pal);
+    swapWords(descriptor, pal->numDescriptors * sizeof(*descriptor) / 4);
+    for (i = 0; i < pal->numDescriptors; i++) {
+        texture = (TEXHeaderPtr)((uptr)descriptor[i].textureHeader + (uptr)pal);
+        texture->height = BE16(texture->height);
+        texture->width = BE16(texture->width);
+        swapWords(&texture->format, (OFFSET_OF(TEXHeader, edgeLODEnable) - OFFSET_OF(TEXHeader, format)) / 4);
+        for (j = 0; j < i && descriptor[j].CLUTHeader != descriptor[i].CLUTHeader; j++) {
+        }
+        if (descriptor[i].CLUTHeader != NULL && j == i) { // the icons share one
+            clut = (CLUTHeaderPtr)((uptr)descriptor[i].CLUTHeader + (uptr)pal);
+            clut->numEntries = BE16(clut->numEntries);
+            swapWords(&clut->format, 2);
+        }
+    }
+}
+#endif
+
 static void UnpackTexPalette(TEXPalettePtr pal) {
     u16 i;
 
+#ifdef LITTLE_ENDIAN_CPU
+    swapTexPalette(pal);
+#endif
     if (pal->versionNumber != 2142000) {
         OSPanic("mcard.c", DEMO_VALUE(0x520, 0x52F), "invalid version number for texture palette");
     }
@@ -1539,13 +1579,15 @@ void mcardReadTask(void) {
         {
 #endif
             buffer = parent->buffer;
-            if (*(u16*)(buffer + 0x40) != mcardChecksum(parent->size - 0x44, buffer + 0x44)) {
+            if (BE16(*(u16*)(buffer + 0x40)) != mcardChecksum(parent->size - 0x44, buffer + 0x44)) {
+                SAVE_TO_HOST(buffer);
                 mcardState.status = MCARD_STATUS_BAD_DATA;
                 task->hdr.parent->state = MCARD_TASK_FAILED;
                 removeCurrentDrawingItem();
                 break;
             }
         }
+        SAVE_TO_HOST(parent->buffer);
         task->step++;
 #if VERSION < VERSION_JP // the demos end the task in the next frame
         break;
@@ -1578,14 +1620,16 @@ void mcardWriteTask(void) {
     case WRITE_OPEN:
         buffer = parent->buffer;
         memcpy(buffer, mcardComment, sizeof(mcardComment));
+        SAVE_TO_CARD(buffer);
 #if VERSION >= VERSION_JP // the demos always check
         if (!(mcardRequestFlags & 1)) {
 #else
         {
 #endif
-            *(u16*)(buffer + 0x40) = mcardChecksum(parent->size - 0x44, (u8*)parent->buffer + 0x44);
+            *(u16*)(buffer + 0x40) = BE16(mcardChecksum(parent->size - 0x44, (u8*)parent->buffer + 0x44));
         }
         memcpy(mcardDataBuffer, parent->buffer, parent->size);
+        SAVE_TO_HOST(buffer);
         if (stat->commentAddr + parent->size > stat->length) {
             OSPanic("mcard.c", DEMO_VALUE(0x395, 0x3A4), "MemoryCard SizeOver Error!!");
         }
